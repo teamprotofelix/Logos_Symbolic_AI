@@ -1,3 +1,4 @@
+import {vocabularyLookup} from './korean-vocabulary.js';
 // Explicit vocabulary. Add reviewed entries, not executable user input.
 export const koreanLexicon={
  food:{'밥':'밥','김치찌개':'김치찌개','된장찌개':'된장찌개','라면':'라면','국수':'국수','냉면':'냉면','비빔밥':'비빔밥','불고기':'불고기','삼겹살':'삼겹살','치킨':'치킨','피자':'피자','햄버거':'햄버거','떡볶이':'떡볶이','초밥':'초밥','샌드위치':'샌드위치','샐러드':'샐러드','빵':'빵','커피':'커피','차':'차','물':'물','우유':'우유','주스':'주스','과일':'과일','사과':'사과','고기':'고기','김밥':'김밥','파스타':'파스타','돈까스':'돈가스','돈가스':'돈가스','아이스크림':'아이스크림','국밥':'국밥','쌀국수':'쌀국수','짜장면':'짜장면','만두':'만두','떡국':'떡국','순두부찌개':'순두부찌개','제육볶음':'제육볶음','스테이크':'스테이크','도시락':'도시락'},
@@ -7,5 +8,13 @@ export const koreanLexicon={
 };
 export function koreanParticle(word,pair){const last=word.charCodeAt(word.length-1);const final=last>=0xac00&&last<=0xd7a3?(last-0xac00)%28:0;return final?pair[0]:pair[1];}
 export function koreanWith(word,pair){return word+koreanParticle(word,pair);}
+// Reviewed conversation tags: only known, explicitly tagged nouns fill a typed slot.
+const supplementary = {
+ food:'감자 고구마 토마토 오이 상추 양배추 당근 새우 오징어 멸치 콩 두부 콩나물 달걀 갈비탕 설렁탕 볶음밥 국 국물 반찬 카레 소시지 포도 딸기 바나나 수박 귤 레몬 오렌지 참외 땅콩 호박 버섯 옥수수 떡 송편 사탕 초콜릿 과자 치즈 버터 녹차 홍차 인삼차 콜라 소금 설탕 된장 고추장 식빵 생선 닭고기 돼지고기 쇠고기 고추 피망',
+ hobby:'배구 권투 무용 발레 태권도 스키 스케이트 체조 바이올린 악기 재즈 오페라 글쓰기 회화 바둑',
+ place:'박물관 미술관 서점 교회 극장 기숙사 운동장 수영장 골프장 노래방 공항 항구 정류장 주차장 목욕탕 거실 부엌 침실 옥상 사무실 연구실 호텔 숙소 약국 우체국 놀이터 동물원 슈퍼마켓 중국집 레스토랑 해안 산속 강변 교실 캠퍼스 시골 바닷가 시장 관공서',
+ activity:'설거지 복습 학습 목욕 세수 샤워 주차 저축 훈련 상담 토론 인터뷰 번역 계산 관찰 공연 수업 낚시 외출 출장 방문 취업 연습 기도 통화 조깅 체조 무용 배구 스키 스케이트 식사 쇼핑 독서 발표 회화 운동 휴가'
+};
+export const vocabularySlotTags=Object.freeze(Object.fromEntries(Object.entries(supplementary).map(([k,v])=>[k,Object.freeze([...new Set(v.split(' '))].filter(w=>vocabularyLookup(w)&&!Object.hasOwn(koreanLexicon[k],w)))])));
 // Check whole lexical items first, then optional Korean object/topic particles.
-export function koreanFind(kind,raw){const lex=koreanLexicon[kind];if(Object.hasOwn(lex,raw))return lex[raw];const base=raw.replace(/[을를은는이가도]$/,'');return Object.hasOwn(lex,base)?lex[base]:null;}
+export function koreanFind(kind,raw){const lex=koreanLexicon[kind];if(!lex||typeof raw!=='string')return null;const extra=vocabularySlotTags[kind];const find=w=>Object.hasOwn(lex,w)?lex[w]:extra.includes(w)?w:null;return find(raw)||find(raw.replace(/[을를은는이가도]$/,''));}
