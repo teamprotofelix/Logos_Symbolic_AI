@@ -35,3 +35,6 @@ v0.1 supports limited, mostly single-intent Korean phrases and English concept a
 
 ## Korean foundation milestone 04 (v0.1.4)
 Implemented: 5,000 unique headwords with representative POS/grade, 40 initial definitions, 138 typed conversation-tag mappings, search and limited particle analysis. See [KOREAN_VOCABULARY.md](KOREAN_VOCABULARY.md). Next: full morphology and semantic coverage; a word registry alone is not language understanding.
+
+## Korean foundation milestone 05 (v0.1.5)
+Implemented a bounded morphology candidate engine, nominal particles and copula, reviewed irregular forms, and multi-eojeol auxiliary patterns. Existing chat rules keep priority; new narrow first-person dialogue fallback and inspector traces expose selected analyses. Next: sentence-level disambiguation, semantic roles and clause structure.
