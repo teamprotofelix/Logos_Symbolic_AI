@@ -344,7 +344,7 @@ test('explicit forward time puts both linked clauses in the future',()=>{
   ['먹다','prospective'],['가다','prospective']
  ]);
  assert.equal(frame.clauses[0].roles.time[0].lemma,'내일');
- assert.ok(frame.clauses[0].appliedRules.includes('sem.scope.matrix'));
+ assert.ok(frame.clauses[0].appliedRules.includes('sem.time.relation'));
 });
 
 test('earlier unmarked events preserve uncertain future, modal and directive scope',()=>{
@@ -448,4 +448,93 @@ test('focus with underspecified case keeps candidate roles and stays clause-loca
  assert.equal(clause.clauses[0].focus[0].target,'theme');
  assert.deepEqual(clause.clauses[1].focus,[]);
  assert.deepEqual(clause.focus,[]);
+});
+
+test('relative future time sets a prospective event independently of morphology tense',()=>{
+ for (const input of [
+  '나는 내일 밥을 먹어.','나는 내일 학교에 가.','나는 내일 책을 읽어요.',
+  '나는 다음 주에 부산으로 갑니다.','나는 모레 편지를 써요.','나는 다음 달에 출발해.'
+ ]) {
+  const frame=analyze(input);
+  assert.equal(frame.tense,'unknown',input);
+  assert.equal(frame.temporalRelation,'future',input);
+  assert.equal(frame.eventStatus,'prospective',input);
+  assert.equal(frame.epistemicStatus,'user_report',input);
+  assert.deepEqual(frame.modality,[],input);
+  const [evidence]=frame.temporalEvidence;
+  assert.equal(evidence.source,'time-expression',input);
+  assert.equal(frame.source.slice(evidence.offset,evidence.end),evidence.text,input);
+  assert.ok(frame.appliedRules.includes('sem.time.relation'),input);
+  assert.ok(semanticLines(frame).includes('사건 시점 · 미래'),input);
+ }
+ const presentForm=analyze('나는 내일 학교에 간다.');
+ assert.deepEqual([presentForm.tense,presentForm.temporalRelation,presentForm.eventStatus],
+  ['present','future','prospective']);
+});
+
+test('future negation, past negation and past reports retain their distinctions',()=>{
+ const future=analyze('나는 내일 밥을 먹지 않아.');
+ const past=analyze('나는 어제 밥을 먹지 않았어.');
+ assert.deepEqual([future.eventStatus,future.temporalRelation,future.polarity],['prospective','future','negative']);
+ assert.deepEqual([past.eventStatus,past.temporalRelation,past.polarity],['negated','past','negative']);
+ const report=analyze('나는 어제 밥을 먹었어.');
+ assert.equal(report.eventStatus,'reported');
+ assert.equal(report.temporalRelation,'past');
+ assert.equal(report.tense,'past');
+});
+
+test('conflicting time and tense withhold occurrence and preserve both evidence spans',()=>{
+ const frame=analyze('나는 내일 밥을 먹었어.');
+ assert.equal(frame.tense,'past');
+ assert.equal(frame.temporalRelation,'conflict');
+ assert.equal(frame.eventStatus,'undetermined');
+ assert.equal(frame.analysisStatus,'partial');
+ assert.ok(hasIssue(frame,'temporal-conflict'));
+ assert.deepEqual(frame.temporalEvidence.map(e=>[e.source,e.relation,e.text]),[
+  ['time-expression','future','내일'],['predicate-tense','past','먹었어']
+ ]);
+ assert.equal(analyze('나는 어제 밥을 먹을 거야.').temporalRelation,'conflict');
+ assert.equal(analyze('나는 어제 내일 밥을 먹어.').eventStatus,'undetermined');
+ assert.equal(analyze('너는 내일 밥을 먹었니?').eventStatus,'queried');
+});
+
+test('temporal evidence leaves desire, ability, questions, directives and conditions intact',()=>{
+ for (const [input,status] of [
+  ['나는 내일 밥을 먹고 싶어.','desire'],['나는 내일 밥을 먹을 수 있어.','ability'],
+  ['너는 내일 학교에 가니?','queried'],['내일 학교에 가!','undetermined'],
+  ['내일 밥을 먹지 마.','prohibition'],['내일 시간이 있으면 책을 읽을 거야.','hypothetical']
+ ]) {
+  const frame=analyze(input);
+  assert.equal(frame.temporalRelation,'future',input);
+  assert.equal(frame.eventStatus,status,input);
+ }
+ assert.ok(analyze('내일 시간이 있으면 책을 읽을 거야.').clauses.every(c=>c.eventStatus==='hypothetical'));
+});
+
+test('initial time of a simple sequence does not require final prospective morphology',()=>{
+ const frame=analyze('나는 내일 밥을 먹고 학교에 갑니다.');
+ assert.deepEqual(frame.clauses.map(c=>[c.temporalRelation,c.eventStatus,c.tense]),[
+  ['future','prospective','unknown'],['future','prospective','unknown']
+ ]);
+ assert.equal(frame.temporalEvidence[0].source,'inherited-time');
+ assert.equal(frame.temporalEvidence[0].text,'내일');
+ assert.ok(frame.appliedRules.includes('sem.time.scope'));
+});
+
+test('ambiguous interclausal temporal scope keeps local and shared candidates',()=>{
+ for (const input of [
+  '나는 밥을 내일 먹고 학교에 갑니다.',
+  '나는 내일 밥을 먹고 친구는 학교에 갑니다.'
+ ]) {
+  const frame=analyze(input);
+  assert.equal(frame.temporalRelation,'unknown',input);
+  assert.equal(frame.eventStatus,'undetermined',input);
+  assert.ok(hasIssue(frame,'temporal-scope-ambiguous'),input);
+  assert.deepEqual(frame.alternatives.find(a=>a.kind==='temporal-scope').candidates,[
+   {scope:'local',temporalRelation:'unknown'},{scope:'shared',temporalRelation:'future'}
+  ],input);
+ }
+ const reverse=analyze('나는 밥을 먹고 내일 학교에 갑니다.');
+ assert.equal(reverse.clauses[0].eventStatus,'undetermined');
+ assert.equal(reverse.clauses[0].alternatives.find(a=>a.kind==='clause-scope').candidates[1].temporalRelation,'future');
 });

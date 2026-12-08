@@ -23,6 +23,8 @@ const rules = Object.freeze({
  'sem.argument.ambiguity':'동형 어휘·경합하는 문장 성분과 역할',
  'sem.role.adposition':'조사와 술어 구조를 결합한 역할',
  'sem.role.time':'상대 시간 및 시간 구문',
+ 'sem.time.relation':'시간 표현과 술어 시제를 대조한 사건 시점',
+ 'sem.time.scope':'연결된 절 사이의 시간 범위',
  'sem.role.quantity':'수량 표현과 단위 명사',
  'sem.role.manner':'방법·정도 부사',
  'sem.role.companion':'연결 조사와 함께/같이',
@@ -46,6 +48,8 @@ const focusParticles = new Map([['만','exclusive'],['도','additive']]);
 const focusLabels = {exclusive:'한정',additive:'포함'};
 const nonActualEvents = new Set(['requested','proposed','prospective','intention','desire','ability',
  'inability','progress','obligation','prohibition']);
+const temporalLabels = {past:'과거',future:'미래',conflict:'시간 표현과 시제 경합',unknown:'미확정'};
+const dayParts = new Set(['오전','오후','아침','점심','저녁','밤','새벽','낮']);
 const subjectParticles = new Set(['이','가','께서']);
 const objectParticles = new Set(['을','를']);
 const topicParticles = new Set(['은','는']);
@@ -134,7 +138,7 @@ function temporalUnit(state, index, end) {
  if (next && (!particleOf(next) || ['에','은','는','부터','까지'].includes(particleOf(next)))) {
   if (/^\d{1,4}$/.test(token.surface) && timeUnits.has(next.lemma) ||
       timeModifiers.has(head) && timeUnits.has(next.lemma) ||
-      ['오늘','어제','내일','모레','그제'].includes(head) && timeWords.has(next.lemma)) {
+      ['오늘','어제','내일','모레','그제'].includes(head) && dayParts.has(next.lemma)) {
    return {...asUnit(index,index+2,`${head} ${next.lemma}`),particle:particleOf(next),particles:next.particles,kind:'time'};
   }
  }
@@ -252,7 +256,7 @@ function describeHead(state, head, selectionRule=head.ruleId) {
 
 function frameBase() {
  return {sentenceType:'unknown',subject:null,topic:null,predicate:null,components:{},roles:{},
-  tense:'unknown',polarity:'unknown',modality:[],speechLevel:'unknown',honorific:null, focus:[],
+  tense:'unknown',temporalRelation:'unknown',temporalEvidence:[],polarity:'unknown',modality:[],speechLevel:'unknown',honorific:null, focus:[],
   query:null,analysisStatus:'unknown',epistemicStatus:'undetermined',eventStatus:'undetermined',
   alternatives:[],unresolved:[],appliedRules:[]};
 }
@@ -623,6 +627,75 @@ function recordConnectiveAmbiguity(frame, state, boundary) {
  }
 }
 
+function relativeTime(lemma) {
+ const head = lemma.split(' ')[0];
+ if (['내일','모레','다음'].includes(head)) return 'future';
+ if (['어제','그제','방금','아까','지난'].includes(head)) return 'past';
+ return null;
+}
+
+function applyTemporalRelation(frame) {
+ const ruleId = 'sem.time.relation';
+ const times = (frame.roles.time ?? []).flatMap(value=>{
+  const relation = relativeTime(value.lemma);
+  return relation ? [{...value,ruleId,source:'time-expression',relation}] : [];
+ });
+ const tenseRelation = {past:'past',prospective:'future'}[frame.tense];
+ const predicate = frame.predicate ?? frame.alternatives.find(item=>item.kind==='predicate');
+ if (tenseRelation && predicate) {
+  const {text,tokenRange,offset,end} = predicate;
+  times.push({text,tokenRange,offset,end,ruleId,source:'predicate-tense',relation:tenseRelation});
+ }
+ if (!times.length) return;
+ frame.temporalEvidence = times;
+ note(frame,ruleId);
+ if (times.some(time=>time.relation!==times[0].relation)) {
+  frame.temporalRelation = 'conflict';
+  if (['reported','negated','prospective'].includes(frame.eventStatus)) frame.eventStatus = 'undetermined';
+  frame.analysisStatus = 'partial';
+  issue(frame,'temporal-conflict',times[0]);
+ } else {
+  frame.temporalRelation = times[0].relation;
+  if (frame.temporalRelation==='future' && ['reported','negated'].includes(frame.eventStatus)) {
+   frame.eventStatus = 'prospective';
+  }
+ }
+}
+
+function applyTemporalScope(clauses) {
+ const ruleId = 'sem.time.scope';
+ for (let i=1; i<clauses.length; i++) {
+  const before = clauses[i-1], after = clauses[i];
+  if (after.temporalRelation!=='unknown' || !after.predicate) continue;
+  const sharedCandidate = before.relation==='sequence' && before.alternatives.find(item=>item.kind==='temporal-scope');
+  const localAnchor = before.temporalRelation==='future' && before.eventStatus==='prospective' &&
+   before.temporalEvidence.find(item=>['time-expression','inherited-time'].includes(item.source));
+  const anchor = localAnchor || sharedCandidate;
+  if (!anchor) continue;
+  const beforeActor = before.subject ?? before.topic;
+  const afterActor = after.subject ?? after.topic;
+  const sharedActor = !afterActor || afterActor.lemma===beforeActor?.lemma;
+  const prefixTime = anchor.source==='inherited-time' || anchor.tokenRange[0]===before.span.tokenRange[0] ||
+   beforeActor?.tokenRange[0]===before.span.tokenRange[0] && beforeActor.tokenRange[1]===anchor.tokenRange[0];
+  const {text,tokenRange,offset,end} = anchor;
+  const details = {text,tokenRange,offset,end,ruleId,source:'inherited-time',relation:'future'};
+  note(after,ruleId);
+  if (localAnchor && before.relation==='sequence' && sharedActor && prefixTime && !after.roles.time?.length) {
+   after.temporalRelation = 'future';
+   after.temporalEvidence.push(details);
+   if (['reported','negated'].includes(after.eventStatus)) after.eventStatus = 'prospective';
+   continue;
+  }
+  after.alternatives.push({kind:'temporal-scope',...details,candidates:[
+   {scope:'local',temporalRelation:'unknown'},
+   {scope:'shared',temporalRelation:'future'}
+  ]});
+  if (['reported','negated'].includes(after.eventStatus)) after.eventStatus = 'undetermined';
+  if (after.analysisStatus==='resolved') after.analysisStatus = 'ambiguous';
+  issue(after,'temporal-scope-ambiguous',details);
+ }
+}
+
 function applyMatrixScope(state, clauses) {
  const main = clauses.at(-1);
  const directiveCandidate = main.alternatives.some(a=>a.kind==='speech-act');
@@ -631,19 +704,13 @@ function applyMatrixScope(state, clauses) {
  if (!matrixEvent) return;
  const bounds = main.predicate?.tokenRange ?? main.span.tokenRange;
  const details = evidence(state,...bounds,'sem.scope.matrix');
- const forwardTime = /^(?:내일|모레)(?: |$)|^다음 /;
  for (const clause of clauses.slice(0,-1)) {
   if (!['reported','negated'].includes(clause.eventStatus)) continue;
-  if (clause.tense==='past' && clause.relation!=='sequence') continue;
+  if (clause.temporalRelation==='past' && clause.relation!=='sequence') continue;
   note(clause,'sem.scope.matrix');
-  if (matrixEvent==='prospective' && clause.relation==='sequence' && clause.tense!=='past' &&
-      clause.eventStatus==='reported' && clause.roles.time?.some(t=>forwardTime.test(t.lemma))) {
-   clause.eventStatus='prospective';
-   continue;
-  }
   clause.alternatives.push({kind:'clause-scope',...details,candidates:[
-   {scope:'local',eventStatus:clause.eventStatus},
-   {scope:'matrix',eventStatus:matrixEvent}
+   {scope:'local',eventStatus:clause.eventStatus,temporalRelation:clause.temporalRelation},
+   {scope:'matrix',eventStatus:matrixEvent,temporalRelation:matrixEvent==='prospective'?'future':'unknown'}
   ]});
   clause.eventStatus='undetermined';
   clause.epistemicStatus='undetermined';
@@ -713,17 +780,21 @@ export function analyzeSemantics(input, morphology) {
    clause.eventStatus='undetermined';
   }
   recordConnectiveAmbiguity(clause,state,boundary);
+  applyTemporalRelation(clause);
   const ruleId=boundaries.length?'sem.scope.clauses':'sem.predicate.final';
   const span=evidence(state,start,boundary.end,ruleId);
   clauses.push({...clause,span,relation:boundary.relation,
    conditionalRole:conditional?(boundary.relation==='condition'?'antecedent':'consequent_candidate'):null});
   start=boundary.end;
  }
- if (boundaries.length && !conditional && !sentenceQuestion) applyMatrixScope(state,clauses);
+ if (boundaries.length && !conditional && !sentenceQuestion) {
+  applyTemporalScope(clauses);
+  applyMatrixScope(state,clauses);
+ }
  const {span,relation,conditionalRole,...main}=clauses.at(-1);
  if (boundaries.length) {
   note(main,'sem.scope.clauses');
-  for (const ruleId of ['sem.scope.matrix','sem.scope.connective']) {
+  for (const ruleId of ['sem.scope.matrix','sem.scope.connective','sem.time.relation','sem.time.scope']) {
    if (clauses.some(c=>c.appliedRules.includes(ruleId))) note(main,ruleId);
   }
   for (const clause of clauses.filter(c=>c.relation==='cause_or_sequence')) {
@@ -773,6 +844,7 @@ export function semanticLines(frame) {
   add('초점',`${focusLabels[focus.type]} · ${focus.text} · ${target}`);
  }
  add('시제',{past:'과거',present:'현재',prospective:'예정',unknown:'미표시'}[frame.tense]);
+ add('사건 시점',temporalLabels[frame.temporalRelation]);
  add('긍정/부정',{positive:'긍정',negative:'부정',unknown:'미확정'}[frame.polarity]);
  add('양태',frame.modality.map(m=>modalLabels[m]??m).join(' / '));
  add('말투', {casual:'해체',polite:'해요체',plain:'해라체',formal:'하십시오체'}[frame.speechLevel]);
@@ -784,15 +856,16 @@ export function semanticLines(frame) {
   'implicit-case':'조사 생략 후보','unmapped-particle':'의미 역할을 결정할 수 없는 조사','unsupported-scope':'지원 범위 밖 문장 구조',
   'honorific-mood-ambiguous':'높임 서술과 명령 경합','speech-act-ambiguous':'서술과 명령 경합',
   'focus-target-unresolved':'초점 대상 미확정','matrix-scope-ambiguous':'종결절의 양태 범위 미확정',
+  'temporal-conflict':'시간 근거 충돌','temporal-scope-ambiguous':'시간 범위 미확정',
   'connective-ambiguity':'명사 연결과 절 접속 경합','cause-or-sequence':'이유와 선후 관계 경합','analysis-limit':'분석 한도 적용','role-candidates':'의미 역할 경합','clause-scope-unresolved':'절 범위 미확정'};
  for (const item of frame.unresolved) add('미확정',`${issueLabels[item.code]??item.code}${item.text?' · '+item.text:''}`);
  for (const candidate of frame.alternatives) {
   add('대안',candidate.lemma ?? candidate.roles?.map(r=>roleLabels[r]).join(' / ') ??
-   candidate.candidates?.map(c=>c.lemma ?? sentenceLabels[c.sentenceType] ?? c.eventStatus).filter(Boolean).join(' / ') ?? candidate.relations?.join(' / '));
+   candidate.candidates?.map(c=>c.lemma ?? sentenceLabels[c.sentenceType] ?? temporalLabels[c.temporalRelation] ?? c.eventStatus).filter(Boolean).join(' / ') ?? candidate.relations?.join(' / '));
  }
  for (const clause of frame.clauses) {
-  add('절',`${clause.span.text} · ${statusLabels[clause.analysisStatus]}`);
-  for (const item of clause.unresolved.filter(u=>['matrix-scope-ambiguous','connective-ambiguity'].includes(u.code))) {
+  add('절',`${clause.span.text} · ${statusLabels[clause.analysisStatus]} · 시점 ${temporalLabels[clause.temporalRelation]}`);
+  for (const item of clause.unresolved.filter(u=>['matrix-scope-ambiguous','connective-ambiguity','temporal-conflict','temporal-scope-ambiguous'].includes(u.code))) {
    add('절 미확정',`${clause.span.text} · ${issueLabels[item.code]}`);
   }
  }
