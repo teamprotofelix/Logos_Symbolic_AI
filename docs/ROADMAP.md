@@ -32,3 +32,6 @@ The GitHub Pages runtime is static; it cannot securely hold API keys or independ
 
 ## Current limitations
 v0.1 supports limited, mostly single-intent Korean phrases and English concept aliases. No full natural language parsing, universal reasoning, source citation database, web access, autonomous code learning, cross-device synchronization, server-side persistence, speech synthesis, or full-body rigged 3D character. 3D is a procedural bust with orbit and state lighting. Arithmetic uses JavaScript floating point; not suitable for exact financial computation. Knowledge content is introductory seed data and needs independent source review. GitHub Pages publishing/branch protection requires repository setup. Browser storage may be cleared or unavailable. The implementation is experimental.
+
+## Korean foundation milestone 04 (v0.1.4)
+Implemented: 5,000 unique headwords with representative POS/grade, 40 initial definitions, 138 typed conversation-tag mappings, search and limited particle analysis. See [KOREAN_VOCABULARY.md](KOREAN_VOCABULARY.md). Next: full morphology and semantic coverage; a word registry alone is not language understanding.
