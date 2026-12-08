@@ -38,3 +38,18 @@ Implemented: 5,000 unique headwords with representative POS/grade, 40 initial de
 
 ## Korean foundation milestone 05 (v0.1.5)
 Implemented a bounded morphology candidate engine, nominal particles and copula, reviewed irregular forms, and multi-eojeol auxiliary patterns. Existing chat rules keep priority; new narrow first-person dialogue fallback and inspector traces expose selected analyses. Next: sentence-level disambiguation, semantic roles and clause structure.
+
+## Korean language PR sequence
+
+The language implementation PRs use the following sequence. The broader phases above describe project goals.
+
+| PR | Deliverable | Integration |
+|---|---|---|
+| #1 · v0.1.4 | Korean Vocabulary 5K | Reviewed headwords and representative parts of speech |
+| #2 · v0.1.5 | Korean Morphology Intelligence | Candidate conjugations, particles and auxiliary groups |
+| #3 · v0.1.6 | [Korean Semantic Intelligence](KOREAN_SEMANTICS.md) | Versioned clauses, predicate frames, role evidence and event status |
+| #4 | Natural Language Generation | Compose Korean text from the frame, with reviewed particle, tense, speech level, omission and question rules |
+| #5 | Episodic Memory & Context | Add opt-in event storage, scope, temporal anchors and referent resolution with provenance |
+| #6 onward | Symbolic Reasoning | Model candidate causal relations, hypotheses and contradictions with evidence and bounded inference |
+
+PR #4 can use resolved frame fields for realization and preserve ambiguity by asking for clarification. PR #5 needs explicit consent and separate provenance for user reports and verified facts. Before reasoning over clause links, add an independently annotated Korean evaluation set with negation, reported speech and ambiguous markers.
