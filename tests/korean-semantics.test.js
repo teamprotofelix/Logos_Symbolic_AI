@@ -337,3 +337,115 @@ test('ambiguous honorific requests are not reported events',()=>{
  assert.equal(frame.eventStatus,'undetermined');
  assert.ok(hasIssue(frame,'honorific-mood-ambiguous'));
 });
+
+test('explicit forward time puts both linked clauses in the future',()=>{
+ const frame=analyze('나는 내일 밥을 먹고 학교에 갈 거야.');
+ assert.deepEqual(frame.clauses.map(c=>[c.predicate.lemma,c.eventStatus]),[
+  ['먹다','prospective'],['가다','prospective']
+ ]);
+ assert.equal(frame.clauses[0].roles.time[0].lemma,'내일');
+ assert.ok(frame.clauses[0].appliedRules.includes('sem.scope.matrix'));
+});
+
+test('earlier unmarked events preserve uncertain future, modal and directive scope',()=>{
+ const cases=[
+  ['밥을 먹고 학교에 갈 거야','prospective'],
+  ['밥을 먹고 갈 거야','prospective'],
+  ['밥을 먹고 학교에 가고 싶어','desire'],
+  ['밥을 먹고 학교에 갈 수 있어','ability'],
+  ['밥을 먹고 학교에 갈 수 없어','inability'],
+  ['밥을 먹고 학교에 가지 마','prohibition'],
+  ['밥을 먹고 학교에 가!','requested'],
+  ['밥을 먹고 걸어!','requested']
+ ];
+ for (const [input,scope] of cases) {
+  const frame=analyze(input);
+  const [before,after]=frame.clauses;
+  assert.equal(before.eventStatus,'undetermined',input);
+  assert.equal(before.polarity,'positive',input);
+  assert.ok(hasIssue(before,'matrix-scope-ambiguous'),input);
+  assert.equal(before.alternatives.find(a=>a.kind==='clause-scope').candidates[1].eventStatus,scope,input);
+  assert.notEqual(after.eventStatus,'reported',input);
+ }
+});
+
+test('explicit past contrast and independent local negation survive scope analysis',()=>{
+ const contrast=analyze('어제 밥을 먹었지만 학교에는 가고 싶어.');
+ assert.deepEqual(contrast.clauses.map(c=>c.eventStatus),['reported','desire']);
+ const sequence=analyze('나는 밥을 먹지 않고 학교에 갈 거야.');
+ assert.equal(sequence.clauses[0].eventStatus,'undetermined');
+ assert.equal(sequence.clauses[0].polarity,'negative');
+ assert.equal(sequence.clauses[1].polarity,'positive');
+ const conditional=analyze('공부하고 밥을 먹으면 나는 학교에 갈 거야.');
+ assert.ok(conditional.clauses.every(c=>c.eventStatus==='hypothetical'));
+});
+
+test('casual and polite endings keep statement and command candidates',()=>{
+ for (const input of ['너는 밥을 먹어!','책을 읽어.','내일 학교에 가!','조용히 하세요.','밥을 먹어요.','친구가 책을 읽어!']) {
+  const frame=analyze(input);
+  assert.equal(frame.eventStatus,'undetermined',input);
+  assert.equal(frame.epistemicStatus,'undetermined',input);
+  assert.deepEqual(frame.alternatives.find(a=>a.kind==='speech-act').candidates.map(c=>c.sentenceType),
+   ['statement','command'],input);
+ }
+ for (const text of ['나는 밥을 먹어.','친구가 책을 읽어요.','책을 읽었어요.']) {
+  assert.equal(analyze(text).eventStatus,'reported',text);
+ }
+ assert.equal(analyze('책을 읽어요?').sentenceType,'question');
+ assert.equal(analyze('밥을 먹지 마.').eventStatus,'prohibition');
+});
+
+test('noun plus 하고 does not suppress a competing connective verb',()=>{
+ const cases=[
+  ['나는 공부하고 학교에 갔어.',['공부하다','가다']],
+  ['운동하고 집에 갔어.',['운동하다','가다']],
+  ['청소하고 밥을 먹었어.',['청소하다','먹다']],
+  ['요리하고 친구를 만났어.',['요리하다','만나다']],
+  ['공부하고 책을 읽었어.',['공부하다','읽다']]
+ ];
+ for (const [text,lemmas] of cases) {
+  const frame=analyze(text);
+  assert.deepEqual(frame.clauses.map(c=>c.predicate?.lemma),lemmas,text);
+  assert.ok(frame.clauses[0].alternatives.find(a=>a.kind==='connective').candidates.some(c=>c.kind==='nominal'),text);
+ }
+ const coordinated=analyze('공부하고 운동이 중요해.');
+ assert.equal(coordinated.clauses[0].eventStatus,'undetermined');
+ assert.ok(hasIssue(coordinated.clauses[0],'connective-ambiguity'));
+ const companion=analyze('친구하고 같이 학교에 갔어.');
+ assert.deepEqual(companion.clauses,[]);
+ assert.deepEqual(roles(companion,'companion'),['친구']);
+});
+
+test('exclusive and additive particles survive in focus with role and source evidence',()=>{
+ const plain=analyze('나는 사과를 먹었어.');
+ assert.deepEqual(plain.focus,[]);
+ const cases=[
+  ['나는 사과만을 먹었어.','exclusive','theme','만','사과만을','사과'],
+  ['나는 사과도 먹었어.','additive','theme','도','사과도','사과'],
+  ['나는 학교에서만 공부해.','exclusive','location','만','학교에서만','학교'],
+  ['나는 내일도 학교에 가.','additive','time','도','내일도','내일']
+ ];
+ for (const [input,type,target,marker,evidence,lemma] of cases) {
+  const frame=analyze(input);
+  const [focus]=frame.focus;
+  assert.deepEqual([focus.type,focus.target,focus.marker,focus.text,focus.lemma],[type,target,marker,evidence,lemma],input);
+  assert.equal(input.slice(focus.offset,focus.end),evidence);
+  assert.deepEqual(roles(frame,target),[lemma],input);
+  assert.ok(semanticLines(frame).some(line=>line.startsWith('초점 · ')&&line.includes(evidence)));
+ }
+ assert.equal(analyze('나는 사과만을 먹지 않았어.').polarity,'negative');
+});
+
+test('focus with underspecified case keeps candidate roles and stays clause-local',()=>{
+ const omitted=analyze('나만 읽어.');
+ assert.equal(omitted.focus[0].target,null);
+ assert.deepEqual(omitted.focus[0].targetCandidates,['agent','theme']);
+ assert.ok(hasIssue(omitted,'focus-target-unresolved'));
+ const transfer=analyze('나는 친구도 줬어.');
+ assert.equal(transfer.focus[0].target,null);
+ assert.ok(transfer.focus[0].targetCandidates.includes('recipient'));
+ const clause=analyze('나는 사과만을 먹고 학교에 갔어.');
+ assert.equal(clause.clauses[0].focus[0].target,'theme');
+ assert.deepEqual(clause.clauses[1].focus,[]);
+ assert.deepEqual(clause.focus,[]);
+});

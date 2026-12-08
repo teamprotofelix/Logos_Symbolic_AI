@@ -735,9 +735,13 @@ const rules = Object.freeze({
  'sem.role.quantity':'수량 표현과 단위 명사',
  'sem.role.manner':'방법·정도 부사',
  'sem.role.companion':'연결 조사와 함께/같이',
+ 'sem.focus.particle':'보조사의 한정·포함과 의미 초점',
  'sem.query.wh':'의문 표현이 요청하는 역할',
  'sem.query.polar':'의문형 어미 또는 의문 부호',
  'sem.scope.clauses':'접속 어미 및 제한된 절 분리',
+ 'sem.scope.connective':'명사 조사와 용언 접속 어미의 경합',
+ 'sem.scope.matrix':'종결절의 양태나 지시가 앞 절에 적용될 가능성',
+ 'sem.mood.ambiguous':'해체·해요체의 서술과 명령 경합',
  'sem.scope.unsupported':'인용·관계절·불완전 범위의 확정 유보',
  'sem.scope.limits':'입력·토큰·후보·절 제한'
 });
@@ -747,6 +751,10 @@ const nominal = new Set(['명사','고유 명사','대명사','의존명사','�
 const clauseRelations = {고:'sequence', '지만':'contrast', 'cause/sequence':'cause_or_sequence', conditional:'condition'};
 const groupModals = {desire:'desire', progress:'progress', ability:'ability', inability:'inability', obligation:'obligation', prohibition:'prohibition'};
 const negativeGroups = new Set(['negative','inability','prohibition']);
+const focusParticles = new Map([['만','exclusive'],['도','additive']]);
+const focusLabels = {exclusive:'한정',additive:'포함'};
+const nonActualEvents = new Set(['requested','proposed','prospective','intention','desire','ability',
+ 'inability','progress','obligation','prohibition']);
 const subjectParticles = new Set(['이','가','께서']);
 const objectParticles = new Set(['을','를']);
 const topicParticles = new Set(['은','는']);
@@ -823,7 +831,7 @@ function asUnit(index, end, lemma) {
 
 function particleOf(candidate) {
  const particles = candidate?.particles ?? [];
- return particles.find(p => !['만','도'].includes(p.surface))?.surface;
+ return particles.find(p => !focusParticles.has(p.surface))?.surface;
 }
 
 function temporalUnit(state, index, end) {
@@ -832,22 +840,22 @@ function temporalUnit(state, index, end) {
  const head = current?.lemma ?? token.surface;
  const particle = particleOf(current);
  const next = index + 1 < end ? primaryNominal(state.tokens[index+1]) : null;
- if (next && (!next.particles?.length || ['에','은','는','부터','까지'].includes(particleOf(next)))) {
+ if (next && (!particleOf(next) || ['에','은','는','부터','까지'].includes(particleOf(next)))) {
   if (/^\d{1,4}$/.test(token.surface) && timeUnits.has(next.lemma) ||
       timeModifiers.has(head) && timeUnits.has(next.lemma) ||
       ['오늘','어제','내일','모레','그제'].includes(head) && timeWords.has(next.lemma)) {
-   return {...asUnit(index,index+2,`${head} ${next.lemma}`),particle:particleOf(next),kind:'time'};
+   return {...asUnit(index,index+2,`${head} ${next.lemma}`),particle:particleOf(next),particles:next.particles,kind:'time'};
   }
  }
  if (['오전','오후'].includes(head) && index+2<end && /^\d{1,2}$/.test(state.tokens[index+1].surface)) {
   const unit = primaryNominal(state.tokens[index+2]);
-  if (unit?.lemma === '시' && (!unit.particles?.length || particleOf(unit)==='에')) {
-   return {...asUnit(index,index+3,`${head} ${state.tokens[index+1].surface} 시`),particle:particleOf(unit),kind:'time'};
+  if (unit?.lemma === '시' && (!particleOf(unit) || particleOf(unit)==='에')) {
+   return {...asUnit(index,index+3,`${head} ${state.tokens[index+1].surface} 시`),particle:particleOf(unit),particles:unit.particles,kind:'time'};
   }
  }
  if (timeWords.has(head) && (head!=='밤' || particle) &&
-     (!current?.particles?.length || ['에','은','는','부터','까지'].includes(particle))) {
-  return {...asUnit(index,index+1,head),particle,kind:'time'};
+     (!particle || ['에','은','는','부터','까지'].includes(particle))) {
+  return {...asUnit(index,index+1,head),particle,particles:current?.particles,kind:'time'};
  }
  return null;
 }
@@ -864,7 +872,7 @@ function extractUnits(state, start, end) {
   let unit = temporalUnit(state,i,end);
   if (!unit && next && counters.has(nextHead) &&
       (numeralWords.has(token.surface) || /^\d{1,6}$/.test(token.surface))) {
-   unit = {...asUnit(i,i+2,`${token.surface} ${nextHead}`),kind:'quantity',wh:token.surface==='몇'?'quantity':null,particle:lastParticle};
+   unit = {...asUnit(i,i+2,`${token.surface} ${nextHead}`),kind:'quantity',wh:token.surface==='몇'?'quantity':null,particle:lastParticle,particles:nextNominal?.particles};
   }
   const companionParticle = particleOf(n);
   if (!unit && next && conjunctionParticles.has(companionParticle) && ['함께','같이'].includes(next.surface)) {
@@ -953,7 +961,7 @@ function describeHead(state, head, selectionRule=head.ruleId) {
 
 function frameBase() {
  return {sentenceType:'unknown',subject:null,topic:null,predicate:null,components:{},roles:{},
-  tense:'unknown',polarity:'unknown',modality:[],speechLevel:'unknown',honorific:null,
+  tense:'unknown',polarity:'unknown',modality:[],speechLevel:'unknown',honorific:null, focus:[],
   query:null,analysisStatus:'unknown',epistemicStatus:'undetermined',eventStatus:'undetermined',
   alternatives:[],unresolved:[],appliedRules:[]};
 }
@@ -1056,7 +1064,7 @@ function classifyArguments(frame, state, units, profile) {
    note(frame,'sem.role.adposition');
    frame.alternatives.push({kind:'role',roles:choices,...evidence(state,unit.start,unit.end,'sem.role.adposition')});
    issue(frame,'role-candidates',evidence(state,unit.start,unit.end,'sem.role.adposition'));
-  } else if (particle || unit.particles?.length) {
+  } else if (particle) {
    issue(frame,'unmapped-particle',evidence(state,unit.start,unit.end,'sem.nominal.case'));
   }
  }
@@ -1119,6 +1127,64 @@ function bindCoreRoles(frame, state, units, profile) {
  }
 }
 
+function bindFocus(frame, state, units, profile) {
+ const focusedUnits = units.filter(unit=>unit.particles?.some(p=>focusParticles.has(p.surface)));
+ for (const unit of focusedUnits) {
+  const matchesUnit = value=>value.tokenRange[0]===unit.start && value.tokenRange[1]===unit.end;
+  const roles = Object.keys(frame.roles).filter(role=>frame.roles[role].some(matchesUnit));
+  const components = Object.keys(frame.components).filter(role=>frame.components[role].some(matchesUnit));
+  const candidateRoles = frame.alternatives.filter(item=>item.kind==='role' &&
+   item.tokenRange[0]===unit.start && item.tokenRange[1]===unit.end).flatMap(item=>item.roles);
+  if (!roles.length && !components.length && !unit.particle && unit.kind==='nominal' && profile) {
+   if (!frame.subject && profile.subjectRole) candidateRoles.push(profile.subjectRole);
+   if (!frame.components.object?.length && !frame.roles[profile.objectRole]?.length && profile.objectRole) {
+    candidateRoles.push(profile.objectRole);
+   }
+   if (profile.type==='transfer' && !frame.roles.recipient?.length) candidateRoles.push('recipient');
+   if (profile.type==='receipt' && !frame.roles.provider?.length) candidateRoles.push('provider');
+   if (profile.instruments && instrumentWords.has(unit.lemma)) candidateRoles.push('instrument');
+   if (placeWords.has(unit.lemma)) candidateRoles.push(profile.type==='motion'?'destination':'location');
+   if (candidateRoles.length===1 && candidateRoles[0]===profile.objectRole &&
+       frame.subject && focusedUnits.length===1 && !units.some(u=>u.kind==='nominal' && !u.particles.length)) {
+    roles.push(profile.objectRole);
+    addRole(frame,state,profile.objectRole,unit,'sem.focus.particle',false);
+   }
+  }
+  const target = roles.length===1 ? roles[0] : !roles.length && !candidateRoles.length && components.length===1 ? components[0] : null;
+  const targetCandidates = target ? [] : [...new Set([...roles,...candidateRoles,...components])];
+  const details = evidence(state,unit.start,unit.end,'sem.focus.particle');
+  note(frame,'sem.focus.particle');
+  for (const {surface:marker} of unit.particles) {
+   if (focusParticles.has(marker)) {
+    frame.focus.push({type:focusParticles.get(marker),marker,target,targetCandidates,lemma:unit.lemma,...details});
+   }
+  }
+  if (!target) issue(frame,'focus-target-unresolved',details);
+ }
+}
+
+function resolveSpeechAmbiguity(frame, state, head, relation, emphatic) {
+ if ((relation && relation!=='main') || frame.sentenceType!=='statement') return;
+ const honorificEnding = head.features.honorific && state.tokens[head.end-1].surface.endsWith('세요');
+ const profile = predicateFrames.get(head.lemma);
+ const action = head.pos==='동사' || profile && !['state','experience'].includes(profile.type);
+ const flexibleEnding = action && !head.features.tense && !head.features.modal &&
+  (!head.groupId || head.groupId==='negative') && ['casual','polite'].includes(head.features.speech);
+ const explicitReport = frame.subject && (frame.subject.referent==='user' ||
+  frame.subject.explicit && !emphatic && !['addressee','logos'].includes(frame.subject.referent));
+ if (!honorificEnding && (!flexibleEnding || explicitReport)) return;
+ const details = evidence(state,head.start,head.end,'sem.mood.ambiguous');
+ frame.alternatives.push({kind:'speech-act',...details,candidates:[
+  {sentenceType:'statement',epistemicStatus:'user_report',eventStatus:frame.eventStatus},
+  {sentenceType:'command',epistemicStatus:'directive',eventStatus:'requested'}
+ ]});
+ frame.sentenceType='unknown';
+ frame.epistemicStatus='undetermined';
+ frame.eventStatus='undetermined';
+ note(frame,'sem.mood.ambiguous');
+ issue(frame,honorificEnding?'honorific-mood-ambiguous':'speech-act-ambiguous',details);
+}
+
 function classifySpeech(frame, head, hasQuestion, relation) {
  const features = head.features;
  const modal = groupModals[head.groupId] ?? (head.groupId==='prospective'?'prospective':features.modal);
@@ -1146,7 +1212,7 @@ function classifySpeech(frame, head, hasQuestion, relation) {
  else frame.eventStatus='reported';
 }
 
-function analyzeClause(state, start, end, {connective,relation,question=false}={}) {
+function analyzeClause(state, start, end, {connective,relation,question=false,emphatic=false}={}) {
  const frame = frameBase();
  const choices = collectHeads(state,start,end,connective);
  if (!choices.length) {
@@ -1180,16 +1246,6 @@ function analyzeClause(state, start, end, {connective,relation,question=false}={
   if (frame.eventStatus==='reported') frame.eventStatus='undetermined';
  } else {
   classifySpeech(frame,head,question,relation);
-  if (frame.sentenceType==='statement' && !head.groupId && head.features.honorific &&
-      state.tokens[end-1].surface.endsWith('세요')) {
-   frame.sentenceType='unknown';
-   if (relation!=='condition') {
-    frame.epistemicStatus='undetermined';
-    frame.eventStatus='undetermined';
-   }
-   note(frame,'sem.scope.unsupported');
-   issue(frame,'honorific-mood-ambiguous');
-  }
   frame.components.predicate=[frame.predicate];
  }
 
@@ -1198,6 +1254,8 @@ function analyzeClause(state, start, end, {connective,relation,question=false}={
  else if (head) issue(frame,'predicate-frame-unavailable',{lemma:head.lemma});
  classifyArguments(frame,state,units,profile);
  bindCoreRoles(frame,state,units,profile);
+ bindFocus(frame,state,units,profile);
+ for (const candidate of head?[head]:remaining) resolveSpeechAmbiguity(frame,state,candidate,relation,emphatic);
  if (frame.query?.type==='wh' && frame.query.about==='unknown' && frame.components.subject?.some(s=>s.lemma==='누구')) {
   frame.query.about='requested_subject';
  }
@@ -1210,7 +1268,7 @@ function analyzeClause(state, start, end, {connective,relation,question=false}={
   note(frame,'sem.scope.unsupported');
   if (frame.eventStatus==='reported') frame.eventStatus='undetermined';
  }
- const ambiguity = ['predicate-candidates','role-candidates','lexical-sense','nominal-candidates','multiple-subjects','multiple-objects'];
+ const ambiguity = ['predicate-candidates','role-candidates','lexical-sense','nominal-candidates','multiple-subjects','multiple-objects','speech-act-ambiguous','honorific-mood-ambiguous'];
  if (scopeUnknown || frame.unresolved.some(u=>!ambiguity.includes(u.code))) {
   frame.analysisStatus='partial';
  } else frame.analysisStatus=frame.unresolved.length?'ambiguous':'resolved';
@@ -1231,16 +1289,22 @@ function clauseBoundaries(state, end) {
  for (let index=0; index<end-1; index++) {
   const token = state.tokens[index];
   if (state.groups.some(g=>g.start<=index && g.end>index)) continue;
-  if (nominalOptions(token).some(c=>c.particles?.length)) continue;
+  const nominalReading=nominalOptions(token).filter(c=>c.particles?.length);
   const connections = [...new Set(token.candidates.filter(isPredicate).map(c=>c.features.connection)
    .filter(c=>Object.hasOwn(clauseRelations,c)))];
   if (connections.length===1) {
    const connection=connections[0];
+   const next=state.tokens[index+1];
    const hasFollowingAuxiliary=state.tokens[index+1].candidates.some(c=>
     isPredicate(c) && scopeSensitiveAuxiliaries.has(c.lemma));
    if (connection==='고' && hasFollowingAuxiliary) unsupported=true;
-   boundaries.push({end:index+1,connective:connection,relation:clauseRelations[connection]});
+   boundaries.push({end:index+1,connective:connection,relation:clauseRelations[connection],
+    nominalReading, competingCoordination:nominalReading.length>0 && (['함께','같이'].includes(next.surface) || nominalOptions(next).some(c=>{
+     const particle=particleOf(c);
+     return subjectParticles.has(particle) || objectParticles.has(particle) || topicParticles.has(particle);
+    }))});
   }
+  if (nominalReading.length && !connections.length) continue;
   if (token.candidates.some(c=>isPredicate(c) && ['지','아야/어야'].includes(c.features.connection))) unsupported=true;
   if (connections.length>1 || token.candidates.some(c=>isPredicate(c) && c.features.connection==='adnominal' &&
       !token.candidates.some(other=>other.kind==='dictionary') &&
@@ -1248,6 +1312,53 @@ function clauseBoundaries(state, end) {
   if (token.status==='punctuation') unsupported = true;
  }
  return {boundaries,unsupported};
+}
+
+function recordConnectiveAmbiguity(frame, state, boundary) {
+ if (!boundary.nominalReading?.length) return;
+ const details = evidence(state,boundary.end-1,boundary.end,'sem.scope.connective');
+ note(frame,'sem.scope.connective');
+ frame.alternatives.push({kind:'connective',...details,candidates:[
+  {kind:'predicate',lemma:frame.predicate?.lemma ?? null,relation:boundary.relation},
+  ...boundary.nominalReading.map(c=>({kind:'nominal',lemma:c.lemma,particles:c.particles.map(p=>p.surface)}))
+ ]});
+ if (boundary.competingCoordination) {
+  if (frame.analysisStatus==='resolved') frame.analysisStatus='ambiguous';
+  if (frame.epistemicStatus==='user_report') {
+   frame.epistemicStatus='undetermined';
+   frame.eventStatus='undetermined';
+  }
+  issue(frame,'connective-ambiguity',details);
+ }
+}
+
+function applyMatrixScope(state, clauses) {
+ const main = clauses.at(-1);
+ const directiveCandidate = main.alternatives.some(a=>a.kind==='speech-act');
+ const matrixEvent = nonActualEvents.has(main.eventStatus) ? main.eventStatus :
+  directiveCandidate ? 'requested' : null;
+ if (!matrixEvent) return;
+ const bounds = main.predicate?.tokenRange ?? main.span.tokenRange;
+ const details = evidence(state,...bounds,'sem.scope.matrix');
+ const forwardTime = /^(?:내일|모레)(?: |$)|^다음 /;
+ for (const clause of clauses.slice(0,-1)) {
+  if (!['reported','negated'].includes(clause.eventStatus)) continue;
+  if (clause.tense==='past' && clause.relation!=='sequence') continue;
+  note(clause,'sem.scope.matrix');
+  if (matrixEvent==='prospective' && clause.relation==='sequence' && clause.tense!=='past' &&
+      clause.eventStatus==='reported' && clause.roles.time?.some(t=>forwardTime.test(t.lemma))) {
+   clause.eventStatus='prospective';
+   continue;
+  }
+  clause.alternatives.push({kind:'clause-scope',...details,candidates:[
+   {scope:'local',eventStatus:clause.eventStatus},
+   {scope:'matrix',eventStatus:matrixEvent}
+  ]});
+  clause.eventStatus='undetermined';
+  clause.epistemicStatus='undetermined';
+  if (clause.analysisStatus==='resolved') clause.analysisStatus='ambiguous';
+  issue(clause,'matrix-scope-ambiguous',details);
+ }
 }
 
 function semanticTarget(input) {
@@ -1267,6 +1378,7 @@ function analyzeSemantics(input, morphology) {
  let end=tokens.length;
  while (end>0 && /^[?!！？.。…~～]+$/.test(tokens[end-1].surface)) end--;
  const question=/[?？][?!！？.。…~～]*\s*$/.test(source);
+ const emphatic=/[!！][?!！？.。…~～]*\s*$/.test(source);
  const empty=()=>({...frameBase(),schemaVersion:'1.0',source,clauses:[],truncated:state.limited});
  if (!end) return empty();
 
@@ -1303,21 +1415,26 @@ function analyzeSemantics(input, morphology) {
  const clauses=[];
  for (const boundary of [...boundaries,{end,relation:'main'}]) {
   const clause=analyzeClause(state,start,boundary.end,{
-   ...boundary,relation:conditional?'condition':boundary.relation,question:sentenceQuestion && boundary.relation==='main'
+   ...boundary,relation:conditional?'condition':boundary.relation,question:sentenceQuestion && boundary.relation==='main',emphatic
   });
   if (boundary.relation!=='main' && sentenceQuestion && !conditional) {
    clause.epistemicStatus='query';
    clause.eventStatus='undetermined';
   }
+  recordConnectiveAmbiguity(clause,state,boundary);
   const ruleId=boundaries.length?'sem.scope.clauses':'sem.predicate.final';
   const span=evidence(state,start,boundary.end,ruleId);
   clauses.push({...clause,span,relation:boundary.relation,
    conditionalRole:conditional?(boundary.relation==='condition'?'antecedent':'consequent_candidate'):null});
   start=boundary.end;
  }
+ if (boundaries.length && !conditional && !sentenceQuestion) applyMatrixScope(state,clauses);
  const {span,relation,conditionalRole,...main}=clauses.at(-1);
  if (boundaries.length) {
   note(main,'sem.scope.clauses');
+  for (const ruleId of ['sem.scope.matrix','sem.scope.connective']) {
+   if (clauses.some(c=>c.appliedRules.includes(ruleId))) note(main,ruleId);
+  }
   for (const clause of clauses.filter(c=>c.relation==='cause_or_sequence')) {
    main.alternatives.push({kind:'clause-relation',relations:['reason','sequence'],...clause.span});
    issue(main,'cause-or-sequence',clause.span);
@@ -1360,6 +1477,10 @@ function semanticLines(frame) {
   add(grammaticalLabels[key],values.map(v=>v.text).join(' / '));
  }
  for (const [key,values] of Object.entries(frame.roles)) add(roleLabels[key],values.map(v=>v.text).join(' / '));
+ for (const focus of frame.focus) {
+  const target=roleLabels[focus.target] ?? grammaticalLabels[focus.target] ?? '대상 미확정';
+  add('초점',`${focusLabels[focus.type]} · ${focus.text} · ${target}`);
+ }
  add('시제',{past:'과거',present:'현재',prospective:'예정',unknown:'미표시'}[frame.tense]);
  add('긍정/부정',{positive:'긍정',negative:'부정',unknown:'미확정'}[frame.polarity]);
  add('양태',frame.modality.map(m=>modalLabels[m]??m).join(' / '));
@@ -1370,13 +1491,20 @@ function semanticLines(frame) {
  const issueLabels = {'subject-unresolved':'주체 미확정','predicate-unresolved':'술어 미확정','predicate-candidates':'술어 후보 경합',
   'lexical-sense':'동음이의어 의미 미확정','predicate-frame-unavailable':'미등록 술어 프레임','unparsed-token':'미분석 어절',
   'implicit-case':'조사 생략 후보','unmapped-particle':'의미 역할을 결정할 수 없는 조사','unsupported-scope':'지원 범위 밖 문장 구조',
-  'honorific-mood-ambiguous':'높임 서술과 명령 경합','cause-or-sequence':'이유와 선후 관계 경합','analysis-limit':'분석 한도 적용','role-candidates':'의미 역할 경합','clause-scope-unresolved':'절 범위 미확정'};
+  'honorific-mood-ambiguous':'높임 서술과 명령 경합','speech-act-ambiguous':'서술과 명령 경합',
+  'focus-target-unresolved':'초점 대상 미확정','matrix-scope-ambiguous':'종결절의 양태 범위 미확정',
+  'connective-ambiguity':'명사 연결과 절 접속 경합','cause-or-sequence':'이유와 선후 관계 경합','analysis-limit':'분석 한도 적용','role-candidates':'의미 역할 경합','clause-scope-unresolved':'절 범위 미확정'};
  for (const item of frame.unresolved) add('미확정',`${issueLabels[item.code]??item.code}${item.text?' · '+item.text:''}`);
  for (const candidate of frame.alternatives) {
   add('대안',candidate.lemma ?? candidate.roles?.map(r=>roleLabels[r]).join(' / ') ??
-   candidate.candidates?.map(c=>c.lemma).join(' / ') ?? candidate.relations?.join(' / '));
+   candidate.candidates?.map(c=>c.lemma ?? sentenceLabels[c.sentenceType] ?? c.eventStatus).filter(Boolean).join(' / ') ?? candidate.relations?.join(' / '));
  }
- for (const clause of frame.clauses) add('절',`${clause.span.text} · ${statusLabels[clause.analysisStatus]}`);
+ for (const clause of frame.clauses) {
+  add('절',`${clause.span.text} · ${statusLabels[clause.analysisStatus]}`);
+  for (const item of clause.unresolved.filter(u=>['matrix-scope-ambiguous','connective-ambiguity'].includes(u.code))) {
+   add('절 미확정',`${clause.span.text} · ${issueLabels[item.code]}`);
+  }
+ }
  for (const id of frame.appliedRules) add('규칙',`${id} · ${rules[id]}`);
  return lines;
 }
@@ -1536,7 +1664,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":75};
+const buildMetrics={"testCount":82};
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],
