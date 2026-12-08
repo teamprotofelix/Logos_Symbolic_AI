@@ -1,0 +1,21 @@
+import {knowledge} from './knowledge.js';
+import {facts,logicRule} from './logic.js';
+import {mathRule} from './math.js';
+import {dialogueRule,memoryRule} from './dialogue.js';
+import {smalltalkRule} from './smalltalk.js';
+import {koreanConversationRule} from './korean-conversation.js';
+import {foundationsRule} from './korean-foundations.js';
+// Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
+export const release='0.1.3';
+export const modules=[
+ {id:'memory',name:'Local memory',description:'브라우저 기억 저장·조회',version:'1.0.0',source:'src/modules/dialogue.js',run:memoryRule},
+ {id:'smalltalk',name:'Everyday conversation',description:'일상 인사·안부·감정 표현과 짧은 문맥 응답',version:'1.0.0',source:'src/modules/smalltalk.js',run:(input,ctx)=>koreanConversationRule(input,ctx,true)||foundationsRule(input,ctx,true)||smalltalkRule(input,ctx)},
+ {id:'korean',name:'Korean daily conversation',description:'한국어 생활 회화·문장 패턴·어휘 슬롯·후속 질문',version:'1.0.0',source:'src/modules/korean-conversation.js',run:koreanConversationRule},
+ {id:'dialogue',name:'Dialogue protocol',description:'대화 규칙과 시스템 소개',version:'1.0.0',source:'src/modules/dialogue.js',run:dialogueRule},
+ {id:'foundations',name:'Korean foundations',description:'기초 회화 의도 사전·의문사·식사 질문·말투 변형',version:'1.0.0',source:'src/modules/korean-foundations.js',run:foundationsRule},
+ {id:'math',name:'Arithmetic engine',description:'수식 파싱·우선순위·연산',version:'1.0.0',source:'src/modules/math.js',run:mathRule},
+ {id:'logic',name:'Inference graph',description:'분류 관계의 경로 탐색',version:'1.0.0',source:'src/modules/logic.js',run:logicRule},
+ {id:'knowledge',name:'Knowledge archive',description:'검토된 개념과 연관 지식',version:'1.0.0',source:'src/modules/knowledge.js'}
+];
+export const entries=knowledge;
+export const relations=facts;

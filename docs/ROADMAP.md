@@ -1,0 +1,34 @@
+# LOGOS-01 — implementation & evolution roadmap
+
+## Vision
+A publicly inspectable symbolic intelligence whose persistent public capability is the version-controlled program and knowledge corpus. An external LLM is a development tool, not the deployed inference engine. Avoid confusing contributions with gradient-based learning or claims of consciousness.
+
+## Architecture and boundaries
+Input → normalization and intent dispatch → registered module → structured result (answer, rule ID, evidence, category) → deterministic renderer. Explicit user memory is stored locally, session context holds previous topic/result, public knowledge is read-only deployed source. Unknown questions may become local proposals only with user action. No browser can write the GitHub repository without an authorized external workflow. No tokens embedded in static assets. Each public release is reproducible from the corresponding Git commit.
+
+## Staged PR plan
+
+| PR phase | Scope | Acceptance gates |
+|---|---|---|
+| Genesis (0.1) | Working chat, 3D embodiment, 30 seed concepts, 18 relations, safe arithmetic, explicit memory, growth proposals, CI | deterministic tests, unknown handling, browser smoke test, no external calls |
+| PR 01 / Corpus | Split knowledge into domain modules; provenance, license, authors, validity dates, evidence IDs; schema validator | duplicate detection across modules, invalid links fail CI, source coverage tracked |
+| PR 02 / Language | Korean morphology heuristics and English parser, intent slots, multi-concept queries, alias ambiguity and clarification | benchmark known/unknown inputs; no false claim from partial matching; paraphrase tests |
+| PR 03 / Logic | Typed relations, transitivity whitelist, explicit negation, three-valued logic, proof trees, cycle and conflict controls | proof replay; contradictory premises return conflict; bounded steps/time |
+| PR 04 / Composition | Plan-based multi-step question answering, typed intermediate results, safe math/units, templates composing facts | multi-hop tasks, refusal on missing premises, provenance for each claim |
+| PR 05 / Memory | Separate session context, personal facts and public facts; local opt-in retention, deletion, export/import validation | XSS and prototype pollution checks; data isolation; no silent uploads |
+| PR 06 / Growth | Reviewable proposal format, duplicate grouping, issue template, module version history, benchmark change report | no auto-execution or automatic PR merge; maintainer approval; opt-in redaction |
+| PR 07 / Evaluation | Versioned benchmark corpus, negative tests, correctness and coverage metrics, latency and proof validity, regression dashboard | release gates: all critical tests pass; compare actual measured scores across versions |
+| PR 08 / Scale | Lazy-load domain packs, inverted index, Web Worker for bounded inference, cache versioning, compatibility policy | load/performance tests and deterministic cross-browser checks; security review |
+| PR 09 / Embodiment | More detailed original 3D geometry, facial states, accessibility, reduced-motion, optional browser TTS with explicit opt-in | no remote assets required; mobile performance; usable without WebGL or audio |
+| PR 10+ / Governance | Reviewed domain experts, release tags, contributor roles, issue triage, evidence disputes, rollback | branch protection, tagged releases, reproducible test reports, verified attribution |
+
+Phases are proposed, not actual GitHub PR numbers. A maintainer can split large phases into smaller changes. Prefer improving the engine's compositional rules to accumulating millions of brittle exact Q&A pairs.
+
+## Evaluation plan
+Build a public benchmark independent of training examples. Track in-scope answer accuracy, unknown/ambiguous rejection accuracy, rule/trace correctness, source coverage, regression count, local persistence isolation, and latency. Do not mistake increasing module or entry counts for increasing reasoning ability. Do not advertise performance before measured. Include counterexamples and holdout paraphrases; compare versions with fixed benchmark snapshots.
+
+## Governance & threat model
+The GitHub Pages runtime is static; it cannot securely hold API keys or independently authenticate users/modify repositories. Use normal GitHub contribution workflow outside runtime. All merged JS is trusted code, so enforce required reviews and least-privilege CI (read-only by default). No auto-merging generated patches. Reject prompt injection stored in proposals as instructions; treat proposals as untrusted data. Require licenses and citations for contributed data, no private user data. Preserve audit trails via Git, release tags, test artifacts. Scope high-stakes domains carefully and acknowledge unsupported questions.
+
+## Current limitations
+v0.1 supports limited, mostly single-intent Korean phrases and English concept aliases. No full natural language parsing, universal reasoning, source citation database, web access, autonomous code learning, cross-device synchronization, server-side persistence, speech synthesis, or full-body rigged 3D character. 3D is a procedural bust with orbit and state lighting. Arithmetic uses JavaScript floating point; not suitable for exact financial computation. Knowledge content is introductory seed data and needs independent source review. GitHub Pages publishing/branch protection requires repository setup. Browser storage may be cleared or unavailable. The implementation is experimental.

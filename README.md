@@ -1,0 +1,72 @@
+# LOGOS-01 · Open Code Intelligence
+
+> Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
+
+**Genesis v0.1.3** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+
+## Quick start / 실행
+
+- GitHub Pages: ZIP 압축을 풀고 **내부 파일과 숨김 폴더(.github)**를 저장소 루트에 올린다. Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save. 실제 배포는 저장소 관리자가 수행한다. 모든 URL은 상대 경로를 사용한다.
+- Local: ZIP 전체를 압축 해제하고 `index.html`을 더블클릭한다. `index.html` 자체에 CSS와 JavaScript가 포함되어 있으므로 파일 간 스크립트 로딩이나 모듈 CORS 제한을 피하도록 설계했다. 브라우저 정책이 로컬 파일을 막는 경우 `python -m http.server 8000`을 이 디렉터리에서 실행하고 `http://localhost:8000`을 연다. `file://`에서 localStorage 유지 여부는 브라우저별로 다르다.
+- Developers: `src/`를 수정한 뒤 `npm run build`로 `dist/app.js`와 `index.html`을 재생성하고 함께 커밋한다. UI 변경은 `index.template.html`, `style.css`에서 한다. `npm run check`는 두 생성 파일이 최신인지 확인한다. Node.js는 개발/검사에만 필요하다.
+- Tests: Node.js 20+에서 `npm test` and `npm run check`. 설치할 패키지 없음.
+
+상단 오른쪽 테마 메뉴에서 Light / Dark / System을 선택한다. 기본값은 System이며 저장이 허용되는 브라우저에서 선택을 유지한다.
+
+## Try / 질문 예시
+
+| Input | Actual capability |
+|---|---|
+| 너는 누구니? / 안녕하세요... / 점심은 뭐 먹었니? | foundation dialogue and greeting |
+| 안녕! / 좋은 아침 / 고마워 / 잘 자 | everyday conversation |
+| 잘 지내? → 좋아 | one-turn contextual reply |
+| 너는 점심 먹었어? → 아니 → 김치찌개 | meal dialogue with context |
+| 저는 골프를 좋아합니다 → 매주 해 | compositional Korean grammar and follow-up |
+| 오늘 날씨 어때? → 비가 와 | user-reported weather, no live weather feed |
+| 지금 몇 시야? | device local clock |
+| 너는 어떻게 작동해 | deterministic dialogue rule |
+| LLM이 뭐야? → 더 알려줘 → 근거는? | explicit lookup, related concepts, previous trace |
+| 고래는 동물인가? | BFS transitive classification, 3 edges |
+| 고래는 식물인가? | unknown (not a proof of falsehood) |
+| (12+8)*3 | arithmetic parser (no eval) |
+| 내 이름은 에온 → 내 이름이 뭐야? | explicit local memory |
+| 기억: 색=파랑 → 기억 조회: 색 | key/value local memory |
+| 학습 제안: 양자 얽힘 | optional local proposal export |
+
+## Structure
+
+```
+index.template.html / style.css UI source (edit these)
+index.html                   generated self-contained entrypoint
+src/app.js                   UI, local persistence, exports
+src/core/engine.js           ordered dispatch, retrieval, topic context
+src/core/text.js             deterministic normalization and result contract
+src/modules/registry.js      explicit module registry and release
+src/modules/knowledge.js     30 introductory knowledge entries
+src/modules/logic.js         18 classification relations and BFS
+src/modules/math.js          safe bounded arithmetic grammar
+src/modules/dialogue.js      dialogue and local-memory rules
+src/modules/smalltalk.js     everyday phrase groups, short context
+src/modules/korean-lexicon.js 123 vocabulary aliases in four categories
+src/modules/korean-conversation.js Korean sentence patterns, slots and follow-ups
+src/modules/korean-foundations.js 46 foundation intent families, phrase dictionary, bounded grammar
+src/ui/theme.js              Light/Dark/System selector and persistence
+scripts/build.mjs            dependency-free packer; hash-protected self-contained HTML
+dist/app.js                  generated classic browser script
+src/ui/robot.js              procedural interactive WebGL robot bust
+tests/*.test.js              regression suite
+docs/ROADMAP.md              staged development plan
+CONTRIBUTING.md               contribution contract and review rules
+.github/                     PR template, issue form, CI checks
+```
+
+## Development philosophy
+
+- Knowledge, logic, language, memory and presentation are separate. The runtime is deterministic for the same normalized input and context, except explicit device clock/date queries.
+- Public knowledge changes only after an audited source change is deployed. Local memory and proposals are not public training.
+- The observation panel reports actual rule IDs, module paths and rule execution evidence. It does not claim probabilistic confidence, external fact-checking, or general reasoning ability.
+- Unsupported questions are declined. Introductory facts in v0.1 are authored seed content, not an independently reviewed citation-backed corpus; add primary sources in future PRs.
+- All chat text is rendered with textContent. No eval or remote code loading. Memory and proposals use localStorage. Chat remains in session unless explicitly exported. Treat exports as private and review before sharing.
+- A static site's approved JavaScript has browser-origin privileges: review all PRs, especially new executable modules. Never embed secrets. GitHub branch protection and maintainer permissions must be configured separately.
+
+See [roadmap](docs/ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [license](LICENSE). Proposed initial source license: MIT; confirm before public release.
