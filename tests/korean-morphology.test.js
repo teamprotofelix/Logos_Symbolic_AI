@@ -5,7 +5,7 @@ import {analyzeMorphology,morphologyToken,morphologyStats,morphologyLines} from 
 const candidates=(s,lemma)=>morphologyToken(s).candidates.filter(c=>c.lemma===lemma);
 const has=(s,lemma,features={})=>assert.ok(candidates(s,lemma).some(c=>Object.entries(features).every(([k,v])=>c.features[k]===v)),`${s} -> ${lemma} ${JSON.stringify(features)}`);
 const group=(s,lemma,id,features={})=>assert.ok(analyzeMorphology(s).groups.some(g=>g.lemma===lemma&&g.id===id&&Object.entries(features).every(([k,v])=>g.features[k]===v)),s);
-test('dictionary-derived index and stable counts',()=>{const s=morphologyStats();assert.equal(s.lemmas,1512);assert.equal(s.surfaces,52599);assert.deepEqual(s,morphologyStats());});
+test('dictionary-derived index and stable counts',()=>{const s=morphologyStats();assert.equal(s.lemmas,1512);assert.equal(s.surfaces,58314);assert.deepEqual(s,morphologyStats());});
 test('particle allomorphs and stacked particles, contractions',()=>{
  for(const [s,w,p] of [['학교에서','학교','에서'],['책을','책','을'],['친구를','친구','를'],['서울로','서울','로'],['집으로','집','으로'],['학교에서는','학교','는'],['제가','저','가'],['난','나','는'],['친구에게도','친구','도']])assert.ok(candidates(s,w).some(c=>c.particles?.at(-1).surface===p),s);
  for(const [s,w] of [['학교을','학교'],['책를','책'],['서울으로','서울'],['친구이','친구']])assert.ok(!candidates(s,w).some(c=>c.kind==='nominal'),s);
@@ -35,4 +35,34 @@ test('bounded dialogue using first-person constructions; negation not treated as
 test('copula endings after nouns with and without final consonants',()=>{
  for(const [s,w,f] of [['학생입니다','학생',{speech:'formal'}],['학생이에요','학생',{speech:'polite'}],['친구예요','친구',{speech:'polite'}],['학생이었어요','학생',{tense:'past'}],['친구였어요','친구',{tense:'past'}],['학생인가요','학생',{mood:'question'}]])assert.ok(candidates(s,w).some(c=>c.kind==='copula'&&Object.entries(f).every(([k,v])=>c.features[k]===v)),s);
  assert.ok(!candidates('학생예요','학생').some(c=>c.kind==='copula'));assert.ok(!candidates('친구이에요','친구').some(c=>c.kind==='copula'));
+});
+
+// Independent review regressions: exact ordered chain, not just any suffix match.
+test('review patch: compatible particle transitions and invalid stacking',()=>{
+ for(const [surface,lemma,parts] of [
+ ['학교에서는','학교',['학교','에서','는']],['학교에서만','학교',['학교','에서','만']],['학교에서부터','학교',['학교','에서','부터']],['학교에서까지','학교',['학교','에서','까지']],['친구에게도','친구',['친구','에게','도']],['집으로는','집',['집','으로','는']],['서울로만','서울',['서울','로','만']],['학교만이','학교',['학교','만','이']],['학교만을','학교',['학교','만','을']],['학교까지는','학교',['학교','까지','는']],['학교만은','학교',['학교','만','은']]
+ ])assert.ok(candidates(surface,lemma).some(c=>c.kind==='nominal'&&JSON.stringify(c.parts)===JSON.stringify(parts)),surface);
+ for(const surface of ['학교는도','학교를도','학교가도','학교의도','학교도는','학교만만','학교에서은','학교만가','학교까지은','학교에서에서','학교는만','학교로으로'])assert.ok(!candidates(surface,'학교').some(c=>c.kind==='nominal'),surface);
+});
+test('review patch: present and past honorific formal endings',()=>{
+ for(const [surface,lemma] of [['먹으십니다','먹다'],['하십니다','하다'],['사십니다','살다'],['들으십니다','듣다'],['도우십니다','돕다'],['지으십니다','짓다']])has(surface,lemma,{honorific:true,speech:'formal'});
+ has('먹으십니까','먹다',{honorific:true,speech:'formal',mood:'question'});
+ has('먹으셨습니다','먹다',{honorific:true,speech:'formal',tense:'past'});
+ has('먹으셨습니까','먹다',{honorific:true,speech:'formal',tense:'past',mood:'question'});
+ for(const [s,l] of [['먹십니다','먹다'],['살십니다','살다'],['하으십니다','하다'],['듣으십니다','듣다'],['돕으십니다','돕다']])assert.equal(candidates(s,l).length,0,s);
+});
+test('review patch: preserve regular and irregular homograph forms',()=>{
+ for(const s of ['물으면','묻으면'])has(s,'묻다',{connection:'conditional'});
+ for(const s of ['물어요','묻어요'])has(s,'묻다',{speech:'polite'});
+ for(const s of ['물을','묻을'])has(s,'묻다',{connection:'prospective'});
+ for(const s of ['물으십니다','묻으십니다'])has(s,'묻다',{honorific:true,speech:'formal'});
+ has('아니에요','아니다',{speech:'polite'});assert.equal(candidates('아니예요','아니다').length,0);
+ has('걸었어요','걷다');has('걸었어요','걸다');
+});
+test('review patch: engine exposes corrected candidates in ordinary and explicit analysis',()=>{
+ const engine=new Engine();
+ const a=engine.respond('형태소 분석: 학교는도 먹으십니다 물으면 아니에요').morphology;
+ assert.ok(!a.tokens[0].candidates.some(c=>c.lemma==='학교'&&c.kind==='nominal'));
+ for(const [i,lemma] of [[1,'먹다'],[2,'묻다'],[3,'아니다']])assert.ok(a.tokens[i].candidates.some(c=>c.lemma===lemma));
+ assert.equal(engine.respond('안녕하세요').rule,'smalltalk.greeting');
 });

@@ -16,7 +16,7 @@ export const modules=[
  {id:'math',name:'Arithmetic engine',description:'수식 파싱·우선순위·연산',version:'1.0.0',source:'src/modules/math.js',run:mathRule},
  {id:'logic',name:'Inference graph',description:'분류 관계의 경로 탐색',version:'1.0.0',source:'src/modules/logic.js',run:logicRule},
  {id:'vocabulary',name:'Korean vocabulary 5K',description:'5,000개 표제어·품사·등급·제한적 조사 분석',version:'1.0.0',source:'src/modules/korean-vocabulary.js'},
- {id:'morphology',name:'Korean morphology',description:'기본형·조사·어미·시제·보조 용언 분석 후보',version:'1.0.0',source:'src/modules/korean-morphology.js'},
+ {id:'morphology',name:'Korean morphology',description:'기본형·조사·어미·시제·보조 용언 분석 후보',version:'1.0.1',source:'src/modules/korean-morphology.js'},
  {id:'knowledge',name:'Knowledge archive',description:'검토된 개념과 연관 지식',version:'1.0.0',source:'src/modules/knowledge.js'}
 ];
 export const entries=knowledge;

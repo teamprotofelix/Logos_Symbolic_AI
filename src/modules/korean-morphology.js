@@ -32,7 +32,18 @@ function vowelForms(word,stem){
 }
 const particles=[['에게서','출처'],['한테서','출처'],['으로부터','출처'],['에서','장소/출발'],['에게','대상'],['한테','대상'],['께','대상'],['까지','범위'],['부터','시작'],['으로','방향/수단'],['처럼','비교'],['보다','비교'],['하고','연결'],['이랑','연결'],['랑','연결'],['이라도','선택'],['라도','선택'],['만','한정'],['도','포함'],['은','화제'],['는','화제'],['이','주격'],['가','주격'],['께서','주격'],['을','목적격'],['를','목적격'],['에','장소/시간'],['로','방향/수단'],['와','연결'],['과','연결'],['의','관형격']].sort((a,b)=>b[0].length-a[0].length);
 function particleOK(base,p){const f=ending(base);if(f<0)return false;if(['은','이','을','과','이랑','이라도'].includes(p))return f!==0;if(['는','가','를','와','랑','라도'].includes(p))return f===0;if(p==='으로')return f!==0&&f!==8;if(p==='로')return f===0||f===8;return true;}
-const chainable=new Set(['은','는','도','만','까지','부터']);
+// Conservative allowlist of two-particle sequences (not a complete Korean grammar).
+// Subject/object/topic and final additive markers cannot precede arbitrary markers.
+const topicAdditive=['은','는','도','만'];
+const chainTransitions=new Map([
+ ...['에서','에','에게','한테','께','에게서','한테서','으로부터','으로','로','처럼','보다'].map(p=>[p,new Set(topicAdditive)]),
+ ['까지',new Set(['는','도','만'])],['부터',new Set(['는','도','만'])],
+ ['만',new Set(['은','도','이','을','의'])],
+ ['이라도',new Set(['는'])],['라도',new Set(['는'])]
+]);
+for(const p of ['에서','에','으로','로'])chainTransitions.get(p).add('부터');
+for(const p of ['에서','에','에게','한테','께','으로','로'])chainTransitions.get(p).add('까지');
+function compatibleChain(chain){return chain.length===1||chain.length===2&&!!chainTransitions.get(chain[0].surface)?.has(chain[1].surface);}
 const index=new Map();let built=false,lemmaCount=0;
 function add(surface,entry,parts,features){if(!surface||surface===entry.word)return;const row=Object.freeze({lemma:entry.word,pos:entry.pos,kind:'predicate',parts:Object.freeze(parts),features:Object.freeze(features)});const list=index.get(surface)||[];if(!list.some(x=>x.lemma===row.lemma&&x.parts.join('|')===parts.join('|')&&JSON.stringify(x.features)===JSON.stringify(features))){list.push(row);index.set(surface,list);}}
 function build(){if(built)return;for(const e of vocabularyEntries){if(!predicatePOS.has(e.pos)||!e.word.endsWith('다')||e.word.length<2)continue;lemmaCount++;const s=e.word.slice(0,-1),f=ending(s),drop=f===8?tail(s,0):s;
@@ -43,20 +54,61 @@ function build(){if(built)return;for(const e of vocabularyEntries){if(!predicate
  put(formal+(ending(drop)===0?'니다':'습니다'),['ㅂ/습니다'],{speech:'formal'});
  put(formal+(ending(drop)===0?'니까':'습니까'),['ㅂ/습니까'],{speech:'formal',mood:'question'});
  if(e.pos==='동사')put((ending(drop)===0?tail(drop,4):drop+'는')+'다',[ending(drop)===0?'ㄴ다':'는다'],{tense:'present',speech:'plain'});
- // 으-series irregular stems need individual review; no guess for unreviewed cases.
- let u=null,l=null;
- if(f===0||f===8){u=s;l=f===8?s:tail(s,8);}else if(regularFinal.has(e.word)||![7,17,19,27].includes(f)){u=s+'으';l=s+'을';}
- else if(Object.hasOwn(irregular,e.word)){const a=irregular[e.word];if(f===17&&a.endsWith('워')){u=a.slice(0,-1)+'우';l=tail(u,8);}else if(f===17&&a.endsWith('와')){u=a.slice(0,-1)+'우';l=tail(u,8);}else if(f===7){const d=tail(s,8);u=d+'으';l=d+'을';}else if(f===19){const d=tail(s,0);u=d+'으';l=d+'을';}else if(f===27){u=tail(s,0);l=tail(u,8);}}
- if(u){put(u+'면',['(으)면'],{connection:'conditional'});put((f===8?drop:u)+'세요',['(으)시','어요'],{honorific:true,speech:'polite'});put((f===8?drop:u)+'시다',['(으)시','다'],{honorific:true,speech:'plain'});put((f===8?drop:u)+'셨어요',['(으)시','었','어요'],{honorific:true,tense:'past',speech:'polite'});}
- if(l)put(l,['(으)ㄹ'],{connection:'prospective'});
+ // Consonant and vowel-initial endings use distinct, explicitly reviewed stems.
+ const ul=[];
+ if(f===0||f===8)ul.push([s,f===8?s:tail(s,8)]);
+ else {
+  if(regularFinal.has(e.word)||![7,17,19,27].includes(f))ul.push([s+'으',s+'을']);
+  if(Object.hasOwn(irregular,e.word)){
+   const a=irregular[e.word];
+   if(f===17&&(a.endsWith('워')||a.endsWith('와'))){const u=a.slice(0,-1)+'우';ul.push([u,tail(u,8)]);}
+   else if(f===7){const d=tail(s,8);ul.push([d+'으',d+'을']);}
+   else if(f===19){const d=tail(s,0);ul.push([d+'으',d+'을']);}
+   else if(f===27){const u=tail(s,0);ul.push([u,tail(u,8)]);}
+  }
+ }
+ // 아니다 is a predicate, not a noun+copula spelling. 아니에요 is conventional.
+ if(e.word==='아니다')put('아니에요',['에요'],{speech:'polite'});
+ for(const [u,l] of ul){
+  put(u+'면',['(으)면'],{connection:'conditional'});
+  put(l,['(으)ㄹ'],{connection:'prospective'});
+  const h=f===8?drop:u;
+  for(const [suffix,parts,features] of [
+   ['세요',['(으)시','어요'],{speech:'polite'}],
+   ['시다',['(으)시','다'],{speech:'plain'}],
+   ['십니다',['(으)시','ㅂ니다'],{speech:'formal'}],
+   ['십니까',['(으)시','ㅂ니까'],{speech:'formal',mood:'question'}],
+   ['셨어요',['(으)시','었','어요'],{tense:'past',speech:'polite'}],
+   ['셨습니다',['(으)시','었','습니다'],{tense:'past',speech:'formal'}],
+   ['셨습니까',['(으)시','었','습니까'],{tense:'past',speech:'formal',mood:'question'}]
+  ])put(h+suffix,parts,{honorific:true,...features});
+  const n=f===0||f===8?tail(drop,4):ending(u)===0?tail(u,4):null;
+  if(n)put(n,['(으)ㄴ'],{connection:'adnominal'});
+ }
  if(e.pos==='동사')put(drop+'는',['는'],{connection:'adnominal'});
- if(u){const n=f===0||f===8?tail(drop,4):ending(u)===0?tail(u,4):null;if(n)put(n,['(으)ㄴ'],{connection:'adnominal'});}
  for(const a of vowelForms(e.word,s)){
   const ae='아/어';put(a,[ae],{speech:'casual'});put(a+'요',[ae,'요'],{speech:'polite'});put(a+'서',[ae,'서'],{connection:'cause/sequence'});put(a+'야',[ae,'야'],{connection:'아야/어야'});
   const past=ending(a)===0?tail(a,20):null;if(past)for(const [fin,feat] of [['다',{speech:'plain'}],['어',{speech:'casual'}],['어요',{speech:'polite'}],['습니다',{speech:'formal'}],['니',{speech:'casual',mood:'question'}],['나요',{speech:'polite',mood:'question'}],['습니까',{speech:'formal',mood:'question'}],['지만',{connection:'지만'}]])put(past+fin,['았/었',fin],{tense:'past',...feat});
  }
  }built=true;}
-function nounCandidates(token){const rows=[];function walk(base,suffixes,depth){if(depth>=2)return;for(const [p,label] of particles){if(base.length<=p.length||!base.endsWith(p))continue;const w=base.slice(0,-p.length);if(!particleOK(w,p))continue;const chain=[{surface:p,label},...suffixes];const e=vocabularyLookup(w);if(e&&nounPOS.has(e.pos))rows.push({lemma:w,pos:e.pos,kind:'nominal',parts:[w,...chain.map(x=>x.surface)],particles:chain,features:{}});if(chainable.has(p))walk(w,chain,depth+1);}}walk(token,[],0);return rows;}
+function nounCandidates(token){
+ const rows=[];
+ // Walk backward at most two steps, then validate the full ordered chain.
+ function walk(base,suffixes,depth){
+  if(depth>=2)return;
+  for(const [p,label] of particles){
+   if(base.length<=p.length||!base.endsWith(p))continue;
+   const w=base.slice(0,-p.length);
+   if(!particleOK(w,p))continue;
+   const chain=[{surface:p,label},...suffixes];
+   if(!compatibleChain(chain))continue;
+   const e=vocabularyLookup(w);
+   if(e&&nounPOS.has(e.pos))rows.push({lemma:w,pos:e.pos,kind:'nominal',parts:[w,...chain.map(x=>x.surface)],particles:chain,features:{}});
+   if(depth===0&&[...chainTransitions.values()].some(allowed=>allowed.has(p)))walk(w,chain,depth+1);
+  }
+ }
+ walk(token,[],0);return rows;
+}
 // Copula endings attach to nominal heads; keep them distinct from ordinary particles.
 const copulaEndings=[['입니다',null,{speech:'formal'}],['입니까',null,{speech:'formal',mood:'question'}],['인가요',null,{speech:'polite',mood:'question'}],['이니',null,{speech:'casual',mood:'question'}],['이다',null,{speech:'plain'}],['이에요',true,{speech:'polite'}],['예요',false,{speech:'polite'}],['이야',true,{speech:'casual'}],['야',false,{speech:'casual'}],['이었어요',true,{speech:'polite',tense:'past'}],['였어요',false,{speech:'polite',tense:'past'}],['이었어',true,{speech:'casual',tense:'past'}],['였어',false,{speech:'casual',tense:'past'}]];
 function copulaCandidates(token){const rows=[];for(const [suffix,hasFinal,features] of copulaEndings){if(!token.endsWith(suffix)||token.length<=suffix.length)continue;const base=token.slice(0,-suffix.length),e=vocabularyLookup(base);if(!e||!nounPOS.has(e.pos)||hasFinal!==null&&(ending(base)!==0)!==hasFinal)continue;rows.push({lemma:base,pos:e.pos,kind:'copula',parts:[base,'이-','서술격 활용: '+suffix],features:{...features}});}return rows;}
