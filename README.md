@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.1.4** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.1.5** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -74,3 +74,7 @@ See [roadmap](docs/ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [lice
 ## Korean Vocabulary 5K (v0.1.4)
 
 5,000 unique written Korean headwords with representative POS and source learning grades A/B/C, plus independently authored starter definitions and explicitly tagged conversation vocabulary. The headword registry is not a full dictionary or a general morphological analyzer. Type `어휘 통계`, `단어: 학교`, `어휘 검색: 학교`, or `어휘 분석: 학교에서 친구를 만났다`. Data attribution and review policy: [docs/KOREAN_VOCABULARY.md](docs/KOREAN_VOCABULARY.md).
+
+## Korean morphology (v0.1.5)
+
+Dictionary-backed candidate analysis of particles, conjugations and auxiliary constructions. Try `형태소 분석: 학교에서 친구를 만났어요`, `문법 분석: 먹지 않았어` or `나는 책을 읽고 싶어`. The inspector displays candidates for ordinary chat inputs too. See [morphology documentation](docs/KOREAN_MORPHOLOGY.md) for limitations.
