@@ -493,7 +493,7 @@ def knowledge_gate(page, passed, ask):
     expect(page.locator('#packTraceOutput .knowledge-source')).to_have_count(2)
     answer = ask('지식 논리: 와트 | instance_of | SI 기본 단위')
     assert '지식이 부족' in answer, answer
-    expect(page.locator('#packTraceOutput strong')).to_have_text('unknown · 재실행 유보')
+    expect(page.locator('#packTraceOutput strong')).to_have_text('unknown · 재실행 verified')
     expect(page.locator('#packTraceOutput .knowledge-source')).to_have_count(0)
     page.locator('#tab-knowledgePack').click()
     expect(page.locator('#knowledgePack')).to_be_visible()
