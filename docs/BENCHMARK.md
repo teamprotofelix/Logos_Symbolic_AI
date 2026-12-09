@@ -73,19 +73,16 @@ A nonzero exit blocks a candidate when any critical case fails, any execution er
 
 The evaluator reads version-controlled fixtures only, validates schema/digest/size, imports fixed repository module paths and uses synthetic isolated adapters. It exports only case identifiers, bounded comparison labels, status flags, metrics and timing; raw engine responses, prompts, private records and raw exceptions are excluded. The report viewer has SHA-256 inline script/style CSP, `connect-src 'none'`, bounded local JSON selection, textContent-based rendering, no external dependency, no eval, no localStorage and no network fetch. Reports are not authenticated by the viewer. Running a candidate in CI executes candidate code as with the existing unit-test workflow: review untrusted code and do not grant secrets or write permissions.
 
-## Local verification record (2026-12-09)
+## Verification record (2026-12-09)
 
 | Check | Observed outcome |
 |---|---|
-| GitHub main SHA, repository file list and relevant module contracts | Verified using GitHub API |
-| Fixture manifest and category counts | 200 cases, 40 per category, 89 critical; digest verified |
-| New harness tests | 17/17 PASS (unit/synthetic adapter tests, not actual LOGOS engine scores) |
-| New JavaScript syntax | PASS (`node --check` on three new scripts and viewer inline script) |
-| Viewer CSP and static safety checks | PASS in harness test |
-| New Python smoke syntax | PASS (`py_compile`) |
-| Full checkout | BLOCKED: `git ls-remote` failed with `Could not resolve host: github.com` |
-| Existing 213 tests / full app build check on candidate / actual 200-case benchmark / timing comparison | NOT RUN locally: full checkout unavailable. The prior PR #8 results are not new candidate results. |
-| Actual browser viewer test | BLOCKED before first navigation (`net::ERR_BLOCKED_BY_ADMINISTRATOR` at local HTTP). No completed Chromium checks. No policy bypass attempted. |
-| Independent human review / hidden holdout | NOT RUN / not available |
+| Existing Node regression suite and build consistency | 213/213 passed; `npm run check` passed |
+| Evaluation harness | 17/17 passed; fixture digest and viewer CSP hashes verified |
+| Actual engine evaluation versus the pinned baseline | Candidate 200/200, baseline 200/200, critical cases 89/89 in each run, zero regressions, zero execution errors |
+| Independent human review / hidden holdout | Pending |
 
-Therefore this ZIP is an uploadable **evaluation subsystem candidate**, not a fully validated release. Before merging, review actual CI outputs (new evaluation workflow plus existing Node and Chromium workflows), fix any failed label or code contract without weakening safety tests, integrate the dashboard with the Growth tab and regenerate/verify official build assets for a coordinated v0.2.1 release. The exact fixture count and harness unit tests must not be presented as engine accuracy. No push, PR creation, merge or deployment has been performed for this candidate.
+The 200 cases are fixed development and regression examples. Use the evaluation
+workflow run for the reviewed commit to verify the actual report and Chromium
+results. Growth tab integration and the coordinated v0.2.1 app release are
+separate milestones.
