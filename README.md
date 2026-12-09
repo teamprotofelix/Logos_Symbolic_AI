@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.1.9 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.2.0 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -29,6 +29,7 @@
 | 고래는 동물인가? | Typed transitive classification, 3 edges and replayable proof |
 | 고래는 식물인가? | unknown (not a proof of falsehood) |
 | 논리 질의: 고래 \| is_a \| 생물 | Typed query with proof, provenance and replay |
+| 고래와 참새는 둘 다 척추동물인가? | Two independent proof steps and evidence composition |
 | (12+8)*3 | arithmetic parser (no eval) |
 | 내 이름은 에온 → 내 이름이 뭐야? | explicit local memory |
 | 기억: 색=파랑 → 기억 조회: 색 | key/value local memory |
@@ -101,3 +102,9 @@ Open **기억 실험실 / Memory Lab** or try `사건 기억: 나는 어제 도�
 ## Typed Knowledge & Symbolic Reasoning I (v0.1.9 candidate)
 
 Try `논리 질의: 고래 | is_a | 생물` or `논리 질의: 고래 | not is_a | 조류`. A typed, immutable public snapshot retains the original 18 classification propositions with source references. The engine distinguishes supported, refuted, unknown and conflict, and checks independently replayable proof DAGs. The **논리 추론 실험실** exposes proof premises, rules, bindings, evidence, scope, time and limits; a separate synthetic graph demonstrates explicit negative facts and conflicts without changing public knowledge or personal memory. No proof of external truth is implied. See [SYMBOLIC_REASONING.md](docs/SYMBOLIC_REASONING.md), [candidate verification](docs/PR_V019.md) and `npm run benchmark:reasoning`. This is a local candidate, not a merged release; remote browser CI and independent review remain required.
+
+## Compositional Reasoning / Query Planning (v0.2.0 candidate)
+
+- 사고 관측실 → **질문 계획**: validate/run/replay an inspectable typed DAG. Natural-language support is deliberately bounded; six static operators, exact rational unit calculations, four-state evidence composition and partial answers.
+- Explicit `복합 질의: {"steps":...,"outputIds":...}` supports typed plans; choose examples in the lab. Personal memory is opt-in read-only and user-reported, never a public proof.
+- [Contract and examples](docs/COMPOSITIONAL_REASONING.md) · [Verification and remaining gates](docs/PR_V020.md). Run `npm run benchmark:compositional`; previous logic and memory schemas are retained. Local Chromium navigation was blocked; do not treat the candidate as merge-ready until actual remote browser CI and independent review pass.
