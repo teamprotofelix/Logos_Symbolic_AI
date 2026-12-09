@@ -18,6 +18,7 @@ parser.add_argument('--chromium', default=os.environ.get('CHROMIUM_PATH'))
 args = parser.parse_args()
 report = args.report.resolve()
 actual = json.loads(report.read_text(encoding='utf-8'))
+app_release = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
 module = (ROOT / 'src/evaluation/report.js').as_uri()
 # Build a structurally consistent, explicitly synthetic failed report from the
 # real report's labels; do not confuse it with an actual engine failure.
@@ -68,7 +69,7 @@ def exercise(browser, name, url, width, height):
         expect(page.locator('#evaluationResults')).to_be_visible()
         expect(page.locator('#evaluationGate')).to_contain_text('통과' if actual['gate']['passed'] else '실패')
         expect(page.locator('#evaluationMetrics')).to_contain_text(f"{actual['candidate']['summary']['passed']}/{actual['candidate']['summary']['total']}")
-        expect(page.locator('#evaluationVersionNote')).to_contain_text('동일 소스' if actual['candidate']['release']=='0.2.1' else '현재 앱 v0.2.1의 측정 결과로 해석하지')
+        expect(page.locator('#evaluationVersionNote')).to_contain_text('동일 소스' if actual['candidate']['release']==app_release else f'현재 앱 v{app_release}의 측정 결과로 해석하지')
         page.locator('#evaluationResults details').first.locator('summary').click()
         expect(page.locator('#evaluationMeta')).to_contain_text(actual['candidate']['sha'] or '미확인')
         expect(page.locator('#evaluationMeta')).to_contain_text(actual['generatedAt'])

@@ -6,6 +6,8 @@ import json
 import re
 import threading
 import time
+import traceback
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -474,6 +476,57 @@ def compositional_gate(page, passed, ask, label):
     passed('composition: approved memory selection and sum, read only, delete invalidates, new chat reset')
 
 
+
+def knowledge_gate(page, passed, ask):
+    # Actual report/proof and source rendering, isolated from personal storage.
+    fixture = ROOT / 'benchmarks' / 'fixtures' / 'knowledge-v022.json'
+    reference_date = json.loads(fixture.read_text(encoding='utf-8'))['referenceDate']
+    page.clock.set_fixed_time(datetime.fromisoformat(f'{reference_date}T12:00:00+00:00'))
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before = page.evaluate(storage)
+    assert '정렬된 배열' in ask('지식팩: 이진 탐색')
+    expect(page.locator('#packTraceOutput')).to_contain_text('NIST DADS')
+    expect(page.locator('#packTraceOutput')).to_contain_text('로컬 내용 SHA-256')
+    expect(page.locator('#packTraceOutput a')).to_have_attribute('href','https://xlinux.nist.gov/dads/HTML/binarySearch.html')
+    assert 'supported' in ask('지식 논리: 미터 | instance_of | SI 단위')
+    expect(page.locator('#packTraceOutput')).to_contain_text('재실행 verified')
+    expect(page.locator('#packTraceOutput .knowledge-source')).to_have_count(2)
+    answer = ask('지식 논리: 와트 | instance_of | SI 기본 단위')
+    assert '지식이 부족' in answer, answer
+    expect(page.locator('#packTraceOutput strong')).to_have_text('unknown · 재실행 verified')
+    expect(page.locator('#packTraceOutput .knowledge-source')).to_have_count(0)
+    page.locator('#tab-knowledgePack').click()
+    expect(page.locator('#knowledgePack')).to_be_visible()
+    page.locator('#packSelection').select_option('computing')
+    expect(page.locator('#packStatus')).to_contain_text('12개 유효 개념')
+    page.locator('#packSearch').fill('이진 탐색')
+    page.locator('#packResults').get_by_role('button', name='이진 탐색 · computing', exact=True).click()
+    expect(page.locator('#packDetail')).to_contain_text('NIST DADS')
+    expect(page.locator('#packDetail')).to_contain_text('independent human review pending')
+    page.locator('#packSelection').select_option('measurement')
+    expect(page.locator('#packDetail')).to_be_empty()
+    page.locator('#packSearch').fill('')
+    page.locator('#packSubject').fill('미터')
+    page.locator('#packObject').fill('SI 단위')
+    page.locator('#packPredicate').select_option('instance_of')
+    page.locator('#packProve').click()
+    expect(page.locator('#packProof')).to_contain_text('supported')
+    expect(page.locator('#packProof .knowledge-source')).to_have_count(2)
+    page.locator('#packSelection').select_option('none')
+    expect(page.locator('#packStatus')).to_contain_text('0개 유효 개념')
+    expect(page.locator('#packProof')).to_be_empty()
+    page.locator('#packProve').click()
+    expect(page.locator('#packProof')).to_contain_text('unknown')
+    expect(page.locator('#packProof .knowledge-source')).to_have_count(0)
+    assert page.evaluate(storage)==before, 'knowledge actions mutated browser storage'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'knowledge panel horizontal overflow'
+    page.locator('#newChat').click()
+    page.locator('#tab-knowledgePack').click()
+    expect(page.locator('#packSelection')).to_have_value('all')
+    expect(page.locator('#packProof')).to_be_empty()
+    expect(page.locator('#packSearch')).to_have_value('')
+    passed('knowledge: source cards, exact search, typed replay and unknown, pack exclusion, storage isolation and reset')
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--artifacts', type=Path, default=ROOT.parent / 'logos-browser-smoke-results')
@@ -640,13 +693,19 @@ def main():
                     episodic_gate(page,ctx,origin,label,passed,ask,errors,external)
                     reasoning_gate(page,passed,ask)
                     compositional_gate(page,passed,ask,label)
-                    page.screenshot(path=str(out / (label + '-reasoning.png')), full_page=True, animations='disabled')
+                    knowledge_gate(page,passed,ask)
+                    page.screenshot(
+                        path=str(out / (label + '-reasoning.png')),
+                        full_page=True,
+                        animations='disabled',
+                        timeout=30_000,
+                    )
                     assert not errors, errors
                     assert not external, external
                     passed('new chat reset, memory persistence where supported, growth, no JS/CSP errors or external requests')
                     case['passed'] = True
-                except Exception as exc:
-                    case['error'] = str(exc)
+                except Exception:
+                    case['error'] = traceback.format_exc()
                     try:
                         page.screenshot(path=str(out / (label + '-failure.png')), full_page=True, timeout=3000)
                     except Exception:

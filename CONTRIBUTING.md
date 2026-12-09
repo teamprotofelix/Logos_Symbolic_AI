@@ -39,3 +39,8 @@ Add vocabulary in `src/modules/korean-lexicon.js`; add anchored patterns and typ
 
 ### Korean foundations (v0.1.3)
 Add explicit phrase families and bounded full-sentence grammar to `src/modules/korean-foundations.js`. Test all phrases, meal question variants, known/unknown boundaries, and context collisions. Theme code is in `src/ui/theme.js`. Build both generated entrypoints and commit them.
+
+
+### Evidence-grounded knowledge packs (v0.2.2)
+
+New source-linked knowledge belongs in `src/knowledge/packs/`. Follow the [knowledge pack schema, source and rights policy](docs/KNOWLEDGE_PACKS.md). Never convert a user memory, a prose explanation, or a missing fact into a public proposition. Register typed statements only with a reviewed source locator, polarity and review period; preserve ambiguity and conflicts, and increment pack versions. The source digest identifies authored local content, not external authentication. Review all new labels, then run `npm run benchmark:knowledge`, `npm test`, `npm run test:evaluation`, `npm run build`, `npm run check` and Chromium CI. Do not hand-edit `dist/app.js` or generated `index.html`.

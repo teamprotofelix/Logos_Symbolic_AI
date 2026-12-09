@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.2.1 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.2.2 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -115,3 +115,8 @@ Try `논리 질의: 고래 | is_a | 생물` or `논리 질의: 고래 | not is_a
 - 5개 영역, 고정 개발·회귀 사례 200개(중요 89개). 전체/지원 영역/유보 정확도, 커버리지, 잘못 확정, 증명·의미·저장 검증, 지연 p50/p95 및 기준판 비교. 날짜, SHA, 엔진 버전, 평가 범위와 작업 트리 상태를 함께 표시한다. 기존 앱 버전과 다른 보고서는 경고하며, 같은 버전도 동일 커밋을 인증하지 않는다.
 - `npm run test:evaluation`, `npm run benchmark:evaluation -- --out /tmp/report.json`. [독립 대시보드](benchmarks/dashboard.html), [평가 계약](docs/BENCHMARK.md), [v0.2.1 후보 검증](docs/PR_V021.md). CLI와 두 뷰어는 공통 보고서 계약을 사용한다.
 - 평가 서브시스템은 PR #9~11을 거쳐 PR #11에서 병합되었다. 실제 PR #12는 Growth 통합 및 일관된 v0.2.1 후보 버전을 제공하며, 원격 CI와 독립 코드 리뷰가 병합 전 게이트다. 개발용 200개 사례는 독립 평가자나 비공개 holdout으로 검증된 정확도가 아니다.
+
+
+## Evidence-grounded Knowledge Packs (v0.2.2 candidate)
+
+Open the inspector **지식팩** tab or try `지식팩: 미터`, `지식 검색: 이진`, `지식 논리: 이진 탐색 | is_a | 알고리즘 분류`. Three static packs contain 100 original concept descriptions and 93 separately typed statements, with NIST/NASA source cards, access dates, review periods, rights metadata, and proof replay. Legacy public reasoning and personal memory stay isolated. No live web search or independently authenticated facts are implied; ambiguous, expired and unsupported inputs are withheld. [Knowledge pack contract](docs/KNOWLEDGE_PACKS.md) · [candidate verification](docs/PR_V022.md). `npm run benchmark:knowledge` runs a separate 40-case development regression suite; actual Chromium CI remains required before merge.

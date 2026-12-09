@@ -6,7 +6,7 @@ import {smalltalkRule} from './smalltalk.js';
 import {koreanConversationRule} from './korean-conversation.js';
 import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-export const release='0.2.1';
+export const release='0.2.2';
 export const modules=[
  {id:'episodes',name:'Episodic memory',description:'명시적 동의·사건 회상·시간 앵커',version:'1.0.0',source:'src/modules/episodic-memory.js'},
  {id:'memory',name:'Local memory',description:'브라우저 기억 저장·조회',version:'1.0.0',source:'src/modules/dialogue.js',run:memoryRule},
@@ -21,6 +21,7 @@ export const modules=[
  {id:'morphology',name:'Korean morphology',description:'기본형·조사·어미·시제·보조 용언 분석 후보',version:'1.0.1',source:'src/modules/korean-morphology.js'},
  {id:'semantics',name:'Korean semantic intelligence',description:'술어 프레임·문장 성분·의미 역할·진술 상태',version:'1.0.0',source:'src/modules/korean-semantics.js'},
  {id:'nlg',name:'Korean natural language generation',description:'생성 계획·조사·활용·대화 전략·재분석 검증',version:'1.0.0',source:'src/modules/korean-nlg.js'},
+ {id:'knowledge-packs',name:'Evidence-grounded knowledge packs',description:'출처·검토 상태·유효 기간·격리된 타입 증명',version:'1.0.0',source:'src/modules/knowledge-packs.js'},
  {id:'knowledge',name:'Knowledge archive',description:'검토된 개념과 연관 지식',version:'1.0.0',source:'src/modules/knowledge.js'}
 ];
 export const entries=knowledge;

@@ -114,3 +114,16 @@
 [data-theme=light] .evaluation-panel [data-state=pass] {color:#146948;}
 [data-theme=light] .evaluation-panel [data-state=fail] {color:#a62b30;}
 @media (max-width:320px) {.evaluation-metrics {grid-template-columns:minmax(0,1fr);}}
+
+/* Knowledge packs: bounded offline search, source cards and typed proof. */
+.knowledge-panel input,.knowledge-panel select{width:100%;max-width:100%;margin-bottom:8px;min-width:0}
+.knowledge-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:6px;max-height:245px;overflow:auto;margin:8px 0}
+.knowledge-results button{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0}
+.knowledge-source{margin:8px 0;padding:9px;border:1px solid var(--line);border-radius:6px;min-width:0;overflow-wrap:anywhere}
+.knowledge-source a{display:block;overflow-wrap:anywhere;font-size:12px}
+.knowledge-source p,.knowledge-proof p,#packProof p{overflow-wrap:anywhere;white-space:pre-wrap}
+.knowledge-panel h4,.knowledge-proof h4{margin:8px 0}
+
+.knowledge-results button{background:#152332;border:1px solid #2c4554;border-radius:6px;padding:7px;font-size:12px}
+[data-theme=light] .knowledge-results button{background:#edf4f8;border-color:#c5d7e2;color:var(--text)}
+.knowledge-source a{color:var(--cyan)}
