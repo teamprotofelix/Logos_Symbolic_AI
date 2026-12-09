@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
 import {loadDataset,loadRuntime,evaluateDataset,compareRuns,gate,latencyStats} from './evaluation-core.mjs';
+import {validateEvaluationReport} from '../src/evaluation/report.js';
 const project=fileURLToPath(new URL('..',import.meta.url));
 const flags=new Map();
 for(let i=2;i<process.argv.length;i++){
@@ -52,6 +53,7 @@ const comparison=compareRuns(candidate,baseline),decision=gate(candidate,compari
 const report={schemaVersion:'1.0',generatedAt:new Date().toISOString(),targetRelease:manifest.targetRelease,dataset:{version:fixture.datasetVersion,split:fixture.split,sha256:fixtureHash,labeler:fixture.labeler,independentHumanReview:fixture.independentHumanReview,holdout:manifest.holdout,caseCount:fixture.cases.length},
   environment:{node:process.version,platform:process.platform,architecture:process.arch,warmupPasses:1,measuredPasses:1,coldSamples:5,latencyDefinition:'per-case wall time including setup, operation, independent replay and storage assertions; nearest-rank percentile',coldDefinition:'fresh Node process, module import, Engine initialization and first greeting'},
   candidate,baseline,comparison,gate:decision};
+validateEvaluationReport(report);
 const out=flags.get('--out');
 if(out){const path=resolve(out);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,JSON.stringify(report,null,2)+'\n');}
 else console.log(JSON.stringify(report,null,2));

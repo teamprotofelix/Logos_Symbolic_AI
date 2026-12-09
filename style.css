@@ -85,3 +85,32 @@
 .plan-lab .plan-record input {display:inline-block;flex:0 0 auto;width:auto;margin-top:3px;}
 .plan-lab .plan-record span {min-width:0;}
 .plan-lab pre {max-width:100%;min-width:0;overflow-wrap:anywhere;}
+
+/* Evaluation Intelligence: compact, text-first, inherited app theme. */
+.evaluation-panel {min-width:0;overflow-wrap:anywhere;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0;}
+.evaluation-panel h3 {font-size:13px;color:var(--text);margin:0 0 8px;}
+.evaluation-panel h4 {font-size:14px;margin:10px 0;}
+.evaluation-panel label {display:block;font-size:12px;margin:8px 0 4px;}
+.evaluation-panel input,.evaluation-panel select {display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:12px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px;}
+.evaluation-panel input::file-selector-button {max-width:100%;font:inherit;}
+.evaluation-panel select option {color:CanvasText;background:Canvas;}
+.evaluation-panel a {color:var(--cyan);text-decoration:underline;}
+.evaluation-panel details {border:1px solid var(--line);border-radius:7px;margin:8px 0;padding:8px;min-width:0;}
+.evaluation-panel summary {cursor:pointer;font-size:12px;}
+.evaluation-panel dl {margin:8px 0;font-size:11px;}
+.evaluation-panel dt {color:var(--muted);margin-top:7px;}
+.evaluation-panel dd {margin:0;overflow-wrap:anywhere;}
+.evaluation-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;}
+.evaluation-metric {border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;}
+.evaluation-metric span,.evaluation-metric small,.evaluation-rows span {display:block;font-size:11px;color:var(--muted);}
+.evaluation-metric strong {display:block;font:700 15px/1.5 var(--mono);color:var(--text);}
+.evaluation-rows {padding:0;margin:8px 0;list-style:none;}
+.evaluation-rows li {border-top:1px solid var(--line);padding:7px 0;font-size:12px;}
+.evaluation-rows strong {display:block;}
+.evaluation-pager {display:flex;align-items:center;justify-content:space-between;gap:5px;margin:8px 0;font-size:11px;}
+.evaluation-panel button:disabled {opacity:.5;cursor:not-allowed;}
+.evaluation-panel [data-state=pass] {color:#72e9b3;}
+.evaluation-panel [data-state=fail] {color:#ff9b99;}
+[data-theme=light] .evaluation-panel [data-state=pass] {color:#146948;}
+[data-theme=light] .evaluation-panel [data-state=fail] {color:#a62b30;}
+@media (max-width:320px) {.evaluation-metrics {grid-template-columns:minmax(0,1fr);}}

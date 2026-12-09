@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BCFrEw9tuHkL9bsV/oO4VlZ26KhVuhvLnlMJHsOGjt0='; style-src 'sha256-k/8ASLolS0ZMFvPwCfVCf/Yp82mWPiJUpXVRJYEA2JQ='; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>LOGOS-01 Evaluation Dashboard</title><style>:root{color-scheme:dark;--bg:#0b111b;--panel:#111e2b;--border:#34495d;--text:#e7edf4;--muted:#9db1c4;--cyan:#83e1dc;--ok:#87dfae;--bad:#ffaaa5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:24px}header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:18px}h1{font-size:clamp(24px,4vw,38px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 12px}.eyebrow{font:12px monospace;color:var(--cyan);letter-spacing:.14em}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}input,select{font:inherit;max-width:100%;color:var(--text);background:#0b1521;border:1px solid var(--border);border-radius:6px;padding:8px}input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}#status{min-height:24px;overflow-wrap:anywhere}.ok{color:var(--ok)}.bad{color:var(--bad)}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.metric{background:#0c1722;border:1px solid var(--border);border-radius:8px;padding:12px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:24px;line-height:1.4}.metric small{color:var(--muted);overflow-wrap:anywhere}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}th{color:var(--muted);font-weight:600}caption{text-align:left;color:var(--muted);padding-bottom:8px}dl{display:grid;grid-template-columns:minmax(110px,180px) 1fr;gap:5px 14px;margin:0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}label{display:block;font-weight:600;margin-bottom:6px}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.filters label{font-size:12px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){main{padding:12px}.panel{padding:12px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:20px}.filters{display:block}}
+</style></head><body><main><header><div class="eyebrow">LOGOS-01 / EVALUATION INTELLIGENCE</div><h1>평가 지능 · 회귀 대시보드</h1><p class="muted">개발용 사례집의 실제 측정 결과와 동일한 기준판 비교를 확인합니다. 브라우저에 개인 기억을 읽거나 저장하지 않습니다.</p></header>
+<section class="panel"><label for="report-file">GitHub Actions 또는 로컬 CLI에서 생성된 report.json 선택</label><input type="file" id="report-file" accept=".json,application/json"><p id="status" role="status" aria-live="polite"></p><p class="hint">완전 오프라인 읽기 전용. 보고서를 자동 요청하거나 전송하지 않으며, 독립 검토나 외부 사실 검증을 의미하지 않습니다.</p></section>
+<div id="results" hidden><section class="panel"><h2 id="gate"></h2><p id="gate-detail"></p><dl id="meta"></dl></section>
+<section class="panel"><h2>평가 지표</h2><div class="metric-grid" id="metrics"></div><p class="hint">전체 정확도 분모에는 미지원 및 오류 사례가 포함됩니다. 커버리지는 fixture의 답변·검사 성공 주장 비율이며, 지능 전체의 성능을 나타내지 않습니다. 검증 지표는 대상 사례만 분모에 포함하며 N/A를 100%로 표시하지 않습니다. 시간은 엔진 생성 및 검사·재실행을 포함합니다.</p></section>
+<section class="panel"><h2>영역별 비교</h2><div class="scroll"><table><thead><tr><th scope="col">영역</th><th scope="col">통과</th><th scope="col">유보</th><th scope="col">치명</th><th scope="col">p95</th><th scope="col">기준 통과</th><th scope="col">차이</th></tr></thead><tbody id="domain-rows"></tbody></table></div></section>
+<section class="panel"><h2>사례별 판정</h2><div class="filters"><div><label for="filter-category">영역</label><select id="filter-category"><option value="all">전체</option><option value="language">언어</option><option value="generation">생성</option><option value="memory">기억</option><option value="reasoning">추론</option><option value="abstention">유보</option></select></div><div><label for="filter-result">결과</label><select id="filter-result"><option value="all">전체</option><option value="failed">실패·오류</option><option value="critical">치명 사례</option><option value="regressions">기준판 대비 회귀</option></select></div></div><div class="scroll"><table><caption id="case-count"></caption><thead><tr><th scope="col">사례 ID</th><th scope="col">영역</th><th scope="col">검사</th><th scope="col">중요도</th><th scope="col">기대</th><th scope="col">실제</th><th scope="col">기준</th><th scope="col">지연</th><th scope="col">판정</th></tr></thead><tbody id="case-rows"></tbody></table></div></section></div></main><script>'use strict';
+/* EVALUATION_REPORT_MODULE */
+const $=id=>document.getElementById(id);
+const categories=evaluationCategories,names=evaluationNames;
+let current=null,loadSerial=0;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;}
+const showRate=v=>v.d?`${(100*v.n/v.d).toFixed(1)}%`:'N/A';
+const showCount=v=>`${v.n}/${v.d}`;
+const fmtTime=v=>v===null?'N/A':`${v.toFixed(2)} ms`;
+function metric(label,value,detail,cls){const div=el('div',undefined,'metric');div.append(el('span',label),el('strong',value,cls),el('small',detail));return div;}
+function meta(dl,k,v){dl.append(el('dt',k),el('dd',v));}
+function value(x){return x===null?'—':String(x);}
+function render(data){
+ const {report,c,b,regressions,improvements,newWrong,passed}=data;
+ const cs=displaySummary(c.rows),bs=b?displaySummary(b.rows):null;
+ $('gate').textContent=passed?'평가 게이트 통과 (파일 내용 기준)':'평가 게이트 실패';$('gate').className=passed?'ok':'bad';
+ $('gate-detail').textContent=`치명 사례 실패 ${data.critical} · 실행 오류 ${data.errors} · 기준판 통과 사례 회귀 ${regressions.length} · 신규 잘못 확정 ${newWrong.length} · 개선 ${improvements.length}`;
+ const d=$('meta');d.replaceChildren();
+ for(const [k,v] of [['측정 시각',report.generatedAt],['후보 커밋',c.sha??'확인 불가'],['후보 엔진 버전',c.release],['후보 작업 트리',c.dirty===null?'미확인':c.dirty?'수정됨':'clean'],['기준 커밋',b?.sha??'비교 미실행'],['기준 엔진 버전',b?.release??'—'],['기준 작업 트리',b?b.dirty===null?'미확인':b.dirty?'수정됨':'clean':'—'],['목표 릴리스',report.targetRelease],['사례집',report.dataset.version],['사례집 SHA-256',report.dataset.sha256],['라벨러',report.dataset.labeler],['독립 검토 / holdout','미실행 / 없음'],['환경',`${report.environment.node} / ${report.environment.platform} / ${report.environment.architecture}`]])meta(d,k,v);
+ const grid=$('metrics');grid.replaceChildren();
+ for(const [label,key] of [['전체 정확도','accuracy'],['지원 영역 정확도','inScope'],['유보 정확도','abstention'],['응답 커버리지','coverage'],['잘못 확정 비율','wrong'],['증명·계획 검증','proof'],['의미 보존','semantic'],['저장 안전성','storage'],['치명 사례','critical']]){
+   const x=cs[key],old=bs?.[key];grid.append(metric(label,showRate(x),showCount(x)+(old?` · 기준 ${showCount(old)}`:''),key==='wrong'&&x.n?'bad':undefined));
+ }
+ grid.append(metric('사례 지연 p50',fmtTime(cs.p50),`기준 ${fmtTime(bs?.p50??null)}`),metric('사례 지연 p95',fmtTime(cs.p95),`기준 ${fmtTime(bs?.p95??null)}`),metric('Cold start p50',fmtTime(c.coldStart.p50Ms),`${c.coldStart.n}회 · 기준 ${fmtTime(b?.coldStart.p50Ms??null)}`),metric('Cold start p95',fmtTime(c.coldStart.p95Ms),`${c.coldStart.n}회 · 기준 ${fmtTime(b?.coldStart.p95Ms??null)}`),metric('실행 오류 / 생략',`${cs.errors} / 0`,'오류는 분모에서 제외하지 않음'));
+ const domains=$('domain-rows');domains.replaceChildren();
+ for(const k of categories){const n=displaySummary(c.rows.filter(r=>r.category===k)),o=b?displaySummary(b.rows.filter(r=>r.category===k)):null;const tr=el('tr');for(const v of [names[k],showCount(n.accuracy),showRate(n.abstention),showCount(n.critical),fmtTime(n.p95),o?showCount(o.accuracy):'—',o?(n.accuracy.n-o.accuracy.n>=0?'+':'')+(n.accuracy.n-o.accuracy.n):'—'])tr.append(el('td',v));domains.append(tr);}
+ $('results').hidden=false;renderRows();
+}
+function renderRows(){
+ if(!current)return;
+ const domain=$('filter-category').value,filter=$('filter-result').value;
+ const {c,prev,regressions}=current,reg=new Set(regressions);
+ const rows=c.rows.filter(r=>(domain==='all'||r.category===domain)&&(filter==='all'||filter==='failed'&&!r.passed||filter==='critical'&&r.critical||filter==='regressions'&&reg.has(r.id)));
+ $('case-count').textContent=`${rows.length} / ${c.rows.length}개 표시`;
+ const table=$('case-rows');table.replaceChildren();
+ for(const r of rows){const tr=el('tr');for(const v of [r.id,names[r.category],r.kind,r.critical?'치명':'일반',value(r.expected),value(r.actual),prev.has(r.id)?prev.get(r.id).passed?'PASS':'FAIL':'—',fmtTime(r.latencyMs)])tr.append(el('td',v));tr.append(el('td',r.passed?'PASS':r.error?'ERROR':'FAIL',r.passed?'ok':'bad'));table.append(tr);}
+}
+$('filter-category').addEventListener('change',renderRows);$('filter-result').addEventListener('change',renderRows);
+$('report-file').addEventListener('change',async event=>{
+ const serial=++loadSerial,file=event.target.files?.[0];current=null;$('results').hidden=true;$('status').textContent='';
+ if(!file)return;
+ try{if(file.size>evaluationReportMaxBytes)throw Error('too-large');const raw=await file.text();if(serial!==loadSerial)return;const data=parseEvaluationReport(raw);current=data;render(data);$('status').textContent='보고서 로드 완료. 파일 내용은 독립적으로 인증되지 않았습니다.';$('status').className='ok';}
+ catch{if(serial!==loadSerial)return;current=null;$('results').hidden=true;$('status').textContent='지원되지 않거나 손상된 평가 보고서입니다. 5 MB 이하의 v1.0 report.json을 선택해 주세요.';$('status').className='bad';}
+});
+</script></body></html>
