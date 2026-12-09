@@ -30,3 +30,8 @@ Run `npm run build`, `npm test`, `npm run check` using Node.js 20+. 36 automated
 1. Add multiple senses/POS and original-source verification; review/expand definitions and semantic tags.
 2. Add conjugation, irregular verbs, particles, endings, segmentation and ambiguity handling; add holdout regression tests.
 3. Add semantic roles and compositional responses. Measure new conversation coverage independently of dictionary size.
+
+
+## v0.2.2 source-policy recheck (2026-12-09)
+
+The official NIKL [text-list page](https://www.korean.go.kr/front_eng/down/down_02V.do?etc_seq=70) again confirms the 2003 list of 5,965 headwords and KOGL Type 1 attribution. The official attachment bytes and the intermediate TSV selection were not reconciled in this PR; the previously documented provenance limitation remains. No source word files or attribution were changed. The 5K headwords are not counted as externally verified knowledge-pack entries. See [KNOWLEDGE_PACKS.md](KNOWLEDGE_PACKS.md).

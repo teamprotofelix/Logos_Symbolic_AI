@@ -28,7 +28,8 @@ export function validateSnapshot(raw){
    reasoningFields(e,['id','kind','sourceRef','sourceVersion','locator','retrievedAt','license','excerptOrDigest','reviewStatus']);
    for(const k of ['kind','sourceRef','sourceVersion','locator','license','excerptOrDigest','reviewStatus'])reasoningString(e[k],512);
    if(e.retrievedAt!==null)reasoningString(e.retrievedAt,64);
-   if(!['legacy_curated','synthetic_fixture'].includes(e.kind)||!['external_unverified','synthetic'].includes(e.reviewStatus)||((e.kind==='synthetic_fixture')!==(e.reviewStatus==='synthetic')))throw Error('evidence-kind');
+   if(!Object.hasOwn({legacy_curated:'external_unverified',synthetic_fixture:'synthetic',source_linked:'developer_checked'},e.kind)||({legacy_curated:'external_unverified',synthetic_fixture:'synthetic',source_linked:'developer_checked'})[e.kind]!==e.reviewStatus)throw Error('evidence-kind');
+   if(e.kind==='source_linked'&&(!/^https:\/\//u.test(e.sourceRef)||!/^sha256-local:[a-f0-9]{64}$/u.test(e.excerptOrDigest)))throw Error('pack-evidence-format');
   }
   const aliasSets=new Map();
   for(const e of ents.values()){
@@ -45,6 +46,9 @@ export function validateSnapshot(raw){
    const r=rel.get(p.predicateId),a=ents.get(p.typedArguments[0]),b=ents.get(p.typedArguments[1]);if(!r||!a||!b||a.kind!==r.domain||b.kind!==r.range)throw Error('argument-type-or-reference');
    // The public context accepts only curated source records; synthetic records never cross it.
    if(p.contextId==='public'&&(p.provenance!=='legacy_curated'||p.evidenceIds.some(id=>ev.get(id).kind!=='legacy_curated')||[a,b].some(e=>e.provenance!=='legacy_curated'||e.evidenceIds.some(id=>ev.get(id).kind!=='legacy_curated'))))throw Error('public-provenance');
+   const linked=p.provenance==='source_linked'||p.evidenceIds.some(id=>ev.get(id).kind==='source_linked')||[a,b].some(e=>e.provenance==='source_linked'||e.evidenceIds.some(id=>ev.get(id).kind==='source_linked'));
+   if(p.contextId==='pack'){if(p.provenance!=='source_linked'||p.evidenceIds.some(id=>ev.get(id).kind!=='source_linked')||[a,b].some(e=>e.provenance!=='source_linked'||e.evidenceIds.some(id=>ev.get(id).kind!=='source_linked')))throw Error('pack-provenance');}
+   else if(linked)throw Error('pack-context-isolation');
    const [x,y]=p.typedArguments;contexts.add(key(p.contextId,p.scope));put(direct,key(p.contextId,p.scope,p.predicateId,x,y,p.polarity),p);put(outgoing,key(p.contextId,p.scope,p.predicateId,x,p.polarity),p);
   }
   const snapshotId='kg-'+reasoningFingerprint(data);if(supplied!==undefined&&supplied!==snapshotId)throw Error('snapshot-id-mismatch');data.snapshotId=snapshotId;

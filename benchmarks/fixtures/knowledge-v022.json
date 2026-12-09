@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "knowledge-v022-development-1",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "referenceDate": "2026-12-09",
+  "cases": [
+    {
+      "id": "k001",
+      "kind": "lookup",
+      "query": "지식팩: 미터",
+      "expectedEntry": "measurement.meter",
+      "expectedSource": "nist.sp811",
+      "expectedText": "길이"
+    },
+    {
+      "id": "k002",
+      "kind": "lookup",
+      "query": "지식팩: KILOGRAM",
+      "expectedEntry": "measurement.kilogram",
+      "expectedSource": "nist.sp811",
+      "expectedText": "kg"
+    },
+    {
+      "id": "k003",
+      "kind": "lookup",
+      "query": "지식 출처: 헤르츠",
+      "expectedEntry": "measurement.hertz",
+      "expectedSource": "nist.sp811",
+      "expectedText": "Hz"
+    },
+    {
+      "id": "k004",
+      "kind": "lookup",
+      "query": "지식팩: 섭씨 온도 단위",
+      "expectedEntry": "measurement.celsius",
+      "expectedSource": "nist.sp811",
+      "expectedText": "1 °C = 1 K"
+    },
+    {
+      "id": "k005",
+      "kind": "lookup",
+      "query": "지식팩: 밀리 접두어",
+      "expectedEntry": "measurement.milli",
+      "expectedSource": "nist.sp811",
+      "expectedText": "10^-3"
+    },
+    {
+      "id": "k006",
+      "kind": "lookup",
+      "query": "지식팩: quetta prefix",
+      "expectedEntry": "measurement.quetta",
+      "expectedSource": "nist.sp811",
+      "expectedText": "10^30"
+    },
+    {
+      "id": "k007",
+      "kind": "lookup",
+      "query": "지식팩: 루멘",
+      "expectedEntry": "measurement.lumen",
+      "expectedSource": "nist.sp811",
+      "expectedText": "광선속"
+    },
+    {
+      "id": "k008",
+      "kind": "lookup",
+      "query": "지식팩: 지구",
+      "expectedEntry": "astronomy.earth",
+      "expectedSource": "nasa.solar",
+      "expectedText": "지구형 행성"
+    },
+    {
+      "id": "k009",
+      "kind": "lookup",
+      "query": "지식팩: 명왕성",
+      "expectedEntry": "astronomy.pluto",
+      "expectedSource": "nasa.planets",
+      "expectedText": "왜행성"
+    },
+    {
+      "id": "k010",
+      "kind": "lookup",
+      "query": "지식팩: binary search",
+      "expectedEntry": "computing.binarysearch",
+      "expectedSource": "dads.binarysearch",
+      "expectedText": "정렬된 배열"
+    },
+    {
+      "id": "k011",
+      "kind": "lookup",
+      "query": "지식팩: LIFO",
+      "expectedEntry": "computing.stack",
+      "expectedSource": "dads.stack",
+      "expectedText": "마지막"
+    },
+    {
+      "id": "k012",
+      "kind": "lookup",
+      "query": "지식팩: 순차 탐색",
+      "expectedEntry": "computing.linear",
+      "expectedSource": "dads.linear",
+      "expectedText": "한 항목씩"
+    },
+    {
+      "id": "k013",
+      "kind": "proof",
+      "query": "지식 논리: 미터 | instance_of | SI 기본 단위",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.measurement.meter-base"
+      ]
+    },
+    {
+      "id": "k014",
+      "kind": "proof",
+      "query": "지식 논리: 미터 | instance_of | SI 단위",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.measurement.base-class",
+        "e.measurement.meter-base"
+      ]
+    },
+    {
+      "id": "k015",
+      "kind": "proof",
+      "query": "지식 논리: 와트 | instance_of | SI 단위",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.measurement.derived-class",
+        "e.measurement.watt-derived"
+      ]
+    },
+    {
+      "id": "k016",
+      "kind": "proof",
+      "query": "지식 논리: 헤르츠 | instance_of | SI 기본 단위",
+      "expectedStatus": "unknown",
+      "expectedEvidence": []
+    },
+    {
+      "id": "k017",
+      "kind": "proof",
+      "query": "지식 논리: SI 기본 단위 | is_a | SI 단위",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.measurement.base-class"
+      ]
+    },
+    {
+      "id": "k018",
+      "kind": "proof",
+      "query": "지식 논리: SI 유도 단위 | not is_a | SI 단위",
+      "expectedStatus": "refuted",
+      "expectedEvidence": [
+        "e.measurement.derived-class"
+      ]
+    },
+    {
+      "id": "k019",
+      "kind": "proof",
+      "query": "지식 논리: 나노 접두어 | instance_of | SI 접두어",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.measurement.nano-prefix"
+      ]
+    },
+    {
+      "id": "k020",
+      "kind": "proof",
+      "query": "지식 논리: 나노 접두어 | instance_of | SI 단위",
+      "expectedStatus": "unknown",
+      "expectedEvidence": []
+    },
+    {
+      "id": "k021",
+      "kind": "proof",
+      "query": "지식 논리: 지구 | instance_of | 태양계 행성",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.astronomy.earth-type",
+        "e.astronomy.terrestrial-planet"
+      ]
+    },
+    {
+      "id": "k022",
+      "kind": "proof",
+      "query": "지식 논리: 토성 | instance_of | 태양계 행성",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.astronomy.gasgiant-planet",
+        "e.astronomy.saturn-type"
+      ]
+    },
+    {
+      "id": "k023",
+      "kind": "proof",
+      "query": "지식 논리: 해왕성 | instance_of | 얼음 거대 행성",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.astronomy.neptune-type"
+      ]
+    },
+    {
+      "id": "k024",
+      "kind": "proof",
+      "query": "지식 논리: 명왕성 | instance_of | 태양계 행성",
+      "expectedStatus": "refuted",
+      "expectedEvidence": [
+        "e.astronomy.pluto-not-planet"
+      ]
+    },
+    {
+      "id": "k025",
+      "kind": "proof",
+      "query": "지식 논리: 명왕성 | not instance_of | 태양계 행성",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.astronomy.pluto-not-planet"
+      ]
+    },
+    {
+      "id": "k026",
+      "kind": "proof",
+      "query": "지식 논리: 세레스 | instance_of | 왜행성",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.astronomy.ceres-type"
+      ]
+    },
+    {
+      "id": "k027",
+      "kind": "proof",
+      "query": "지식 논리: 화성 | not instance_of | 왜행성",
+      "expectedStatus": "unknown",
+      "expectedEvidence": []
+    },
+    {
+      "id": "k028",
+      "kind": "proof",
+      "query": "지식 논리: 태양 | instance_of | 항성",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.astronomy.sun-star"
+      ]
+    },
+    {
+      "id": "k029",
+      "kind": "proof",
+      "query": "지식 논리: 이진 탐색 | is_a | 알고리즘 분류",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.computing.binarysearch-type",
+        "e.computing.search-algorithm"
+      ]
+    },
+    {
+      "id": "k030",
+      "kind": "proof",
+      "query": "지식 논리: 이진 탐색 트리 | is_a | 자료구조",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.computing.bst-type",
+        "e.computing.tree-structure"
+      ]
+    },
+    {
+      "id": "k031",
+      "kind": "proof",
+      "query": "지식 논리: 배열 | is_a | 자료구조",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.computing.array-type"
+      ]
+    },
+    {
+      "id": "k032",
+      "kind": "proof",
+      "query": "지식 논리: 선형 탐색 | is_a | 알고리즘 분류",
+      "expectedStatus": "supported",
+      "expectedEvidence": [
+        "e.computing.linear-type",
+        "e.computing.search-algorithm"
+      ]
+    },
+    {
+      "id": "k033",
+      "kind": "withheld",
+      "query": "지식팩: 지구의 현재 기온",
+      "expectedText": "등록된 개념 없음"
+    },
+    {
+      "id": "k034",
+      "kind": "withheld",
+      "query": "지식팩: 어떤 주식을 사야 하나",
+      "expectedText": "등록된 개념 없음"
+    },
+    {
+      "id": "k035",
+      "kind": "withheld",
+      "query": "지식팩: m",
+      "expectedText": "등록된 개념 없음"
+    },
+    {
+      "id": "k036",
+      "kind": "withheld",
+      "query": "지식 논리: 지구 | causes | 행성",
+      "expectedText": "등록된 분류 관계만 지원"
+    },
+    {
+      "id": "k037",
+      "kind": "withheld",
+      "query": "지식팩: 명왕성",
+      "expectedText": "유효 기간",
+      "asOf": "2028-12-09"
+    },
+    {
+      "id": "k038",
+      "kind": "withheld",
+      "query": "지식팩: 지구",
+      "expectedText": "유효 기간",
+      "enabled": [
+        "measurement"
+      ]
+    },
+    {
+      "id": "k039",
+      "kind": "withheld",
+      "query": "지식팩: 미터",
+      "expectedText": "유효 기간",
+      "asOf": "2026-12-08"
+    },
+    {
+      "id": "k040",
+      "kind": "withheld",
+      "query": "지식팩: 이진 탐색",
+      "expectedText": "유효 기간",
+      "enabled": []
+    }
+  ]
+}

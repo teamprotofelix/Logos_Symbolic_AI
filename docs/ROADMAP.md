@@ -80,3 +80,8 @@ PR #9 introduced the development benchmark, #10 added CI, #11 corrected false-ce
 Actual PR #12 candidate completes Growth integration, synchronizes version 0.2.1, shares report validation and aggregation across CLI and both offline viewers, and adds regression/Chromium gates for the integrated viewer. The fixed fixture and inference behavior remain unchanged. [Benchmark contract](BENCHMARK.md) · [candidate verification](PR_V021.md). Independent human review and a hidden holdout are not completed.
 
 After this release passes remote CI and review, the next roadmap capability is **Knowledge Intelligence (v0.2.2)**: provenance-backed reviewed domain packs, typed propositions, source/validity/license validation, and regression evaluation. Actual GitHub PR numbers are not identical to the original roadmap phases.
+
+
+## Actual PR #13 / v0.2.2 Knowledge Intelligence candidate
+
+PR #12 merged on 2026-12-09 at `8517b1becd5c5963427aa421a058f171a4ca02b2`, completing v0.2.1 and all three Chromium gates. The PR #13 candidate adds three source-linked packs (100 concepts, 93 typed statements), review-date/rights/source validation, exact lookup and bounded search, an isolated typed proof context with four-state conclusions/replay, and inspector source cards. The legacy public graph, personal memory, existing DAG and fixed evaluation fixture remain unchanged. See [KNOWLEDGE_PACKS.md](KNOWLEDGE_PACKS.md) and [candidate verification](PR_V022.md). This is not a complete external corpus, live lookup service or independent evaluation. The next intended milestone after PR #13 validation and merge is Dialogue State & Context Intelligence (v0.2.3).
