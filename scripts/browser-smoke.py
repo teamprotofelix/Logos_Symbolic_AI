@@ -694,7 +694,12 @@ def main():
                     reasoning_gate(page,passed,ask)
                     compositional_gate(page,passed,ask,label)
                     knowledge_gate(page,passed,ask)
-                    page.screenshot(path=str(out / (label + '-reasoning.png')), full_page=True, animations='disabled')
+                    page.screenshot(
+                        path=str(out / (label + '-reasoning.png')),
+                        full_page=True,
+                        animations='disabled',
+                        timeout=30_000,
+                    )
                     assert not errors, errors
                     assert not external, external
                     passed('new chat reset, memory persistence where supported, growth, no JS/CSP errors or external requests')
