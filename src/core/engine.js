@@ -4,12 +4,17 @@ import {analyzeMorphology,morphologyRule,morphologyDialogue,morphologyTarget} fr
 import {analyzeSemantics,semanticTarget,semanticRule,semanticDialogue} from '../modules/korean-semantics.js';
 import {vocabularyRule} from '../modules/korean-vocabulary.js';
 import {nlgRule,nlgTarget,nlgDialogue} from '../modules/korean-nlg.js';
+import {EpisodicMemory,isEpisodeCommand} from '../modules/episodic-memory.js';
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 export function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
 export class Engine{
- constructor(memory={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};}
- respond(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
+ constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;}
+ async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return r;}
+ respond(raw,metadata={}){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();return this.respondLegacy(raw);}
+ if(isEpisodeCommand(input)){const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
+ this.episodes.invalidate();const r=this.respondLegacy(raw);this.ctx.dialogueState.track(input,r,turnId);return r;}
+ respondLegacy(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}

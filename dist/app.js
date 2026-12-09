@@ -466,8 +466,9 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.1.7';
+const release='0.1.8';
 const modules=[
+ {id:'episodes',name:'Episodic memory',description:'명시적 동의·사건 회상·시간 앵커',version:'1.0.0',source:'src/modules/episodic-memory.js'},
  {id:'memory',name:'Local memory',description:'브라우저 기억 저장·조회',version:'1.0.0',source:'src/modules/dialogue.js',run:memoryRule},
  {id:'smalltalk',name:'Everyday conversation',description:'일상 인사·안부·감정 표현과 짧은 문맥 응답',version:'1.0.0',source:'src/modules/smalltalk.js',run:(input,ctx)=>koreanConversationRule(input,ctx,true)||foundationsRule(input,ctx,true)||smalltalkRule(input,ctx)},
  {id:'korean',name:'Korean daily conversation',description:'한국어 생활 회화·문장 패턴·어휘 슬롯·후속 질문',version:'1.0.0',source:'src/modules/korean-conversation.js',run:koreanConversationRule},
@@ -2283,6 +2284,308 @@ function nlgDialogue(input,frame,context){
 return {planUtterance, generateConjugation, selectParticle, validateGeneration, generateSentence, generateQuestion, planDialogue, generateCompound, generationSupportedLemmas, generationStats, nlgTarget, nlgRule, nlgDialogue};
 })();
 
+// memory/time.js
+__modules["memory/time.js"] = (() => {
+
+// Gregorian civil dates; convert day boundaries using the actual IANA zone.
+const day=86400000;
+const isoDate=d=>d.toISOString().slice(0,10);
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||s<'1900-01-01'||s>'9998-12-31')return false;const n=new Date(s+'T00:00:00.000Z');return Number.isFinite(+n)&&isoDate(n)===s;}
+function shiftDate(s,n){if(!validDate(s))throw Error('invalid-date');return isoDate(new Date(+new Date(s+'T00:00:00Z')+n*day));}
+function formatter(zone){return new Intl.DateTimeFormat('en-CA',{timeZone:zone,calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'});}
+function localDate(ms,f){const p=Object.fromEntries(f.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return `${p.year.padStart(4,'0')}-${p.month}-${p.day}`;}
+function civilDate(instant,zone){return localDate(+new Date(instant),formatter(zone));}
+function boundary(date,f){const center=+new Date(date+'T00:00:00Z');let a=center-2*day,b=center+2*day;while(b-a>1){const m=Math.floor((a+b)/2);if(localDate(m,f)<date)a=m;else b=m;}return b;}
+function dateInterval(start,end,zone){if(!validDate(start)||!validDate(end)||start>=end)throw Error('invalid-date-range');const f=formatter(zone),a=boundary(start,f),b=boundary(end,f);if(localDate(a,f)!==start||a>=b)throw Error('nonexistent-civil-date');return {start:new Date(a).toISOString(),end:new Date(b).toISOString()};}
+function extractTime(text){const matches=[];const re=/(?<![\p{L}\p{N}])(?:\d{4}-\d{1,2}-\d{1,2}|\d{4}년\s*\d{1,2}월\s*\d{1,2}일|지난\s*주|오늘|어제|내일)(?![\p{L}\p{N}])/gu;for(const m of text.matchAll(re))matches.push({text:m[0],index:m.index});return matches;}
+function resolveTime(text,referenceInstant,timeZone,relation='unknown'){
+ const found=extractTime(text),unsupported=text.match(/그때|며칠\s*전|언젠가|방금|그저께|엊그제|모레|지난\s*달|이번\s*(?:주|달)|다음\s*(?:주|달)/u)?.[0]??null,out={originalExpression:found.length?found.map(x=>x.text).concat(unsupported?[unsupported]:[]).join(' / '):unsupported,referenceInstant,timeZone,resolvedDate:null,interval:null,precision:'unknown',resolutionStatus:'unresolved',reason:'no-supported-date'};
+ try{
+  const today=civilDate(referenceInstant,timeZone);if(!validDate(today))throw Error('invalid-reference');
+  if(found.length!==1||unsupported){out.reason=found.length>1?'multiple-date-expressions':'unsupported-or-ambiguous-date';return out;}
+  const s=found[0].text;let start,end,precision='day';
+  if(s==='오늘'||s==='어제'||s==='내일')start=shiftDate(today,({오늘:0,어제:-1,내일:1})[s]);
+  else if(/^지난\s*주$/.test(s)){const weekday=new Date(today+'T00:00:00Z').getUTCDay();end=shiftDate(today,-((weekday+6)%7));start=shiftDate(end,-7);precision='week';}
+  else {const parts=s.match(/\d+/g);start=`${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;}
+  if(!validDate(start))throw Error('invalid-date');end=end??shiftDate(start,1);
+  if((relation==='future'&&end<=today)||(relation==='past'&&start>today)){out.reason='tense-date-conflict';return out;}
+  return {...out,resolvedDate:precision==='day'?start:null,interval:dateInterval(start,end,timeZone),precision,resolutionStatus:'resolved',reason:null};
+ }catch(e){out.reason=['invalid-date','nonexistent-civil-date','invalid-date-range','invalid-reference'].includes(e.message)?e.message:'invalid-zone-or-reference';return out;}
+}
+return {shiftDate, civilDate, dateInterval, extractTime, resolveTime};
+})();
+
+// memory/schema.js
+__modules["memory/schema.js"] = (() => {
+const {analyzeMorphology} = __modules["modules/korean-morphology.js"];
+const {analyzeSemantics} = __modules["modules/korean-semantics.js"];
+const {resolveTime} = __modules["memory/time.js"];
+const EPISODE_KEY='logos01.v1.episodes';
+const EPISODE_SCHEMA='1.0';
+const MAX_RECORDS=200;
+const MAX_BYTES=512*1024;
+const forbidden=new Set(['__proto__','prototype','constructor']);
+const bytes=s=>new TextEncoder().encode(s).length;
+const copy=v=>JSON.parse(JSON.stringify(v));
+function sameJson(a,b){if(a===b)return true;if(a===null||b===null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameJson(a[k],b[k]));}
+const newId=()=>globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+function assertMemory(ok,code){if(!ok)throw Error(code);}
+const idOK=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v);
+const textOK=v=>typeof v==='string'&&v.trim()===v&&v.length>=1&&v.length<=1200;
+const instantOK=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&[Object.prototype,null].includes(Object.getPrototypeOf(v));
+function exactKeys(v,keys){assertMemory(object(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k)),'invalid-fields');}
+function safeGraph(v,depth=0,state={nodes:0}){
+ assertMemory(depth<=32&&++state.nodes<=100000,'graph-limit');
+ if(v===null||typeof v==='boolean')return;
+ if(typeof v==='number'){assertMemory(Number.isFinite(v),'invalid-number');return;}
+ if(typeof v==='string'){assertMemory(v.length<=12000,'field-limit');return;}
+ if(Array.isArray(v)){assertMemory(v.length<=1000,'array-limit');for(const x of v)safeGraph(x,depth+1,state);return;}
+ assertMemory(object(v)&&Object.keys(v).length<=100,'invalid-object');
+ for(const k of Object.keys(v)){assertMemory(!forbidden.has(k)&&k.length<=100,'unsafe-key');safeGraph(v[k],depth+1,state);}
+}
+function parseBounded(raw){assertMemory(typeof raw==='string'&&bytes(raw)<=MAX_BYTES,'byte-limit');let v;try{v=JSON.parse(raw);}catch{throw Error('invalid-json');}safeGraph(v);return v;}
+function analyzeEpisode(originalText,referenceInstant,timeZone){
+ assertMemory(textOK(originalText)&&instantOK(referenceInstant)&&typeof timeZone==='string'&&timeZone.length<=100,'invalid-input');
+ let frame=null;try{frame=analyzeSemantics(originalText,analyzeMorphology(originalText));safeGraph(frame);}catch{frame=null;}
+ const temporalAnchor=resolveTime(originalText,referenceInstant,timeZone,frame?.temporalRelation);
+ const actor=frame?.subject?{lemma:frame.subject.lemma,referent:frame.subject.referent??null,evidence:frame.subject.text,ruleId:frame.subject.ruleId}:null;
+ const reasons=[];
+ if(!frame||frame.analysisStatus!=='resolved'||frame.truncated||frame.unresolved.length)reasons.push('analysis-unresolved');
+ if(!actor||actor.referent!=='user')reasons.push('actor-not-explicit-user');
+ if(frame?.clauses.length||/["“”‘’「」『』]|(?:라고|다고|냐고|자고)\s|(?:다면|라면|으면|면)(?:\s|$)/u.test(originalText))reasons.push('scope-or-quotation');
+ if(frame?.sentenceType!=='statement'||frame?.eventStatus!=='reported'||frame?.epistemicStatus!=='user_report'||frame?.polarity!=='positive'||frame?.modality.length||['future','conflict'].includes(frame?.temporalRelation))reasons.push('non-occurrence-status');
+ // Occurrence requires an explicit past or current completed event with a resolved anchor.
+ if(temporalAnchor.resolutionStatus!=='resolved'||frame?.predicate?.features?.tense!=='past'||!frame?.roles?.time?.length)reasons.push('time-or-completion-unresolved');
+ return {frameSnapshot:frame,actor,eventStatus:frame?.eventStatus??'undetermined',epistemicStatus:frame?.epistemicStatus??'undetermined',polarity:frame?.polarity??'unknown',modality:frame?.modality??[],temporalAnchor,occurrenceEligible:reasons.length===0,reasons};
+}
+function makeConsent(kind,approvedAt,requestId,sessionId){const c={kind,approvedAt,requestId,sessionId};validateConsent(c);return c;}
+function validateConsent(c){exactKeys(c,['kind','approvedAt','requestId','sessionId']);assertMemory(['store','revise','import','delete','clear'].includes(c.kind)&&instantOK(c.approvedAt)&&idOK(c.requestId)&&idOK(c.sessionId),'invalid-consent');}
+const derivedKeys=['frameSnapshot','actor','eventStatus','epistemicStatus','polarity','modality','temporalAnchor','occurrenceEligible','reasons'];
+function makeRecord({id,originalText,sourceTurnId,analysis,consent,createdAt,revision=1}){
+ const r={id,schemaVersion:EPISODE_SCHEMA,originalText,sourceTurnId,provenance:'user_report',origin:'local',...copy(analysis),consent,importConsent:null,createdAt,revision,status:'active'};validateRecord(r);return r;
+}
+function validateRecord(r){
+ exactKeys(r,['id','schemaVersion','originalText','sourceTurnId','provenance','origin',...derivedKeys,'consent','importConsent','createdAt','revision','status']);
+ assertMemory(idOK(r.id)&&idOK(r.sourceTurnId)&&r.schemaVersion===EPISODE_SCHEMA&&textOK(r.originalText)&&r.provenance==='user_report'&&['local','imported'].includes(r.origin)&&instantOK(r.createdAt)&&Number.isInteger(r.revision)&&r.revision>=1&&r.revision<=MAX_RECORDS&&r.status==='active','invalid-record');
+ validateConsent(r.consent);assertMemory(r.consent.kind===(r.revision===1?'store':'revise'),'invalid-consent-kind');
+ if(r.origin==='imported'){validateConsent(r.importConsent);assertMemory(r.importConsent.kind==='import','invalid-import-consent');}else assertMemory(r.importConsent===null,'invalid-origin');
+ assertMemory(r.temporalAnchor&&instantOK(r.temporalAnchor.referenceInstant)&&typeof r.temporalAnchor.timeZone==='string'&&r.temporalAnchor.timeZone.length<=100,'invalid-anchor');
+ assertMemory(r.createdAt===r.consent.approvedAt&&Date.parse(r.createdAt)>=Date.parse(r.temporalAnchor.referenceInstant),'invalid-record-time');
+ // Recompute derived evidence instead of trusting forged frame/status/role fields.
+ const expected=analyzeEpisode(r.originalText,r.temporalAnchor.referenceInstant,r.temporalAnchor.timeZone);
+ for(const k of derivedKeys)assertMemory(sameJson(r[k],expected[k]),'invalid-derived-'+k);
+ return r;
+}
+function validateEntries(entries){
+ assertMemory(Array.isArray(entries)&&entries.length<=MAX_RECORDS,'record-limit');const ids=new Set();let count=0;
+ for(const e of entries){exactKeys(e,['active','history']);assertMemory(Array.isArray(e.history)&&e.history.length<MAX_RECORDS,'history-limit');validateRecord(e.active);assertMemory(!ids.has(e.active.id),'duplicate-id');ids.add(e.active.id);const all=[...e.history,e.active];count+=all.length;assertMemory(count<=MAX_RECORDS,'record-limit');all.forEach((r,i)=>{if(i<all.length-1)validateRecord(r);assertMemory(r.id===e.active.id&&r.revision===i+1,'invalid-revision-chain');if(i)assertMemory(Date.parse(r.createdAt)>=Date.parse(all[i-1].createdAt),'invalid-revision-time');});}
+ return count;
+}
+function validateSnapshot(s){safeGraph(s);exactKeys(s,['schemaVersion','version','entries']);assertMemory(s.schemaVersion===EPISODE_SCHEMA&&Number.isSafeInteger(s.version)&&s.version>=0&&s.version<Number.MAX_SAFE_INTEGER,'invalid-snapshot');validateEntries(s.entries);assertMemory(bytes(JSON.stringify(s))<=MAX_BYTES,'byte-limit');return s;}
+const emptySnapshot=()=>({schemaVersion:EPISODE_SCHEMA,version:0,entries:[]});
+function validateEnvelope(v){safeGraph(v);exactKeys(v,['schemaVersion','kind','entries']);assertMemory(v.schemaVersion===EPISODE_SCHEMA&&v.kind==='logos-episodic-backup','invalid-backup-schema');validateEntries(v.entries);assertMemory(bytes(JSON.stringify(v))<=MAX_BYTES,'byte-limit');return v;}
+return {EPISODE_KEY, EPISODE_SCHEMA, MAX_RECORDS, MAX_BYTES, bytes, copy, sameJson, newId, assertMemory, instantOK, safeGraph, parseBounded, analyzeEpisode, makeConsent, validateConsent, makeRecord, validateRecord, validateEntries, validateSnapshot, emptySnapshot, validateEnvelope};
+})();
+
+// memory/adapter.js
+__modules["memory/adapter.js"] = (() => {
+const {EPISODE_KEY} = __modules["memory/schema.js"];
+// The callback MUST be synchronous. Browser Web Locks serialize compliant writers
+// across tabs. We never emulate a lock using localStorage read-then-write.
+function createSessionAdapter(){let raw=null;return {mode:'session',reason:'session-only',read:()=>raw,write:v=>{raw=v;},exclusive:async fn=>fn()};}
+function createBrowserAdapter(env=globalThis){
+ if(env.location?.protocol==='file:'||!env.navigator?.locks?.request){const a=createSessionAdapter();a.reason='file-or-no-web-locks';return a;}
+ return {mode:'persistent',reason:null,read:()=>env.localStorage.getItem(EPISODE_KEY),write:v=>env.localStorage.setItem(EPISODE_KEY,v),exclusive:fn=>env.navigator.locks.request(EPISODE_KEY,{mode:'exclusive'},fn)};
+}
+return {createSessionAdapter, createBrowserAdapter};
+})();
+
+// memory/store.js
+__modules["memory/store.js"] = (() => {
+const {EPISODE_SCHEMA, MAX_BYTES, assertMemory, bytes, copy, emptySnapshot, makeRecord, parseBounded, validateSnapshot, validateEnvelope, validateConsent, sameJson} = __modules["memory/schema.js"];
+const {createSessionAdapter} = __modules["memory/adapter.js"];
+// Import consent is local metadata, not part of the original revision identity.
+function entryIdentity(e){const strip=r=>{const {origin,importConsent,...original}=r;return original;};return {active:strip(e.active),history:e.history.map(strip)};}
+class EpisodeStore{
+ constructor(adapter=createSessionAdapter()){this.adapter=adapter;this.snapshot=emptySnapshot();this.stamp=null;this.error=null;this.refresh();}
+ refresh(){try{const raw=this.adapter.read();if(raw===this.stamp&&!this.error)return this.view();const next=raw===null?emptySnapshot():validateSnapshot(parseBounded(raw));this.snapshot=next;this.stamp=raw;this.error=null;}catch(e){this.error=e.message||'read-failed';}return this.view();}
+ view(){return {mode:this.adapter.mode,reason:this.adapter.reason??null,error:this.error,version:this.snapshot.version,count:this.snapshot.entries.length,recordCount:this.snapshot.entries.reduce((n,e)=>n+1+e.history.length,0),records:copy(this.snapshot.entries.map(e=>e.active)),bytes:bytes(this.stamp??'')};}
+ entry(id){const e=this.snapshot.entries.find(x=>x.active.id===id);return e?copy(e):null;}
+ // Bind a UI selection to the snapshot actually rendered, without refreshing it.
+ snapshotTicket(){assertMemory(!this.error,'storage-unavailable: '+this.error);return {version:this.snapshot.version,stamp:this.stamp};}
+ ticket(){this.refresh();return this.snapshotTicket();}
+ async commit(ticket,operation,consent,guard=()=>true){
+  return this.adapter.exclusive(()=>{
+   assertMemory(guard(),'approval-invalidated');validateConsent(consent);assertMemory(consent.kind===operation.kind,'consent-operation-mismatch');this.refresh();assertMemory(!this.error,'storage-unavailable: '+this.error);
+   assertMemory(ticket.version===this.snapshot.version&&ticket.stamp===this.stamp,'stale-snapshot');
+   const next=copy(this.snapshot);const index=next.entries.findIndex(e=>e.active.id===operation.id);
+   if(operation.kind==='store'){
+    assertMemory(index<0,'duplicate-id');
+    next.entries.push({active:makeRecord({...operation,consent,createdAt:consent.approvedAt}),history:[]});
+   }else if(operation.kind==='revise'){
+    assertMemory(index>=0&&next.entries[index].active.revision===operation.expectedRevision,'stale-record');const e=next.entries[index];
+    const active=makeRecord({...operation,consent,createdAt:consent.approvedAt,revision:e.active.revision+1});next.entries[index]={active,history:[...e.history,e.active]};
+   }else if(operation.kind==='delete'){assertMemory(index>=0&&next.entries[index].active.revision===operation.expectedRevision,'stale-record');next.entries.splice(index,1);}
+   else if(operation.kind==='clear'){next.entries=[];}
+   else if(operation.kind==='import'){
+    const plan=this.previewImport(operation.envelope);assertMemory(!plan.conflicts&&!plan.errors,'import-conflict');
+    for(const e of plan.additions){const mark=r=>({...r,origin:'imported',importConsent:consent});next.entries.push({active:mark(e.active),history:e.history.map(mark)});}
+    if(!plan.additions.length)return this.view();
+   }else throw Error('invalid-operation');
+   next.version++;validateSnapshot(next);const raw=JSON.stringify(next);assertMemory(bytes(raw)<=MAX_BYTES,'byte-limit');assertMemory(guard(),'approval-invalidated');
+   // On failure leave the last validated snapshot intact. setItem is atomic per spec.
+   this.adapter.write(raw);this.snapshot=next;this.stamp=raw;this.error=null;return this.view();
+  });
+ }
+ // A supplied selection must match both the exact displayed snapshot and every
+ // checked revision. A bare ID list is the trusted current-snapshot API.
+ exportSelected(ids,selection){
+  this.refresh();assertMemory(!this.error,'storage-unavailable');assertMemory(Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length,'select-records');
+  if(selection!==undefined){const t=selection?.ticket;assertMemory(t&&t.version===this.snapshot.version&&t.stamp===this.stamp,'stale-backup-selection');}
+  const entries=this.snapshot.entries.filter(e=>ids.includes(e.active.id));assertMemory(entries.length===ids.length,'unknown-id');
+  if(selection!==undefined){const revisions=selection.revisions;assertMemory(Array.isArray(revisions)&&revisions.length===ids.length&&entries.every(e=>revisions.some(pair=>Array.isArray(pair)&&pair.length===2&&pair[0]===e.active.id&&pair[1]===e.active.revision)),'stale-backup-selection');}
+  return validateEnvelope({schemaVersion:EPISODE_SCHEMA,kind:'logos-episodic-backup',entries:copy(entries)});
+ }
+ previewImport(value,anticipatedConsent=null){
+  const envelope=validateEnvelope(typeof value==='string'?parseBounded(value):value);const additions=[];let duplicates=0,conflicts=0;
+  for(const e of envelope.entries){const old=this.snapshot.entries.find(x=>x.active.id===e.active.id);if(!old)additions.push(e);else if(sameJson(entryIdentity(old),entryIdentity(e)))duplicates++;else conflicts++;}
+  // Validate aggregate capacity before approval, including histories and UTF-8.
+  const provisional=copy(this.snapshot);const mark=r=>anticipatedConsent?{...r,origin:'imported',importConsent:anticipatedConsent}:r;
+  provisional.entries.push(...copy(additions).map(e=>({active:mark(e.active),history:e.history.map(mark)})));provisional.version++;validateSnapshot(provisional);
+  return {envelope:copy(envelope),additions:copy(additions),newCount:additions.length,duplicates,conflicts,errors:0};
+ }
+}
+return {EpisodeStore};
+})();
+
+// memory/context.js
+__modules["memory/context.js"] = (() => {
+const {newId} = __modules["memory/schema.js"];
+class DialogueState{
+ constructor(id=newId,clock=()=>new Date()){this.id=id;this.clock=clock;this.sessionId=id();this.recentTurns=[];this.focusEntities=[];this.pendingQuestion=null;this.pendingConfirmation=null;this.selectedReferents=[];this.expiry=null;}
+ prune(){if(this.expiry!==null&&+this.clock()>=this.expiry){this.recentTurns=[];this.focusEntities=[];this.pendingQuestion=null;this.selectedReferents=[];this.expiry=null;return true;}return false;}
+ track(input,r,turnId){this.prune();this.expiry=+this.clock()+30*60*1000;this.recentTurns.push({id:turnId,input,rule:r.rule,episodeCandidate:!/[：:]/.test(input)&&r.semantics?.epistemicStatus==='user_report'&&r.semantics?.subject?.referent==='user'});this.recentTurns=this.recentTurns.slice(-20);
+  if(r.semantics?.subject?.lemma)this.focusEntities.push(r.semantics.subject.lemma);
+  for(const v of Object.values(r.semantics?.roles??{}).flat())if(v.lemma)this.focusEntities.push(v.lemma);
+  this.focusEntities=[...new Set(this.focusEntities.reverse())].slice(0,10).reverse();this.pendingQuestion=r.rule==='nlg.clarify'?r.text:null;
+ }
+ removeReferences(){this.recentTurns=[];this.focusEntities=[];this.pendingQuestion=null;this.selectedReferents=[];this.expiry=null;}
+}
+return {DialogueState};
+})();
+
+// memory/query.js
+__modules["memory/query.js"] = (() => {
+const {analyzeMorphology} = __modules["modules/korean-morphology.js"];
+const {generateSentence, planUtterance} = __modules["modules/korean-nlg.js"];
+const {extractTime, resolveTime} = __modules["memory/time.js"];
+const {copy, instantOK} = __modules["memory/schema.js"];
+const states=new Set(['all','occurrence','memo','reported','negated','prospective','desire','queried','hypothetical','undetermined','requested','proposed','progress','ability','inability','obligation','prohibition','intention']);
+const overlap=(a,b)=>a&&b&&a.start<b.end&&b.start<a.end;
+function occurrence(r){return r.origin==='local'&&r.occurrenceEligible===true;}
+function queryEpisodes(records,{text='',state='all',predicate=null,noun=null,actor=null,interval=null,occurrenceOnly=false,id=null,limit=50}={}){
+ if(!states.has(state)||!Number.isInteger(limit)||limit<1||limit>200)return {matches:[],reason:'invalid-filter',total:0};
+ if(interval&&(!instantOK(interval.start)||!instantOK(interval.end)||interval.start>=interval.end))return {matches:[],reason:'invalid-interval',total:0};
+ const q=String(text).normalize('NFC').trim().toLocaleLowerCase('ko-KR');if(q.length>1200)return {matches:[],reason:'invalid-text-filter',total:0};
+ const matches=records.filter(r=>{
+  if(id!==null&&r.id!==id)return false;
+  if((occurrenceOnly||state==='occurrence')&&!occurrence(r))return false;
+  if(state==='memo'&&occurrence(r))return false;
+  if(!['all','occurrence','memo'].includes(state)&&r.eventStatus!==state)return false;
+  if(q&&!r.originalText.normalize('NFC').toLocaleLowerCase('ko-KR').includes(q))return false;
+  if(interval&&!overlap(r.temporalAnchor.interval,interval))return false;
+  if(predicate&&r.frameSnapshot?.predicate?.lemma!==predicate)return false;
+  if(actor&&r.actor?.lemma!==actor&&r.actor?.referent!==actor)return false;
+  if(noun&&!Object.values(r.frameSnapshot?.roles??{}).flat().some(x=>x.lemma===noun))return false;
+  return true;
+ }).sort((a,b)=>(b.temporalAnchor.interval?.start??b.createdAt).localeCompare(a.temporalAnchor.interval?.start??a.createdAt)||b.createdAt.localeCompare(a.createdAt)||a.id.localeCompare(b.id));
+ return {matches:copy(matches.slice(0,limit)),total:matches.length,reason:matches.length?'matched':'not-in-memory',matchType:q?'literal-text':'structured-filter'};
+}
+function parseEpisodeQuery(q,now,zone){
+ const input=String(q).trim();if(!input||input.length>1200)return {error:'invalid-query'};
+ // Explicit text/ID filters never imply occurrence. Natural occurrence queries
+ // must match the entire bounded grammar, not silently discard unknown terms.
+ let m=input.match(/^원문\s*[:：]\s*(.+)$/u);if(m)return {text:m[1]};
+ m=input.match(/^ID\s*[:：]\s*([a-zA-Z0-9_-]+)$/i);if(m)return {id:m[1]};
+ if(input==='전체')return {};
+ const found=extractTime(input);let rest=input,interval=null;
+ if(found.length){const t=resolveTime(input,now,zone);if(t.resolutionStatus!=='resolved')return {error:t.reason};interval=t.interval;rest=(input.slice(0,found[0].index)+input.slice(found[0].index+found[0].text.length)).trim().replace(/\s+/g,' ');}
+ if(!rest&&interval)return {interval,occurrenceOnly:true};
+ m=rest.match(/^(?:(나|저)\s+)?(?:(\S+)\s+)?(\S+)\s+것[?？]?$/u);
+ if(!m)return {error:'unsupported-query: 원문: 검색어 또는 ID: 식별자, 날짜와 관형형 술어 + 것'};
+ const token=analyzeMorphology(m[3]).tokens[0];const candidates=token?.candidates??[];
+ const verbs=[...new Set(candidates.filter(c=>c.kind==='predicate'&&c.features?.connection==='adnominal').map(c=>c.lemma))];
+ if(verbs.length!==1||candidates.some(c=>c.kind!=='predicate'))return {error:'ambiguous-predicate'};
+ let noun=null;if(m[2]){const n=analyzeMorphology(m[2]).tokens[0]?.candidates??[];const nom=[...new Set(n.filter(c=>['nominal','dictionary'].includes(c.kind)&&/명사/.test(c.pos)).map(c=>c.lemma))];if(nom.length!==1||n.some(c=>c.kind==='predicate'))return {error:'ambiguous-noun'};noun=nom[0];}
+ return {interval,predicate:verbs[0],noun,actor:m[1]?'user':null,occurrenceOnly:true};
+}
+function recallEpisode(r,{generate=true}={}){
+ const when=r.temporalAnchor.resolvedDate??(r.temporalAnchor.interval?`${r.temporalAnchor.interval.start} ~ ${r.temporalAnchor.interval.end}`:'날짜 미확정');
+ const source=r.origin==='imported'?'가져온 사용자 진술 (이전 동의/출처 미인증)':'사용자 제공 진술 (외부 검증 없음)';
+ let generation=null;
+ // Keep original perspective in quotes. Only use fully verified re-expression,
+ // never replace original evidence or claim NLG verification proves the event.
+ if(generate&&occurrence(r)){try{const p=planUtterance(r.frameSnapshot,{speechLevel:'formal'});if(p.ok){const g=generateSentence(p.plan);if(g.ok&&g.validation.status==='verified')generation=g.text;}}catch{/* quote fallback */}}
+ return {id:r.id,originalText:r.originalText,referenceInstant:r.temporalAnchor.referenceInstant,timeZone:r.temporalAnchor.timeZone,source,when,eventStatus:r.eventStatus,epistemicStatus:r.epistemicStatus,polarity:r.polarity,modality:copy(r.modality),occurrenceEligible:occurrence(r),reasons:r.origin==='imported'?[...r.reasons,'imported-untrusted']:copy(r.reasons),generation,display:`[${r.id}] ${when} · ${source} · ${r.eventStatus}/${r.polarity}\n기준: ${r.temporalAnchor.referenceInstant} (${r.temporalAnchor.timeZone}) · ${r.temporalAnchor.precision}\n원문: “${r.originalText}”${generation?'\n검증된 재표현(인용): “'+generation+'”':''}${occurrence(r)?'':'\n발생 미확정: '+(r.origin==='imported'?'가져온 기록':r.reasons.join(', '))}`};
+}
+return {occurrence, queryEpisodes, parseEpisodeQuery, recallEpisode};
+})();
+
+// modules/episodic-memory.js
+__modules["modules/episodic-memory.js"] = (() => {
+const {result} = __modules["core/text.js"];
+const {EpisodeStore} = __modules["memory/store.js"];
+const {DialogueState} = __modules["memory/context.js"];
+const {analyzeEpisode, assertMemory, copy, makeConsent, newId} = __modules["memory/schema.js"];
+const {parseEpisodeQuery, queryEpisodes, recallEpisode} = __modules["memory/query.js"];
+const command=/^(사건\s*기억\s*[:：]|사건\s*조회\s*[:：]|기억\s*정정\s*[:：]|기억\s*삭제\s*[:：]|기억\s*승인\s*[:：]|기억\s*취소\s*[:：]|기억\s*목록$|기억해[.!]?$)/u;
+const isEpisodeCommand=input=>command.test(input);
+const response=(text,rule,extra={})=>result(text,'episode.'+rule,['명시적 사건 기억 · 공개 지식과 분리'],{module:'episodes',confidence:rule==='error'?'unknown':'rule',...extra});
+class EpisodicMemory{
+ constructor({store=new EpisodeStore(),clock=()=>new Date(),timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone,id=newId,ttl=120000}={}){this.store=store;this.clock=clock;this.zone=timeZone;this.id=id;this.ttl=ttl;this.state=new DialogueState(id,clock);this.epoch=0;this.pending=null;}
+ now(){return new Date(+this.clock()).toISOString();}
+ invalidate(){this.epoch++;this.pending=null;this.state.pendingConfirmation=null;}
+ reset(){this.invalidate();this.state.removeReferences();}
+ pendingView(){if(this.pending&&+this.clock()>=this.pending.expiresAt)this.invalidate();if(!this.pending)return null;const {operation,requestId,expiresAt}=this.pending;return {operation:copy(operation),requestId,expiresAt};}
+ prepare(kind,data={}){
+  this.invalidate();const ticket=this.store.ticket();const now=this.now();const requestId=this.id();const op={kind};
+  if(kind==='store'||kind==='revise'){
+   const originalText=String(data.text??'').trim();op.id=kind==='store'?this.id():data.id;op.originalText=originalText;op.sourceTurnId=data.turnId??this.id();op.analysis=analyzeEpisode(originalText,data.referenceInstant??now,data.timeZone??this.zone());
+  }
+  if(kind==='revise'||kind==='delete'){const record=this.store.view().records.find(r=>r.id===data.id);assertMemory(record,'unknown-id');if(data.expectedRevision!==undefined)assertMemory(record.revision===data.expectedRevision,'stale-record-selection');op.id=record.id;op.expectedRevision=record.revision;op.previous=record;}
+  if(kind==='import'){const p=this.store.previewImport(data.raw,makeConsent('import',now,requestId,this.state.sessionId));assertMemory(!p.conflicts,`import-conflict: 신규 ${p.newCount}, 중복 ${p.duplicates}, 충돌 ${p.conflicts}, 오류 ${p.errors}`);op.envelope=p.envelope;op.summary={new:p.newCount,duplicates:p.duplicates,conflicts:p.conflicts,errors:p.errors};}
+  if(kind==='clear')op.count=this.store.view().count;
+  assertMemory(['store','revise','delete','clear','import'].includes(kind),'invalid-operation');
+  this.pending={requestId,operation:op,ticket,expiresAt:+this.clock()+this.ttl,sessionId:this.state.sessionId};this.state.pendingConfirmation={requestId,expiresAt:this.pending.expiresAt};return this.pendingView();
+ }
+ describe(p){const o=p.operation,a=o.analysis;let details=o.kind==='import'?JSON.stringify(o.summary):o.kind==='clear'?`${o.count}개 및 전체 개정 이력`:o.kind==='delete'?`${o.id} r${o.expectedRevision}\n${o.previous.originalText}`:`${o.originalText}\n행위자: ${a.actor?.lemma??'미확정'} · ${a.eventStatus}/${a.epistemicStatus}/${a.polarity} · 양태: ${a.modality.join(', ')||'없음'}\n분석: ${a.frameSnapshot?.analysisStatus??'unknown'}\n시간: ${a.temporalAnchor.originalExpression??'미지원'} → ${a.temporalAnchor.resolvedDate??a.temporalAnchor.interval?.start??'미확정'} (${a.temporalAnchor.timeZone})\n기준: ${a.temporalAnchor.referenceInstant} · ${a.temporalAnchor.reason??a.temporalAnchor.precision}\n출처: 사용자 진술 · ${a.occurrenceEligible?'발생 조회 후보':a.reasons.join(', ')}${o.previous?'\n이전 원문: '+o.previous.originalText+' / '+(o.previous.temporalAnchor.resolvedDate??o.previous.temporalAnchor.originalExpression??'미확정')+' / '+o.previous.eventStatus+' / '+(o.previous.actor?.lemma??'미확정'):''}`;return `미리보기 (${o.kind}) · ${this.store.adapter.mode==='persistent'?'브라우저 로컬 지속 저장':'세션 전용'}\n${details}\n아직 변경되지 않았습니다. 2분 이내 기억 승인: ${p.requestId} 또는 기억 취소: ${p.requestId}`;}
+ async approve(requestId){
+  const p=this.pending;const epoch=this.epoch;const valid=p&&p.requestId===requestId&&p.sessionId===this.state.sessionId&&+this.clock()<p.expiresAt;
+  if(!valid){this.invalidate();return response('유효한 승인 대상이 없습니다. 다시 미리보기 하세요.','error');}
+  this.pending=null;this.state.pendingConfirmation=null;
+  const guard=()=>epoch===this.epoch&&p.sessionId===this.state.sessionId&&+this.clock()<p.expiresAt;
+  try{const kind=p.operation.kind;const c=makeConsent(kind,this.now(),requestId,p.sessionId);const view=await this.store.commit(p.ticket,p.operation,c,guard);if(['delete','clear','revise'].includes(kind))this.state.removeReferences();return response(`${kind} 완료 · ${view.mode==='persistent'?'로컬 지속 저장':'세션 전용'} · ${view.count}개${kind==='delete'||kind==='clear'?'\n기존 대화 화면/내보낸 사본은 자동 삭제되지 않습니다.':''}`,'committed');}catch(e){return response('변경하지 못했습니다. 다시 조회·확인하세요. ('+e.message+')','error');}
+ }
+ cancel(id){const ok=this.pendingView()?.requestId===id;this.invalidate();return response(ok?'승인을 취소했습니다. 저장하지 않았습니다.':'유효한 승인 대상이 없습니다.','cancel');}
+ run(input,turnId,metadata={}){
+  let m;try{
+   if((m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]+)$/u))){if(this.pendingView()?.requestId!==m[1]){this.invalidate();return response('유효한 승인 대상이 없습니다.','error');}return response('이 명령은 비동기 승인 경로 또는 기억 실험실에서 실행하세요.','async-required');}
+   if((m=input.match(/^기억\s*취소\s*[:：]\s*([a-zA-Z0-9_-]+)$/u)))return this.cancel(m[1]);
+   if((m=input.match(/^사건\s*기억\s*[:：]\s*([\s\S]+)$/u))){const p=this.prepare('store',{text:m[1],turnId,...metadata});return response(this.describe(p),'preview',{semantics:p.operation.analysis.frameSnapshot,memoryPreview:p.requestId});}
+   if((m=input.match(/^기억\s*정정\s*[:：]\s*([a-zA-Z0-9_-]+)\s*\|\s*([\s\S]+)$/u))){const p=this.prepare('revise',{id:m[1],text:m[2],turnId,...metadata});return response(this.describe(p),'preview',{semantics:p.operation.analysis.frameSnapshot,memoryPreview:p.requestId});}
+   if((m=input.match(/^기억\s*삭제\s*[:：]\s*([a-zA-Z0-9_-]+)$/u))){const p=this.prepare('delete',{id:m[1]});return response(this.describe(p),'preview',{memoryPreview:p.requestId});}
+   this.invalidate();
+   if(/^기억해[.!]?$/.test(input)){this.state.prune();const candidates=this.state.recentTurns.filter(t=>t.episodeCandidate).slice(-3);return response('대상이 불명확합니다. 사건 기억: 원문 을 입력하여 미리보기 및 명시적 승인을 진행하세요.'+(candidates.length?'\n최근 사용자 진술 후보:\n'+candidates.map(t=>t.input).join('\n'):''),'needs-target');}
+   const view=this.store.refresh();assertMemory(!view.error,'storage-unavailable: '+view.error);
+   if(/^기억\s*목록$/.test(input)||(m=input.match(/^사건\s*조회\s*[:：]\s*(.+)$/u))){const filters=/^기억\s*목록$/.test(input)?{}:parseEpisodeQuery(m[1],this.now(),this.zone());assertMemory(!filters.error,filters.error);const q=queryEpisodes(view.records,filters);const rows=q.matches.map(recallEpisode);return response(rows.length?`기억에서 ${q.total}개 찾음 (최대 50개)\n`+rows.map(r=>r.display).join('\n\n'):'기억에서 찾지 못했습니다. 실제 사건의 부재를 의미하지 않습니다.','query',{memoryMatches:rows});}
+   return response('지원하지 않는 사건 기억 명령입니다.','error');
+  }catch(e){this.invalidate();return response('기억 요청을 처리하지 못했습니다. ('+e.message+')','error');}
+ }
+}
+return {isEpisodeCommand, EpisodicMemory};
+})();
+
 // core/engine.js
 __modules["core/engine.js"] = (() => {
 const {modules, entries} = __modules["modules/registry.js"];
@@ -2291,12 +2594,17 @@ const {analyzeMorphology, morphologyRule, morphologyDialogue, morphologyTarget} 
 const {analyzeSemantics, semanticTarget, semanticRule, semanticDialogue} = __modules["modules/korean-semantics.js"];
 const {vocabularyRule} = __modules["modules/korean-vocabulary.js"];
 const {nlgRule, nlgTarget, nlgDialogue} = __modules["modules/korean-nlg.js"];
+const {EpisodicMemory, isEpisodeCommand} = __modules["modules/episodic-memory.js"];
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
 class Engine{
- constructor(memory={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};}
- respond(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
+ constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;}
+ async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return r;}
+ respond(raw,metadata={}){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();return this.respondLegacy(raw);}
+ if(isEpisodeCommand(input)){const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
+ this.episodes.invalidate();const r=this.respondLegacy(raw);this.ctx.dialogueState.track(input,r,turnId);return r;}
+ respondLegacy(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}
@@ -2431,6 +2739,52 @@ function initNlgUI(traceRoot,growthRoot,toast){
 return {initNlgUI};
 })();
 
+// ui/memory-lab.js
+__modules["ui/memory-lab.js"] = (() => {
+const {MAX_BYTES} = __modules["memory/schema.js"];
+const {queryEpisodes, recallEpisode} = __modules["memory/query.js"];
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+function initMemoryUI(root,getEngine,onChange,download){
+ const $=id=>root.querySelector('#'+id);let busy=false,selected=null,selectedRevision=null,checked=new Map(),checkedTicket=null,timer=null,serial=0;
+ const controller=()=>getEngine().episodes;
+ const status=t=>{$('episodeNotice').textContent=t;};
+ const sameTicket=(a,b)=>!!a&&!!b&&a.version===b.version&&a.stamp===b.stamp;
+ function clearBackupSelection(){checked.clear();checkedTicket=null;}
+ function pending(){const p=controller().pendingView();$('episodePreview').textContent=p?controller().describe(p):'승인 대기 중인 변경 없음';$('episodeCandidateEvidence').textContent=p?JSON.stringify(p.operation.analysis??p.operation.summary??{id:p.operation.id,count:p.operation.count},null,2):'승인 대기 없음';$('episodeApprove').disabled=busy||!p;$('episodeCancel').disabled=busy||!p;clearTimeout(timer);if(p)timer=setTimeout(()=>{pending();status('승인 요청이 만료되었습니다.');},Math.max(0,p.expiresAt-+controller().clock()+10));}
+ function render(){const c=controller(),v=c.store.view(),renderedTicket=v.error?null:c.store.snapshotTicket();$('episodeStorage').textContent=`${v.count}개 활성 기억 (개정 포함 ${v.recordCount}/200) · ${v.mode==='persistent'?'지속 저장 (이 브라우저 전용)':'세션 전용 (새로고침 시 소멸)'} · schema 1.0 · ${v.bytes.toLocaleString('ko-KR')} / ${MAX_BYTES.toLocaleString('ko-KR')} UTF-8 bytes${v.error?' · 오류: '+v.error:''}`;
+  document.getElementById('episodeGrowth').textContent=$('episodeStorage').textContent;
+  const selectedRecord=v.records.find(r=>r.id===selected);if(selected&&(!selectedRecord||selectedRecord.revision!==selectedRevision)){selected=null;selectedRevision=null;$('episodeText').value='';}
+  // Never rebind an existing checkmark to a newer or replaced snapshot.
+  if(checked.size&&!sameTicket(checkedTicket,renderedTicket)){clearBackupSelection();const previous=$('episodeNotice').textContent;status((previous?previous+' · ':'')+'기억이 변경되었습니다. 백업 대상을 다시 조회·선택하세요.');}
+  if(!checked.size)checkedTicket=null;
+  const rows=queryEpisodes(v.records,{text:$('episodeSearch').value,state:$('episodeFilter').value,limit:200});const list=$('episodeList');list.replaceChildren();
+  if(!rows.matches.length)list.append(node('p','기억에서 찾지 못했습니다. 실제 사건의 부재를 의미하지 않습니다.','micro'));
+  for(const r of rows.matches){const row=node('div',undefined,'episode-row');const choice=node('button',r.originalText,'widebtn');choice.type='button';choice.setAttribute('aria-pressed',String(selected===r.id));choice.addEventListener('click',()=>{if(busy)return;controller().invalidate();pending();selected=r.id;selectedRevision=r.revision;const detail=$('episodeDetail');detail.textContent=JSON.stringify(c.store.entry(r.id),null,2);$('episodeText').value=r.originalText;selection();});
+   const exportLabel=node('label',undefined,'episode-check');const cb=node('input');cb.type='checkbox';cb.checked=checked.has(r.id);cb.setAttribute('aria-label','백업 선택 '+r.id);cb.addEventListener('change',()=>{if(cb.checked){if(!renderedTicket||busy){cb.checked=false;return;}if(checked.size&&!sameTicket(checkedTicket,renderedTicket)){clearBackupSelection();render();status('기억이 변경되었습니다. 백업 대상을 다시 선택하세요.');return;}checkedTicket=renderedTicket;checked.set(r.id,r.revision);}else{checked.delete(r.id);if(!checked.size)checkedTicket=null;}selection();});exportLabel.append(cb,node('span','백업 선택'));
+   const rr=recallEpisode(r,{generate:false});row.append(choice,node('p',`${rr.when} · ${r.eventStatus} · ${rr.occurrenceEligible?'발생 조회 후보':'원문 메모/비발생'} · ${rr.source} · r${r.revision}`,'micro'),node('code',r.id),exportLabel);list.append(row);
+  }
+  $('episodeDetail').textContent=selected?JSON.stringify(c.store.entry(selected),null,2):'선택한 기록 없음';selection();pending();
+  for(const id of ['episodePreviewButton','episodeClear','episodeImport'])$(id).disabled=busy||!!v.error;
+  $('episodeRefresh').disabled=busy;
+ }
+ function selection(){const usable=!busy&&!controller().store.view().error;for(const id of ['episodeRevise','episodeDelete'])$(id).disabled=!selected||!usable;$('episodeExport').disabled=!checked.size||!checkedTicket||!usable;for(const b of $('episodeList').querySelectorAll('button')){const row=b.parentElement;const id=row.querySelector('code')?.textContent;b.setAttribute('aria-pressed',String(id===selected));}}
+ function prepare(kind,data){if(busy)return;serial++;try{const p=controller().prepare(kind,data);status('변경 내용을 검토한 뒤 승인하세요.');render();return p;}catch(e){status('처리하지 못했습니다: '+e.message);render();}}
+ $('episodePreviewButton').addEventListener('click',()=>prepare('store',{text:$('episodeText').value}));
+ $('episodeRevise').addEventListener('click',()=>prepare('revise',{id:selected,expectedRevision:selectedRevision,text:$('episodeText').value}));
+ $('episodeDelete').addEventListener('click',()=>prepare('delete',{id:selected,expectedRevision:selectedRevision}));
+ $('episodeClear').addEventListener('click',()=>prepare('clear'));
+ $('episodeApprove').addEventListener('click',async()=>{if(busy)return;const engine=getEngine(),c=engine.episodes,p=c.pendingView();if(!p)return;busy=true;render();const t=++serial;try{const r=await c.approve(p.requestId);if(engine!==getEngine()||t!==serial)return;if(r.rule==='episode.committed'&&['revise','delete','clear'].includes(p.operation.kind)){engine.ctx.lastResult=null;clearBackupSelection();selected=null;selectedRevision=null;$('episodeText').value='';}status(r.text);onChange();}finally{if(t===serial){busy=false;render();}}});
+ $('episodeCancel').addEventListener('click',()=>{const p=controller().pendingView();if(p)status(controller().cancel(p.requestId).text);render();});
+ $('episodeText').addEventListener('input',()=>{serial++;controller().invalidate();busy=false;pending();selection();for(const id of ['episodePreviewButton','episodeClear','episodeImport'])$(id).disabled=!!controller().store.view().error;$('episodeRefresh').disabled=false;});
+ $('episodeSearch').addEventListener('input',render);$('episodeFilter').addEventListener('change',render);
+ $('episodeRefresh').addEventListener('click',()=>{controller().invalidate();controller().store.refresh();status('다시 조회했습니다.');render();});
+ $('episodeExport').addEventListener('click',()=>{if(busy||!checked.size||!checkedTicket)return;try{const data=controller().store.exportSelected([...checked.keys()],{ticket:checkedTicket,revisions:[...checked]});download('logos-episodes.json',data,true);status('선택 기록과 해당 개정 이력만 내보냈습니다. 개인 정보가 포함될 수 있습니다.');}catch(e){clearBackupSelection();render();status('내보내기 오류: '+e.message+' · 다시 조회·선택하세요.');}});
+ $('episodeImport').addEventListener('change',async e=>{if(busy)return;const file=e.target.files?.[0];e.target.value='';if(!file)return;const c=controller();c.invalidate();const t=++serial;pending();if(file.size>MAX_BYTES){status('가져오기 오류: 파일 512 KiB 초과');return;}try{const raw=await file.text();if(c!==controller()||t!==serial)return;prepare('import',{raw});}catch(e){if(c===controller()&&t===serial)status('가져오기 오류: '+e.message);}});
+ return {render,reset(){serial++;busy=false;selected=null;selectedRevision=null;clearBackupSelection();$('episodeText').value='';$('episodeSearch').value='';$('episodeFilter').value='all';$('episodeImport').value='';status('새 대화 · 승인 대기 및 선택 초기화');render();},externalChange(){serial++;busy=false;controller().invalidate();controller().state.removeReferences();if(getEngine().ctx.lastResult?.module==='episodes')getEngine().ctx.lastResult=null;selected=null;selectedRevision=null;clearBackupSelection();$('episodeText').value='';controller().store.refresh();status('다른 탭의 변경 감지 · 다시 확인하세요.');render();}};
+}
+return {initMemoryUI};
+})();
+
 // app.js
 __modules["app.js"] = (() => {
 const {Engine} = __modules["core/engine.js"];
@@ -2441,14 +2795,21 @@ const {semanticLines, semanticStats} = __modules["modules/korean-semantics.js"];
 const {initRobot} = __modules["ui/robot.js"];
 const {initTheme} = __modules["ui/theme.js"];
 const {initNlgUI} = __modules["ui/nlg-lab.js"];
-let nlgUi=null;
+const {EpisodeStore} = __modules["memory/store.js"];
+const {createBrowserAdapter} = __modules["memory/adapter.js"];
+const {EPISODE_KEY} = __modules["memory/schema.js"];
+const {initMemoryUI} = __modules["ui/memory-lab.js"];
+let nlgUi=null,memoryUi=null;
+const episodeStore=new EpisodeStore(createBrowserAdapter());
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const prefix='logos01.v1.';let storageOK=true;function read(key,fallback){try{const d=localStorage.getItem(prefix+key);return d?JSON.parse(d):fallback;}catch{storageOK=false;return fallback;}}function save(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}catch{storageOK=false;return false;}}
 initTheme($('themeMode'),document.documentElement,read,save,window.matchMedia('(prefers-color-scheme: dark)'));
-let raw=read('memory',{}),safe=Object.create(null);if(raw&&typeof raw==='object'&&!Array.isArray(raw))for(const [k,v] of Object.entries(raw).slice(0,50))if(k.length<=40&&typeof v==='string'&&v.length<=300&&!['__proto__','constructor','prototype'].includes(k))safe[k]=v;
-let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe),chat=[],working=false,generation=0,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length;$('relationCount').textContent=relations.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`; 
+let legacyStamp=null,legacyValid=true,safe=Object.create(null);
+try{legacyStamp=localStorage.getItem(prefix+'memory');const raw=legacyStamp===null?{}:JSON.parse(legacyStamp);if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>50)throw Error('invalid-memory');for(const [k,v] of Object.entries(raw)){if(!k||k.length>40||typeof v!=='string'||v.length>300||['__proto__','constructor','prototype'].includes(k))throw Error('invalid-memory');safe[k]=v;}}catch{legacyValid=false;storageOK=false;}
+async function saveLegacy(value){try{if(!legacyValid)throw Error('legacy-storage-invalid');const write=()=>{if(localStorage.getItem(prefix+'memory')!==legacyStamp)throw Error('legacy-stale');const raw=JSON.stringify(value);localStorage.setItem(prefix+'memory',raw);legacyStamp=raw;};if(navigator.locks?.request)await navigator.locks.request(prefix+'memory',write);else write();return true;}catch{storageOK=false;return false;}}
+let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore}),chat=[],working=false,generation=0,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length;$('relationCount').textContent=relations.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
-function showTab(n){for(const x of ['trace','modules','growth']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth'])$('tab-'+x).addEventListener('click',()=>showTab(x));
+function showTab(n){for(const x of ['trace','modules','growth','memory']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();});
 function renderSemantics(frame) {
  const list=$('semanticList');
  list.replaceChildren();
@@ -2476,15 +2837,15 @@ function renderVocabulary(q=''){const root=$('vocabList');root.replaceChildren()
 function updateProposals(){const root=$('proposalList');root.replaceChildren();$('proposalCount').textContent=proposals.length;if(!proposals.length)root.append(el('p','micro','아직 저장된 제안이 없습니다.'));for(const p of [...proposals].reverse()){const e=el('div','proposal');e.append(el('div','',p.question));const b=el('button','','삭제');b.addEventListener('click',()=>{proposals=proposals.filter(x=>x.id!==p.id);const ok=save('proposals',proposals);updateProposals();if(!ok)toast('저장소 오류 · 세션에서만 삭제');});e.append(b);root.append(e);}}
 function addProposal(q){if(proposals.some(p=>p.question===q)){toast('이미 저장된 학습 제안입니다.');showTab('growth');return;}if(proposals.length>=100){toast('제안 100개 한도에 도달했습니다.');return;}proposals.push({id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`,question:q,createdAt:new Date().toISOString(),release,status:'proposed'});const ok=save('proposals',proposals);updateProposals();updateMemory();showTab('growth');toast(ok?'학습 제안 로컬 저장 완료':'저장소 오류 · 이번 세션에만 보관');}
 function appendMessage(role,text,r){welcome.remove();const msg=el('article','msg '+role),meta=el('div','msg-meta');if(role==='ai')meta.append(el('span','msg-icon','◈'));meta.append(el('span','',role==='ai'?'LOGOS-01 / '+(r?.confidence||'rule').toUpperCase():'YOU'));msg.append(meta,el('div','bubble',text));if(r){const tools=el('div','msg-tools');const b=el('button','','추론 근거');b.addEventListener('click',()=>{trace(r);showTab('trace');});tools.append(b);for(const title of r.related||[]){const c=el('button','',title+' ↗');c.addEventListener('click',()=>submit(entries.find(e=>e.title===title)?.aliases[0]||title));tools.append(c);}if(r.unknown&&r.proposal){const c=el('button','','+ 학습 제안 저장');c.addEventListener('click',()=>addProposal(r.proposal));tools.append(c);}msg.append(tools);}$('messages').append(msg);$('messages').scrollTop=$('messages').scrollHeight;}
-function submit(raw){const input=String(raw).trim();if(!input||input.length>1200||working)return;working=true;const ticket=++generation;$('question').value='';appendMessage('user',input);chat.push({role:'user',text:input});setState('thinking','PROCESSING · 규칙 선택');$('chatForm').querySelector('button').disabled=true;setTimeout(()=>{if(ticket!==generation)return;const r=engine.respond(input);const ok=save('memory',engine.ctx.memory);if(r.rule==='memory.set'&&!ok)r.text+='\n저장소에 접근할 수 없어 현재 세션에서만 기억합니다.';appendMessage('ai',r.text,r);chat.push({role:'assistant',...r});trace(r);showTab('trace');updateMemory();setState(r.unknown?'unknown':'speaking',r.unknown?'KNOWLEDGE GAP · 학습 필요':'RESPONSE READY · 응답 완료');stateTimer=setTimeout(()=>setState('idle','STANDBY · 입력 대기'),2300);working=false;$('chatForm').querySelector('button').disabled=false;$('question').focus({preventScroll:true});},180);}
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine=new Engine(engine.ctx.memory);chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
-function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}$('exportChat').addEventListener('click',()=>download('logos-conversation.json',{schema:1,release,messages:chat}));$('exportProposals').addEventListener('click',()=>download('logos-learning-proposals.json',{schema:1,release,proposals}));$('clearMemory').addEventListener('click',()=>{if(!confirm('이 브라우저의 LOGOS 기억을 모두 지울까요?'))return;engine.ctx.memory=Object.create(null);const ok=save('memory',{});updateMemory();toast(ok?'로컬 기억 초기화 완료':'세션 기억 초기화 · 저장소 접근 오류');});$('clearProposals').addEventListener('click',()=>{if(!confirm('저장된 학습 제안을 모두 지울까요?'))return;proposals=[];const ok=save('proposals',[]);updateProposals();toast(ok?'학습 제안 초기화 완료':'세션 제안 초기화 · 저장소 접근 오류');});$('resetRobot').addEventListener('click',()=>robot.reset());$('motion').addEventListener('click',()=>{const on=robot.toggle();$('motion').textContent=on?'Ⅱ':'▶';$('motion').setAttribute('aria-pressed',String(on));});$('info').addEventListener('click',()=>$('about').showModal());$('closeInfo').addEventListener('click',()=>$('about').close());updateMemory();updateProposals();
+function submit(raw){const input=String(raw).trim();if(!input||input.length>1200||working)return;working=true;const metadata={referenceInstant:new Date().toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};if(!/^기억\s*(?:승인|취소)\s*[:：]/u.test(input)){engine.episodes.invalidate();memoryUi?.render();}const ticket=++generation;$('question').value='';appendMessage('user',input);chat.push({role:'user',text:input});setState('thinking','PROCESSING · 규칙 선택');$('chatForm').querySelector('button').disabled=true;setTimeout(async()=>{if(ticket!==generation)return;const active=engine,before=JSON.stringify(active.ctx.memory);const r=await active.respondAsync(input,metadata);if(ticket!==generation)return;if(before!==JSON.stringify(active.ctx.memory)){const ok=await saveLegacy(active.ctx.memory);if(!ok)r.text+='\n저장소 오류 또는 다른 탭 변경 · 현재 세션에서만 기억합니다.';}else if(r.rule==='memory.set'){let persisted=false;try{persisted=legacyValid&&localStorage.getItem(prefix+'memory')===legacyStamp&&JSON.stringify(JSON.parse(legacyStamp??'{}'))===before;}catch{}if(!persisted)r.text+='\n지속 저장을 확인하지 못했습니다 · 현재 세션 전용';}if(ticket!==generation)return;appendMessage('ai',r.text,r);chat.push({role:'assistant',...r});trace(r);showTab(r.memoryPreview?'memory':'trace');memoryUi?.render();updateMemory();setState(r.unknown?'unknown':'speaking',r.unknown?'KNOWLEDGE GAP · 학습 필요':'RESPONSE READY · 응답 완료');stateTimer=setTimeout(()=>setState('idle','STANDBY · 입력 대기'),2300);working=false;$('chatForm').querySelector('button').disabled=false;$('question').focus({preventScroll:true});},180);}
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine.episodes.reset();engine=new Engine(engine.ctx.memory,{store:episodeStore});memoryUi?.reset();chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
+function download(name,data,compact=false){const blob=new Blob([JSON.stringify(data,null,compact?0:2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}$('exportChat').addEventListener('click',()=>download('logos-conversation.json',{schema:1,release,messages:chat}));$('exportProposals').addEventListener('click',()=>download('logos-learning-proposals.json',{schema:1,release,proposals}));$('clearMemory').addEventListener('click',async()=>{if(!confirm('이 브라우저의 이름·키값 기억만 지울까요? 사건 기억은 유지됩니다.'))return;engine.episodes.invalidate();engine.ctx.memory=Object.create(null);const ok=await saveLegacy({});memoryUi?.render();updateMemory();toast(ok?'로컬 기억 초기화 완료':'세션 기억 초기화 · 저장소 접근 오류');});$('clearProposals').addEventListener('click',()=>{if(!confirm('저장된 학습 제안을 모두 지울까요?'))return;proposals=[];const ok=save('proposals',[]);updateProposals();toast(ok?'학습 제안 초기화 완료':'세션 제안 초기화 · 저장소 접근 오류');});$('resetRobot').addEventListener('click',()=>robot.reset());$('motion').addEventListener('click',()=>{const on=robot.toggle();$('motion').textContent=on?'Ⅱ':'▶';$('motion').setAttribute('aria-pressed',String(on));});$('info').addEventListener('click',()=>$('about').showModal());$('closeInfo').addEventListener('click',()=>$('about').close());updateMemory();updateProposals();
 
 const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleString('ko-KR')}개 용언 기본형 · ${ms.surfaces.toLocaleString('ko-KR')}개 활용 표면형 후보`;
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":132};
+const buildMetrics={"testCount":164};
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],
@@ -2496,6 +2857,11 @@ for (const [label,count] of languageMetrics) {
 }
 
 nlgUi=initNlgUI($('trace'),$('languageStats'),toast);
+
+memoryUi=initMemoryUI($('memory'),()=>engine,()=>{updateMemory();if(!engine.ctx.lastResult)trace(null);},download);memoryUi.render();
+window.addEventListener('storage',e=>{if(e.key===EPISODE_KEY||e.key===null)memoryUi.externalChange();});
+$('trace').addEventListener('input',e=>{if(e.target.closest('.nlg-section')){engine.episodes.invalidate();memoryUi.render();}});
+$('trace').addEventListener('click',e=>{if(e.target.closest('.nlg-section button')){engine.episodes.invalidate();memoryUi.render();}});
 return {};
 })();
 })();

@@ -1,11 +1,11 @@
 {
   "name": "logos-01",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node scripts/build.mjs --check && node --check dist/app.js && node --check src/app.js && node --check src/ui/robot.js && node --check src/modules/korean-semantics.js && node --check src/modules/korean-morphology.js && node --check src/data/korean-dialogue-strategies.js && node --check src/data/korean-generation-rules.js && node --check src/modules/korean-nlg.js && node --check src/nlg/dialogue-plan.js && node --check src/nlg/realization.js && node --check src/nlg/sentence-plan.js && node --check src/nlg/validation.js && node --check src/ui/nlg-lab.js",
+    "check": "node scripts/build.mjs --check && node --check dist/app.js && node --check src/app.js && node --check src/ui/robot.js && node --check src/modules/korean-semantics.js && node --check src/modules/korean-morphology.js && node --check src/data/korean-dialogue-strategies.js && node --check src/data/korean-generation-rules.js && node --check src/modules/korean-nlg.js && node --check src/nlg/dialogue-plan.js && node --check src/nlg/realization.js && node --check src/nlg/sentence-plan.js && node --check src/nlg/validation.js && node --check src/ui/nlg-lab.js && node --check src/memory/time.js && node --check src/memory/schema.js && node --check src/memory/adapter.js && node --check src/memory/store.js && node --check src/memory/query.js && node --check src/memory/context.js && node --check src/modules/episodic-memory.js && node --check src/ui/memory-lab.js && node --check src/core/engine.js",
     "build": "node scripts/build.mjs"
   },
   "engines": {

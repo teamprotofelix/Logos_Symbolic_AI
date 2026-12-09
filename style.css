@@ -39,3 +39,20 @@
 .nlg-field input, .nlg-field select { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 5px; }
 .nlg-field select option { color: CanvasText; background: Canvas; }
 @media (max-width: 480px) { .nlg-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Episode Lab: inherited theme, bounded content, no inline styles. */
+.episode-lab {min-width:0;overflow-wrap:anywhere;}
+.episode-lab h3 {font-size:15px;margin:0 0 8px;}
+.episode-lab label {display:block;font-size:12px;margin-top:10px;}
+.episode-lab textarea,.episode-lab select,.episode-lab input {display:block;max-width:100%;width:100%;min-width:0;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit;}
+.episode-lab select option {background:Canvas;color:CanvasText;}
+.episode-lab textarea {resize:vertical;}
+.episode-preview {white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;font:11px/1.6 var(--mono);border:1px solid var(--line);padding:8px;border-radius:6px;}
+.episode-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
+.episode-row {padding:8px;border:1px solid var(--line);border-radius:7px;margin:7px 0;}
+.episode-row button {text-align:left;white-space:normal;overflow-wrap:anywhere;}
+.episode-row button[aria-pressed=true] {outline:2px solid var(--cyan);}
+.episode-row code {font-size:10px;overflow-wrap:anywhere;}
+.episode-lab .episode-check {display:flex;align-items:center;gap:6px;}
+.episode-lab .episode-check input {width:auto;}
+.episode-lab button:disabled {opacity:.5;cursor:not-allowed;}

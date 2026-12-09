@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.1.7** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.1.8 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -88,3 +88,7 @@ The release starts with 129 predicate frames and preserves the distinction betwe
 ## Korean natural language generation (v0.1.7)
 
 The generation engine separates source analysis, utterance planning, reviewed realization and bounded round-trip validation. Try `활용 생성: 걷다`, `문장 생성: 먹다`, `문장 재구성: 나는 어제 도서관에서 책을 읽었어.` or `말투 변환: 격식체 | 나는 책을 읽었어.`. The NLG Laboratory and inspector expose the real generator and validation state. The system preserves existing reply priorities, does not convert unknown meanings into facts, and stores no lab inputs in memory. See [KOREAN_NLG.md](docs/KOREAN_NLG.md) and [PR verification](docs/PR_V017.md).
+
+## Episodic Memory & Context (v0.1.8 candidate)
+
+Open **기억 실험실 / Memory Lab** or try `사건 기억: 나는 어제 도서관에서 책을 읽었어.` and approve the exact displayed request ID. Try `사건 조회: 어제 읽은 것`, `기억 목록`, or `사건 조회: 원문: 도서관`. Ordinary conversation is not saved as episodes. Explicit approval is required for storing, revising, deleting, clearing and importing records. User reports, plans, negation and unresolved analyses are not verified facts. Persistent episode storage is separate from existing key/value memory, uses localStorage and Web Locks where available, and is session-only for file:// or without Web Locks. Selected backups are plaintext and may contain personal information. No network learning or cloud synchronization. See [EPISODIC_MEMORY.md](docs/EPISODIC_MEMORY.md) and [candidate verification](docs/PR_V018.md). This is an unmerged candidate; actual browser gate and independent review remain required.
