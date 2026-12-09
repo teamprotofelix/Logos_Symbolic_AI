@@ -7,7 +7,9 @@ export class EpisodeStore{
  refresh(){try{const raw=this.adapter.read();if(raw===this.stamp&&!this.error)return this.view();const next=raw===null?emptySnapshot():validateSnapshot(parseBounded(raw));this.snapshot=next;this.stamp=raw;this.error=null;}catch(e){this.error=e.message||'read-failed';}return this.view();}
  view(){return {mode:this.adapter.mode,reason:this.adapter.reason??null,error:this.error,version:this.snapshot.version,count:this.snapshot.entries.length,recordCount:this.snapshot.entries.reduce((n,e)=>n+1+e.history.length,0),records:copy(this.snapshot.entries.map(e=>e.active)),bytes:bytes(this.stamp??'')};}
  entry(id){const e=this.snapshot.entries.find(x=>x.active.id===id);return e?copy(e):null;}
- ticket(){this.refresh();assertMemory(!this.error,'storage-unavailable: '+this.error);return {version:this.snapshot.version,stamp:this.stamp};}
+ // Bind a UI selection to the snapshot actually rendered, without refreshing it.
+ snapshotTicket(){assertMemory(!this.error,'storage-unavailable: '+this.error);return {version:this.snapshot.version,stamp:this.stamp};}
+ ticket(){this.refresh();return this.snapshotTicket();}
  async commit(ticket,operation,consent,guard=()=>true){
   return this.adapter.exclusive(()=>{
    assertMemory(guard(),'approval-invalidated');validateConsent(consent);assertMemory(consent.kind===operation.kind,'consent-operation-mismatch');this.refresh();assertMemory(!this.error,'storage-unavailable: '+this.error);
@@ -31,7 +33,15 @@ export class EpisodeStore{
    this.adapter.write(raw);this.snapshot=next;this.stamp=raw;this.error=null;return this.view();
   });
  }
- exportSelected(ids){this.refresh();assertMemory(!this.error,'storage-unavailable');assertMemory(Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length,'select-records');const entries=this.snapshot.entries.filter(e=>ids.includes(e.active.id));assertMemory(entries.length===ids.length,'unknown-id');return validateEnvelope({schemaVersion:EPISODE_SCHEMA,kind:'logos-episodic-backup',entries:copy(entries)});}
+ // A supplied selection must match both the exact displayed snapshot and every
+ // checked revision. A bare ID list is the trusted current-snapshot API.
+ exportSelected(ids,selection){
+  this.refresh();assertMemory(!this.error,'storage-unavailable');assertMemory(Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length,'select-records');
+  if(selection!==undefined){const t=selection?.ticket;assertMemory(t&&t.version===this.snapshot.version&&t.stamp===this.stamp,'stale-backup-selection');}
+  const entries=this.snapshot.entries.filter(e=>ids.includes(e.active.id));assertMemory(entries.length===ids.length,'unknown-id');
+  if(selection!==undefined){const revisions=selection.revisions;assertMemory(Array.isArray(revisions)&&revisions.length===ids.length&&entries.every(e=>revisions.some(pair=>Array.isArray(pair)&&pair.length===2&&pair[0]===e.active.id&&pair[1]===e.active.revision)),'stale-backup-selection');}
+  return validateEnvelope({schemaVersion:EPISODE_SCHEMA,kind:'logos-episodic-backup',entries:copy(entries)});
+ }
  previewImport(value,anticipatedConsent=null){
   const envelope=validateEnvelope(typeof value==='string'?parseBounded(value):value);const additions=[];let duplicates=0,conflicts=0;
   for(const e of envelope.entries){const old=this.snapshot.entries.find(x=>x.active.id===e.active.id);if(!old)additions.push(e);else if(sameJson(entryIdentity(old),entryIdentity(e)))duplicates++;else conflicts++;}

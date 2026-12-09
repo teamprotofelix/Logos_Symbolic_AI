@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright, expect, TimeoutError as PlaywrightTimeoutError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -124,39 +124,128 @@ def episodic_gate(page, ctx, origin, label, passed, ask, errors, external):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'memory lab horizontal overflow'
     passed('episodes: malformed import, consent import, untrusted occurrence exclusion, XSS inert, responsive layout')
     if is_http:
-        # Storage quota injection: existing bytes must remain intact.
+        # Storage quota injection: restore the exact native descriptor even on failure.
         old = saved()
-        page.evaluate("""(key) => { window.episodeSetItem=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('test quota','QuotaExceededError');return window.episodeSetItem.call(this,k,v);}; }""", key)
-        preview('나는 오늘 책을 읽었어.')
-        page.locator('#episodeApprove').click()
-        expect(notice).to_contain_text('변경하지 못했습니다')
-        assert saved() == old
-        page.evaluate('Storage.prototype.setItem=window.episodeSetItem')
-        passed('episodes: HTTP quota injection retains prior snapshot')
+        old_raw = page.evaluate('(key) => localStorage.getItem(key)', key)
+        page.evaluate("""(key) => {
+            const d = Object.getOwnPropertyDescriptor(Storage.prototype, 'setItem');
+            window.episodeSetItemDescriptor = d;
+            Object.defineProperty(Storage.prototype, 'setItem', {...d, value: function(k,v) {
+                if (k === key) throw new DOMException('test quota','QuotaExceededError');
+                return Reflect.apply(d.value, this, [k,v]);
+            }});
+        }""", key)
+        try:
+            preview('나는 오늘 책을 읽었어.')
+            page.locator('#episodeApprove').click()
+            expect(notice).to_contain_text('변경하지 못했습니다')
+            assert saved() == old
+            assert page.evaluate('(key) => localStorage.getItem(key)', key) == old_raw
+        finally:
+            # An assignment expression returning the native method is evaluated as
+            # a callable by Playwright. Use a callback returning a boolean instead.
+            assert page.evaluate("""() => {
+                const d = window.episodeSetItemDescriptor;
+                Object.defineProperty(Storage.prototype, 'setItem', d);
+                delete window.episodeSetItemDescriptor;
+                return Storage.prototype.setItem === d.value;
+            }""")
+        passed('episodes: HTTP quota injection retains exact prior bytes and restores native method')
         second = ctx.new_page()
+        second.set_default_timeout(10000)
         second.on('pageerror', lambda e: errors.append(str(e)))
         second.on('console', lambda m: errors.append(m.text) if m.type == 'error' and re.search(r'Content Security Policy|Refused to',m.text,re.I) else None)
         def second_request(req):
             u=urlsplit(req.url)
             if u.scheme in ('http','https') and f'{u.scheme}://{u.netloc}'!=origin: external.append(req.url)
         second.on('request',second_request)
+        # Test-only: suppress delivery to the application when deliberately testing
+        # an exporter with a stale screen. Actual storage writes still occur normally.
+        second.add_init_script("""(() => {
+            window.testHoldEpisodeEvents = false;
+            window.testHeldEpisodeEvents = 0;
+            window.addEventListener('storage', e => {
+                if (window.testHoldEpisodeEvents && e.key === 'logos01.v1.episodes') {
+                    window.testHeldEpisodeEvents++;
+                    e.stopImmediatePropagation();
+                }
+            }, true);
+        })();""")
         try:
             second.goto(origin+'/index.html',wait_until='domcontentloaded')
+            expect(second.locator('#engineStatus')).to_have_text('LOCAL ENGINE ONLINE')
             preview('나는 오늘 책을 읽었어.',page)
             preview('나는 오늘 밥을 먹었어.',second)
             page.evaluate("""(key) => { window.testLockReady=false; navigator.locks.request(key,()=>new Promise(resolve=>{window.releaseTestLock=resolve;window.testLockReady=true;})); }""",key)
-            page.wait_for_function('window.testLockReady === true')
-            page.locator('#episodeApprove').click()
-            second.locator('#episodeApprove').click()
-            page.evaluate('window.releaseTestLock()')
+            try:
+                page.wait_for_function('window.testLockReady === true')
+                page.locator('#episodeApprove').click()
+                second.locator('#episodeApprove').click()
+                # Both approvals really entered the Web Locks queue before release.
+                page.wait_for_function("async key => (await navigator.locks.query()).pending.filter(l => l.name === key).length === 2", arg=key)
+            finally:
+                page.evaluate('() => { if (window.releaseTestLock) window.releaseTestLock(); delete window.releaseTestLock; }')
             count(3,page)
             count(3,second)
-            assert len(saved()['entries']) == 3
-            # Both previews shared a version; exactly one record is added.
-            assert saved()['version'] == old['version'] + 1
+            after_race = saved()
+            assert len(after_race['entries']) == 3
+            assert after_race['version'] == old['version'] + 1
+            passed('episodes: actual HTTP two-tab Web Locks race, exactly one commit')
+
+            # Select the just-created record on tab B, then actually revise it on
+            # tab A while B's application storage-event handler is suppressed.
+            old_ids = {e['active']['id'] for e in old['entries']}
+            added = next(e['active'] for e in after_race['entries'] if e['active']['id'] not in old_ids)
+            # Use fresh documents so a late event from the earlier race cannot
+            # invalidate the selection for reasons unrelated to this test.
+            for p in (page, second):
+                p.reload(wait_until='domcontentloaded')
+                expect(p.locator('#engineStatus')).to_have_text('LOCAL ENGINE ONLINE')
+                lab(p)
+                count(3,p)
+            checkbox = second.get_by_label('백업 선택 '+added['id'], exact=True)
+            checkbox.check()
+            expect(second.locator('#episodeExport')).to_be_enabled()
+            second.evaluate('() => { window.testHoldEpisodeEvents = true; }')
+            changed_text = '나는 오늘 도서관에서 책을 읽었어.'
+            lab(page)
+            page.locator('#episodeList').get_by_role('button', name=added['originalText'], exact=True).click()
+            page.get_by_label('사건 원문', exact=True).fill(changed_text)
+            page.locator('#episodeRevise').click()
+            approve(page)
+            after_revision = saved()
+            assert after_revision['version'] == after_race['version'] + 1
+            changed = next(e for e in after_revision['entries'] if e['active']['id'] == added['id'])
+            assert changed['active']['revision'] == added['revision'] + 1
+            assert changed['active']['originalText'] == changed_text
+            second.wait_for_function('window.testHeldEpisodeEvents >= 1')
+            expect(checkbox).to_be_checked()
+            expect(second.locator('#episodeList')).to_contain_text(added['originalText'])
+            clicked = False
+            try:
+                with second.expect_download(timeout=2000):
+                    second.locator('#episodeExport').click()
+                    clicked = True
+            except PlaywrightTimeoutError:
+                assert clicked, 'export click did not execute'
+            else:
+                raise AssertionError('stale selection triggered a download')
+            expect(second.locator('#episodeNotice')).to_contain_text('stale-backup-selection')
+            expect(second.locator('#episodeExport')).to_be_disabled()
+            expect(checkbox).not_to_be_checked()
+            expect(second.locator('#episodeList')).to_contain_text(changed_text)
+            # After a fresh explicit selection, exactly the new record and its own
+            # history may be exported; export never writes the persistent store.
+            checkbox.check()
+            with second.expect_download() as fresh_download:
+                second.locator('#episodeExport').click()
+            fresh = json.loads(Path(fresh_download.value.path()).read_bytes())
+            assert fresh['entries'] == [changed]
+            assert saved() == after_revision
+            second.evaluate('() => { window.testHoldEpisodeEvents = false; }')
+            passed('episodes: stale selected backup rejected without storage event; explicit reselection exports exact revision')
         finally:
             second.close()
-        passed('episodes: actual HTTP two-tab Web Locks race, exactly one commit')
     else:
         page.reload(wait_until='domcontentloaded')
         lab()

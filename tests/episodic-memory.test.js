@@ -43,3 +43,50 @@ test('import is atomic across multiple entries, including one malicious record',
 test('candidate-bound sync API never writes; malformed or forged approval IDs do not consume another event',async()=>{const {engine:e}=setup();const p=e.respond('사건 기억: '+example);assert.equal(e.respond('기억 승인: '+p.memoryPreview).rule,'episode.async-required');assert.equal(snapshot(e).count,0);assert.equal(e.respond('기억 승인: wrong').rule,'episode.error');assert.equal((await e.respondAsync('기억 승인: '+p.memoryPreview)).rule,'episode.error');assert.equal(snapshot(e).count,0);});
 test('a full persistent store rejects a new approval without dropping old records',async()=>{const a=lockedAdapter(),s=emptySnapshot();s.version=5;s.entries=Array.from({length:200},(_,i)=>fixture(i));a.inject(JSON.stringify(s));const before=a.read(),{engine:e}=setup(a);const p=e.respond('사건 기억: '+example);assert.equal(p.rule,'episode.preview');const r=await e.respondAsync('기억 승인: '+p.memoryPreview);assert.equal(r.rule,'episode.error');assert.match(r.text,/record-limit/);assert.equal(a.read(),before);assert.equal(new EpisodeStore(a).view().count,200);});
 test('record selection revision is checked before preview and history read is a detached copy',async()=>{const a=lockedAdapter(),left=setup(a),right=setup(a,{id:(()=>{let n=0;return()=>`other-${++n}`;})()});const r=await remember(left.engine,example);const p=left.engine.respond(`기억 정정: ${r.id} | 나는 어제 밥을 먹었어.`);await left.engine.respondAsync('기억 승인: '+p.memoryPreview);assert.throws(()=>right.engine.episodes.prepare('delete',{id:r.id,expectedRevision:1}),/stale-record-selection/);const history=left.store.entry(r.id);history.history[0].originalText='변조';assert.equal(left.store.entry(r.id).history[0].originalText,example);});
+
+// PR #5 review: a displayed selection is not permission to export a later revision.
+test('backup rejects a revision committed by another tab before its storage event arrives',async()=>{
+ const adapter=lockedAdapter(),writer=setup(adapter);
+ const record=await remember(writer.engine,example),reader=new EpisodeStore(adapter);
+ const selection={ticket:reader.ticket(),revisions:[[record.id,1]]};
+ const p=writer.engine.respond(`기억 정정: ${record.id} | 나는 어제 밥을 먹었어.`);
+ assert.equal((await writer.engine.respondAsync('기억 승인: '+p.memoryPreview)).rule,'episode.committed');
+ const before=adapter.read(),writes=adapter.writes;
+ assert.throws(()=>reader.exportSelected([record.id],selection),/stale-backup-selection/);
+ assert.equal(adapter.read(),before);assert.equal(adapter.writes,writes);
+ assert.equal(reader.view().records[0].revision,2);
+ const fresh={ticket:reader.ticket(),revisions:[[record.id,2]]};
+ const backup=reader.exportSelected([record.id],fresh);
+ assert.equal(backup.entries.length,1);assert.equal(backup.entries[0].active.originalText,'나는 어제 밥을 먹었어.');
+ assert.equal(backup.entries[0].history[0].originalText,example);
+ assert.equal(adapter.read(),before);assert.equal(adapter.writes,writes);
+});
+test('backup rejects same-version and same-revision replacement with changed snapshot bytes',()=>{
+ const adapter=lockedAdapter(),first={...emptySnapshot(),version:7,entries:[fixture(1,'첫 번째 메모')]};
+ adapter.inject(JSON.stringify(first));const reader=new EpisodeStore(adapter),id=first.entries[0].active.id;
+ const selection={ticket:reader.ticket(),revisions:[[id,1]]};
+ const second={...first,entries:[fixture(1,'다른 메모')]};adapter.inject(JSON.stringify(second));
+ assert.throws(()=>reader.exportSelected([id],selection),/stale-backup-selection/);
+ assert.equal(reader.view().version,7);assert.equal(reader.view().records[0].revision,1);
+ assert.equal(reader.view().records[0].originalText,'다른 메모');assert.equal(adapter.writes,0);
+});
+test('backup validates selected IDs and revisions and rejects the entire selection after any snapshot change',async()=>{
+ const adapter=lockedAdapter(),writer=setup(adapter),one=await remember(writer.engine,example),two=await remember(writer.engine,'나는 오늘 밥을 먹었어.');
+ const reader=new EpisodeStore(adapter),ids=[one.id,two.id],selection={ticket:reader.ticket(),revisions:[[one.id,1],[two.id,1]]};
+ assert.throws(()=>reader.exportSelected(ids,{...selection,revisions:[[one.id,1],[two.id,2]]}),/stale-backup-selection/);
+ assert.throws(()=>reader.exportSelected(ids,{...selection,revisions:[[one.id,1],[one.id,1]]}),/stale-backup-selection/);
+ assert.throws(()=>reader.exportSelected(ids,null),/stale-backup-selection/);
+ const good=reader.exportSelected([one.id],{ticket:selection.ticket,revisions:[[one.id,1]]});
+ assert.deepEqual(good.entries.map(x=>x.active.id),[one.id]);
+ const p=writer.engine.respond('기억 삭제: '+two.id);await writer.engine.respondAsync('기억 승인: '+p.memoryPreview);
+ const after=adapter.read();assert.throws(()=>reader.exportSelected(ids,selection),/stale-backup-selection/);
+ assert.throws(()=>reader.exportSelected([one.id],{ticket:selection.ticket,revisions:[[one.id,1]]}),/stale-backup-selection/);
+ assert.equal(adapter.read(),after);assert.equal(reader.view().count,1);
+});
+test('backup ticket is taken from the displayed cached snapshot, never silently refreshed',async()=>{
+ const adapter=lockedAdapter(),writer=setup(adapter),r=await remember(writer.engine,example),reader=new EpisodeStore(adapter);
+ const old=reader.ticket();await remember(writer.engine,'나는 오늘 밥을 먹었어.');
+ const displayed=reader.snapshotTicket();assert.deepEqual(displayed,old);assert.equal(reader.view().count,1);
+ assert.throws(()=>reader.exportSelected([r.id],{ticket:displayed,revisions:[[r.id,1]]}),/stale-backup-selection/);
+ assert.equal(reader.view().count,2);
+});
