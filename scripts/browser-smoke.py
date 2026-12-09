@@ -1,4 +1,4 @@
-"""PR #4 real-browser gate (development/CI only; no runtime dependency)."""
+"""PR #4 + #5 real-browser gate (development/CI only; no runtime dependency)."""
 import argparse
 import functools
 import http.server
@@ -18,6 +18,159 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_args):
         pass
 
+
+
+def episodic_gate(page, ctx, origin, label, passed, ask, errors, external):
+    """PR #5: actual UI, storage boundary, cross-tab lock and import tests."""
+    key = 'logos01.v1.episodes'
+    is_http = label.endswith('-http')
+    notice = page.locator('#episodeNotice')
+    storage = page.locator('#episodeStorage')
+    text = '나는 어제 도서관에서 책을 읽었어.'
+    revised = '나는 어제 밥을 먹었어.'
+    def lab(p=page):
+        p.locator('#tab-memory').click()
+    def preview(value, p=page):
+        lab(p)
+        p.get_by_label('사건 원문', exact=True).fill(value)
+        p.locator('#episodePreviewButton').click()
+        expect(p.locator('#episodePreview')).to_contain_text('아직 변경되지 않았습니다')
+    def approve(p=page):
+        p.locator('#episodeApprove').click()
+        expect(p.locator('#episodeNotice')).to_contain_text('완료')
+    def saved(p=page):
+        return p.evaluate('(key) => JSON.parse(localStorage.getItem(key) || "null")', key)
+    def count(n, p=page):
+        expect(p.locator('#episodeStorage')).to_contain_text(f'{n}개 활성 기억')
+    lab()
+    expect(storage).to_contain_text('지속 저장' if is_http else '세션 전용')
+    count(0)
+    before = saved() if is_http else None
+    preview(text)
+    count(0)
+    if is_http:
+        assert saved() == before
+    page.locator('#episodeCancel').click()
+    expect(notice).to_contain_text('취소')
+    count(0)
+    preview(text)
+    approve()
+    count(1)
+    assert '사용자 제공 진술' in ask('사건 조회: 어제 읽은 것')
+    lab()
+    page.get_by_label('사건 원문 검색', exact=True).fill('없는단어')
+    expect(page.locator('#episodeList')).to_contain_text('찾지 못했습니다')
+    page.get_by_label('사건 원문 검색', exact=True).fill('도서관')
+    expect(page.locator('#episodeList button')).to_have_count(1)
+    page.get_by_label('사건 원문 검색', exact=True).fill('')
+    page.locator('#episodeFilter').select_option('occurrence')
+    expect(page.locator('#episodeList button')).to_have_count(1)
+    page.locator('#episodeFilter').select_option('all')
+    passed('episodes: explicit preview/cancel/approval, structured recall, search, status filter')
+    page.locator('#episodeList button').click()
+    page.get_by_label('사건 원문', exact=True).fill(revised)
+    page.locator('#episodeRevise').click()
+    expect(page.locator('#episodePreview')).to_contain_text(text)
+    approve()
+    count(1)
+    expect(page.locator('#episodeList')).to_contain_text(revised)
+    if is_http:
+        assert saved()['entries'][0]['history'][0]['originalText'] == text
+        assert saved()['entries'][0]['active']['revision'] == 2
+    page.locator('#episodeList input[type=checkbox]').check()
+    with page.expect_download() as download_info:
+        page.locator('#episodeExport').click()
+    backup = Path(download_info.value.path()).read_bytes()
+    envelope = json.loads(backup)
+    assert len(envelope['entries']) == 1 and envelope['entries'][0]['active']['originalText'] == revised
+    preview('나는 오늘 책을 읽었어.')
+    page.locator('#newChat').click()
+    lab()
+    expect(page.locator('#episodeApprove')).to_be_disabled()
+    count(1)
+    if is_http:
+        page.reload(wait_until='domcontentloaded')
+        expect(page.locator('#engineStatus')).to_have_text('LOCAL ENGINE ONLINE')
+        lab()
+        count(1)
+    page.locator('#episodeList button').click()
+    page.locator('#episodeDelete').click()
+    approve()
+    count(0)
+    if is_http:
+        assert saved()['entries'] == []
+        page.reload(wait_until='domcontentloaded')
+        lab()
+        count(0)
+    passed('episodes: revise/history, selected export, new chat reset, deletion and HTTP reload')
+    page.locator('#episodeImport').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{"__proto__":{"polluted":true}}'})
+    expect(notice).to_contain_text('unsafe-key')
+    count(0)
+    page.locator('#episodeImport').set_input_files({'name':'backup.json','mimeType':'application/json','buffer':backup})
+    expect(page.locator('#episodePreview')).to_contain_text('"new":1')
+    count(0)
+    approve()
+    count(1)
+    page.locator('#episodeFilter').select_option('occurrence')
+    expect(page.locator('#episodeList button')).to_have_count(0)
+    page.locator('#episodeFilter').select_option('all')
+    expect(page.locator('#episodeList')).to_contain_text('미인증')
+    evil = '<img src=x onerror="window.episodePwned=1">'
+    preview(evil)
+    approve()
+    count(2)
+    assert page.locator('img[src="x"]').count() == 0
+    assert page.evaluate('typeof window.episodePwned') == 'undefined'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'memory lab horizontal overflow'
+    passed('episodes: malformed import, consent import, untrusted occurrence exclusion, XSS inert, responsive layout')
+    if is_http:
+        # Storage quota injection: existing bytes must remain intact.
+        old = saved()
+        page.evaluate("""(key) => { window.episodeSetItem=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('test quota','QuotaExceededError');return window.episodeSetItem.call(this,k,v);}; }""", key)
+        preview('나는 오늘 책을 읽었어.')
+        page.locator('#episodeApprove').click()
+        expect(notice).to_contain_text('변경하지 못했습니다')
+        assert saved() == old
+        page.evaluate('Storage.prototype.setItem=window.episodeSetItem')
+        passed('episodes: HTTP quota injection retains prior snapshot')
+        second = ctx.new_page()
+        second.on('pageerror', lambda e: errors.append(str(e)))
+        second.on('console', lambda m: errors.append(m.text) if m.type == 'error' and re.search(r'Content Security Policy|Refused to',m.text,re.I) else None)
+        def second_request(req):
+            u=urlsplit(req.url)
+            if u.scheme in ('http','https') and f'{u.scheme}://{u.netloc}'!=origin: external.append(req.url)
+        second.on('request',second_request)
+        try:
+            second.goto(origin+'/index.html',wait_until='domcontentloaded')
+            preview('나는 오늘 책을 읽었어.',page)
+            preview('나는 오늘 밥을 먹었어.',second)
+            page.evaluate("""(key) => { window.testLockReady=false; navigator.locks.request(key,()=>new Promise(resolve=>{window.releaseTestLock=resolve;window.testLockReady=true;})); }""",key)
+            page.wait_for_function('window.testLockReady === true')
+            page.locator('#episodeApprove').click()
+            second.locator('#episodeApprove').click()
+            page.evaluate('window.releaseTestLock()')
+            count(3,page)
+            count(3,second)
+            assert len(saved()['entries']) == 3
+            # Both previews shared a version; exactly one record is added.
+            assert saved()['version'] == old['version'] + 1
+        finally:
+            second.close()
+        passed('episodes: actual HTTP two-tab Web Locks race, exactly one commit')
+    else:
+        page.reload(wait_until='domcontentloaded')
+        lab()
+        count(0)
+        expect(storage).to_contain_text('세션 전용')
+        passed('episodes: explicit file:// session fallback and reload expiry')
+    lab()
+    page.locator('#episodeClear').click()
+    approve()
+    count(0)
+    if is_http:
+        assert saved()['entries'] == []
+    assert '파랑' in ask('기억 조회: 색')
+    passed('episodes: separately confirmed clear; legacy key/value remains')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -182,6 +335,7 @@ def main():
                         assert '파랑' in ask('기억 조회: 색')
                     page.locator('#tab-growth').click()
                     expect(page.locator('#languageStats')).to_contain_text(f'자동 테스트 · {tests:,}개')
+                    episodic_gate(page,ctx,origin,label,passed,ask,errors,external)
                     assert not errors, errors
                     assert not external, external
                     passed('new chat reset, memory persistence where supported, growth, no JS/CSP errors or external requests')

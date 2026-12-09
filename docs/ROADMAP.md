@@ -55,3 +55,7 @@ The language implementation PRs use the following sequence. The broader phases a
 PR #4 can use resolved frame fields for realization and preserve ambiguity by asking for clarification. PR #5 needs explicit consent and separate provenance for user reports and verified facts. Before reasoning over clause links, add an independently annotated Korean evaluation set with negation, reported speech and ambiguous markers.
 
 The v0.1.7 candidate adds bounded generation and validation. Unsupported semantics remain withheld; the planned PR #5 may call the generation API without changing provenance or silently writing memory.
+
+## PR #5 / v0.1.8 candidate (Episodic Memory & Context)
+
+Implemented explicit preview and single-use approval, bounded user-reported episode records, civil-time anchors, occurrence/memo search, revision/deletion, selected backup/import, and session context with a Memory Lab. The proposed PR is not yet created, merged or deployed. Referent support is limited to explicit actor evidence and recent candidates; general resolution remains future work. See [EPISODIC_MEMORY.md](EPISODIC_MEMORY.md) and [PR_V018.md](PR_V018.md). Local Node/build verification passed; browser gate is blocked in the local environment and remains mandatory before merging. PR #6 may use the read-only memory contract while keeping user reports separate from proof/public knowledge.
