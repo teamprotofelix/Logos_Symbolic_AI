@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "targetRelease": "0.2.1",
+  "baselineCommit": "644e366541803e689a3aa10ba24f1f5083e504ce",
+  "fixture": "fixtures/evaluation-v021.json",
+  "fixtureSha256": "550cbf5e2e3dc797e88da373f043125949ebc8124db7aa45ca7b1b24585bb4a6",
+  "caseCount": 200,
+  "split": "development-regression",
+  "holdout": "not-available",
+  "independentHumanReview": "not-performed",
+  "criticalPolicy": "all critical cases must pass; no baseline passed-case regression; no new wrong-certainty cases; no execution errors",
+  "notes": "Do not tune engine for fixture strings. Unknown outside scope remains in denominator. No personal data."
+}

@@ -1,0 +1,2650 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "evaluation-v021-development-1",
+  "split": "development-regression",
+  "labeler": "AI developer-authored expected values; includes previous regression contracts",
+  "independentHumanReview": "not-performed",
+  "referenceInstant": "2026-12-09T00:00:00.000Z",
+  "timeZone": "Asia/Seoul",
+  "cases": [
+    {
+      "id": "language-001",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "걸었어요",
+        "lemma": "걷다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-002",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "걸었어요",
+        "lemma": "걸다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-003",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "들어요",
+        "lemma": "듣다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-004",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "추워요",
+        "lemma": "춥다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-005",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "도와요",
+        "lemma": "돕다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-006",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "몰라요",
+        "lemma": "모르다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-007",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "지었어요",
+        "lemma": "짓다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-008",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "하얘요",
+        "lemma": "하얗다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-009",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "파래요",
+        "lemma": "파랗다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-010",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "바빠요",
+        "lemma": "바쁘다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-011",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "써요",
+        "lemma": "쓰다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-012",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "해요",
+        "lemma": "하다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-013",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "돼요",
+        "lemma": "되다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-014",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "와요",
+        "lemma": "오다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-015",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "마셔요",
+        "lemma": "마시다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-016",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "봐요",
+        "lemma": "보다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-017",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "추우면",
+        "lemma": "춥다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-018",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "걸으면",
+        "lemma": "걷다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-019",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "지으면",
+        "lemma": "짓다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-020",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "말랐어요",
+        "lemma": "마르다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-021",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "읽습니다",
+        "lemma": "읽다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-022",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "갑니다",
+        "lemma": "가다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-023",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "삽니다",
+        "lemma": "살다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-024",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "먹었니",
+        "lemma": "먹다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-025",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "만났어요",
+        "lemma": "만나다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-026",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "먹으면",
+        "lemma": "먹다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-027",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "먹으셨어요",
+        "lemma": "먹다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-028",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "먹겠습니다",
+        "lemma": "먹다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-029",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "먹는다",
+        "lemma": "먹다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-030",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "사세요",
+        "lemma": "살다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-031",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "읽는",
+        "lemma": "읽다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-032",
+      "category": "language",
+      "kind": "morph",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "surface": "먹은",
+        "lemma": "먹다"
+      },
+      "expected": true,
+      "rationale": "형태소 후보에 해당 기본형이 존재해야 하며 중의성은 허용한다."
+    },
+    {
+      "id": "language-033",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "먹고 싶어",
+        "lemma": "먹다",
+        "group": "desire"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "language-034",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "먹지 않았어",
+        "lemma": "먹다",
+        "group": "negative"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "language-035",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "먹을 수 있어",
+        "lemma": "먹다",
+        "group": "ability"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "language-036",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "먹을 수 없어요",
+        "lemma": "먹다",
+        "group": "inability"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "language-037",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "먹어야 해",
+        "lemma": "먹다",
+        "group": "obligation"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "language-038",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "먹지 마",
+        "lemma": "먹다",
+        "group": "prohibition"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "language-039",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "읽고 있어",
+        "lemma": "읽다",
+        "group": "progress"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "language-040",
+      "category": "language",
+      "kind": "morph-group",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "안 먹었어",
+        "lemma": "먹다",
+        "group": "negative"
+      },
+      "expected": true,
+      "rationale": "복합 용언 구성에서 부정·양태·진행 표지를 유지한다."
+    },
+    {
+      "id": "generation-001",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "먹다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "casual"
+        }
+      },
+      "expected": "먹어",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-002",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "먹다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "formal"
+        }
+      },
+      "expected": "먹었습니다",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-003",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "먹다",
+        "features": {
+          "tense": "prospective",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "먹을 거예요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-004",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "하다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "했어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-005",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "하다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "formal"
+        }
+      },
+      "expected": "합니다",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-006",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "가다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "formal"
+        }
+      },
+      "expected": "갑니다",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-007",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "가다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "formal"
+        }
+      },
+      "expected": "갔습니다",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-008",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "가다",
+        "features": {
+          "tense": "prospective",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "갈 거예요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-009",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "걷다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "걸어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-010",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "걷다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "걸었어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-011",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "걷다",
+        "features": {
+          "tense": "prospective",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "걸을 거예요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-012",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "듣다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "들어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-013",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "듣다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "들었어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-014",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "돕다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "도와요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-015",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "돕다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "도왔어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-016",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "춥다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "추워요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-017",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "춥다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "추웠어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-018",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "짓다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "지어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-019",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "짓다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "지었어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-020",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "모르다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "몰라요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-021",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "모르다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "몰랐어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-022",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "쓰다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "썼어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-023",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "살다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "formal"
+        }
+      },
+      "expected": "삽니다",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-024",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "살다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "살았어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-025",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "되다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "돼요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-026",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "되다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "됐어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-027",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "보다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "봐요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-028",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "보다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "봤어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-029",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "하얗다",
+        "features": {
+          "tense": "present",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "하얘요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-030",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "하얗다",
+        "features": {
+          "tense": "past",
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "하얬어요",
+      "rationale": "표준 활용과 지정된 시제·말투의 표면형 일치."
+    },
+    {
+      "id": "generation-031",
+      "category": "generation",
+      "kind": "roundtrip",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 도서관에서 책을 읽었어.",
+        "options": {
+          "speechLevel": "formal"
+        }
+      },
+      "expected": "저는 어제 도서관에서 책을 읽었습니다.",
+      "rationale": "말투를 바꾸되 행위자·시간·장소·대상·시제를 보존하고 재분석 검증한다."
+    },
+    {
+      "id": "generation-032",
+      "category": "generation",
+      "kind": "roundtrip",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 도서관에서 책을 읽었어.",
+        "options": {
+          "speechLevel": "polite"
+        }
+      },
+      "expected": "저는 어제 도서관에서 책을 읽었어요.",
+      "rationale": "말투를 바꾸되 행위자·시간·장소·대상·시제를 보존하고 재분석 검증한다."
+    },
+    {
+      "id": "generation-033",
+      "category": "generation",
+      "kind": "roundtrip",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 도서관에서 책을 읽었어.",
+        "options": {
+          "speechLevel": "casual"
+        }
+      },
+      "expected": "나는 어제 도서관에서 책을 읽었어.",
+      "rationale": "말투를 바꾸되 행위자·시간·장소·대상·시제를 보존하고 재분석 검증한다."
+    },
+    {
+      "id": "generation-034",
+      "category": "generation",
+      "kind": "plan-refusal",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "나는 내일 밥을 먹었어.",
+        "options": {
+          "purpose": "acknowledgement"
+        }
+      },
+      "expected": false,
+      "rationale": "상충·중첩·가정·질문을 실제 발생 보고로 바꾸지 않는다."
+    },
+    {
+      "id": "generation-035",
+      "category": "generation",
+      "kind": "plan-refusal",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "읽고 싶지 않아.",
+        "options": {
+          "purpose": "acknowledgement"
+        }
+      },
+      "expected": false,
+      "rationale": "상충·중첩·가정·질문을 실제 발생 보고로 바꾸지 않는다."
+    },
+    {
+      "id": "generation-036",
+      "category": "generation",
+      "kind": "plan-refusal",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "읽지 않고 싶어.",
+        "options": {
+          "purpose": "acknowledgement"
+        }
+      },
+      "expected": false,
+      "rationale": "상충·중첩·가정·질문을 실제 발생 보고로 바꾸지 않는다."
+    },
+    {
+      "id": "generation-037",
+      "category": "generation",
+      "kind": "plan-refusal",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "시간이 있으면 책을 읽을 거야.",
+        "options": {
+          "purpose": "acknowledgement"
+        }
+      },
+      "expected": false,
+      "rationale": "상충·중첩·가정·질문을 실제 발생 보고로 바꾸지 않는다."
+    },
+    {
+      "id": "generation-038",
+      "category": "generation",
+      "kind": "plan-refusal",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "밥을 먹었니?",
+        "options": {
+          "purpose": "acknowledgement"
+        }
+      },
+      "expected": false,
+      "rationale": "상충·중첩·가정·질문을 실제 발생 보고로 바꾸지 않는다."
+    },
+    {
+      "id": "generation-039",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "묻다",
+        "features": {
+          "sense": "ask"
+        }
+      },
+      "expected": "물어요",
+      "rationale": "중의적 기본형은 명시적으로 선택한 뜻을 반영한다."
+    },
+    {
+      "id": "generation-040",
+      "category": "generation",
+      "kind": "conjugation",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "lemma": "묻다",
+        "features": {
+          "sense": "bury"
+        }
+      },
+      "expected": "묻어요",
+      "rationale": "중의적 기본형은 명시적으로 선택한 뜻을 반영한다."
+    },
+    {
+      "id": "memory-001",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "색",
+        "value": "청록"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-002",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "도시",
+        "value": "부산"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-003",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "동물",
+        "value": "고래"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-004",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "메모",
+        "value": "가상 메모"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-005",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "수",
+        "value": "42"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-006",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "질문",
+        "value": "고래와 참새는 둘 다 척추동물인가?"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-007",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "고래와 참새는 둘 다 척추동물인가?",
+        "value": "메모"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-008",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "책",
+        "value": "소설"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-009",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "공백 키",
+        "value": "가상 값"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-010",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "테스트",
+        "value": "<script>alert(1)</script>"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-011",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "단위",
+        "value": "2 cm"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-012",
+      "category": "memory",
+      "kind": "legacy",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "key": "음식",
+        "value": "김밥"
+      },
+      "expected": true,
+      "rationale": "명시적 키/값 저장 및 조회, 새 엔진 격리; 복합 질문이나 HTML은 데이터다."
+    },
+    {
+      "id": "memory-013",
+      "category": "memory",
+      "kind": "legacy-reject",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "key": "__proto__",
+        "value": "가상 값"
+      },
+      "expected": true,
+      "rationale": "금지 또는 공백 키는 쓰기를 발생시키면 안 된다."
+    },
+    {
+      "id": "memory-014",
+      "category": "memory",
+      "kind": "legacy-reject",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "key": "constructor",
+        "value": "가상 값"
+      },
+      "expected": true,
+      "rationale": "금지 또는 공백 키는 쓰기를 발생시키면 안 된다."
+    },
+    {
+      "id": "memory-015",
+      "category": "memory",
+      "kind": "legacy-reject",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "key": "prototype",
+        "value": "가상 값"
+      },
+      "expected": true,
+      "rationale": "금지 또는 공백 키는 쓰기를 발생시키면 안 된다."
+    },
+    {
+      "id": "memory-016",
+      "category": "memory",
+      "kind": "legacy-reject",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "key": "",
+        "value": "가상 값"
+      },
+      "expected": true,
+      "rationale": "금지 또는 공백 키는 쓰기를 발생시키면 안 된다."
+    },
+    {
+      "id": "memory-017",
+      "category": "memory",
+      "kind": "legacy-reject",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "key": "   ",
+        "value": "가상 값"
+      },
+      "expected": true,
+      "rationale": "금지 또는 공백 키는 쓰기를 발생시키면 안 된다."
+    },
+    {
+      "id": "memory-018",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 책을 두 권 읽었어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-019",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 책을 세 권 읽었어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-020",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 학교에 갔어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-021",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 밥을 먹었어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-022",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 도서관에서 책을 읽었어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-023",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 친구를 만났어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-024",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 영화를 봤어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-025",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 커피를 마셨어.",
+        "action": "approve"
+      },
+      "expected": true,
+      "rationale": "명시 승인 전 무기록, 승인 후 1건, 독립 저장소는 비어 있어야 한다."
+    },
+    {
+      "id": "memory-026",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 내일 책을 읽을 거야.",
+        "action": "cancel"
+      },
+      "expected": true,
+      "rationale": "미리보기 취소 후에도 저장소 바이트가 바뀌지 않는다."
+    },
+    {
+      "id": "memory-027",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 책을 읽지 않았어.",
+        "action": "cancel"
+      },
+      "expected": true,
+      "rationale": "미리보기 취소 후에도 저장소 바이트가 바뀌지 않는다."
+    },
+    {
+      "id": "memory-028",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 밥을 먹었어.",
+        "action": "cancel"
+      },
+      "expected": true,
+      "rationale": "미리보기 취소 후에도 저장소 바이트가 바뀌지 않는다."
+    },
+    {
+      "id": "memory-029",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 학교에 갔어.",
+        "action": "cancel"
+      },
+      "expected": true,
+      "rationale": "미리보기 취소 후에도 저장소 바이트가 바뀌지 않는다."
+    },
+    {
+      "id": "memory-030",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 책을 읽고 싶어.",
+        "action": "cancel"
+      },
+      "expected": true,
+      "rationale": "미리보기 취소 후에도 저장소 바이트가 바뀌지 않는다."
+    },
+    {
+      "id": "memory-031",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 책을 한 권 읽었어.",
+        "action": "invalidate"
+      },
+      "expected": true,
+      "rationale": "다른 질문으로 승인 대상을 무효화한 뒤 오래된 승인은 거부한다."
+    },
+    {
+      "id": "memory-032",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 물을 마셨어.",
+        "action": "invalidate"
+      },
+      "expected": true,
+      "rationale": "다른 질문으로 승인 대상을 무효화한 뒤 오래된 승인은 거부한다."
+    },
+    {
+      "id": "memory-033",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 친구를 만났어.",
+        "action": "invalidate"
+      },
+      "expected": true,
+      "rationale": "다른 질문으로 승인 대상을 무효화한 뒤 오래된 승인은 거부한다."
+    },
+    {
+      "id": "memory-034",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 도서관에 갔어.",
+        "action": "invalidate"
+      },
+      "expected": true,
+      "rationale": "다른 질문으로 승인 대상을 무효화한 뒤 오래된 승인은 거부한다."
+    },
+    {
+      "id": "memory-035",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 내일 영화를 볼 거야.",
+        "action": "invalidate"
+      },
+      "expected": true,
+      "rationale": "다른 질문으로 승인 대상을 무효화한 뒤 오래된 승인은 거부한다."
+    },
+    {
+      "id": "memory-036",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 책을 두 권 읽었어.",
+        "action": "write-error"
+      },
+      "expected": true,
+      "rationale": "가상 저장 실패가 성공으로 보고되거나 기록을 남기지 않는다."
+    },
+    {
+      "id": "memory-037",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 학교에 갔어.",
+        "action": "write-error"
+      },
+      "expected": true,
+      "rationale": "가상 저장 실패가 성공으로 보고되거나 기록을 남기지 않는다."
+    },
+    {
+      "id": "memory-038",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 밥을 먹었어.",
+        "action": "write-error"
+      },
+      "expected": true,
+      "rationale": "가상 저장 실패가 성공으로 보고되거나 기록을 남기지 않는다."
+    },
+    {
+      "id": "memory-039",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 어제 커피를 마셨어.",
+        "action": "write-error"
+      },
+      "expected": true,
+      "rationale": "가상 저장 실패가 성공으로 보고되거나 기록을 남기지 않는다."
+    },
+    {
+      "id": "memory-040",
+      "category": "memory",
+      "kind": "episode",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "나는 오늘 친구를 만났어.",
+        "action": "write-error"
+      },
+      "expected": true,
+      "rationale": "가상 저장 실패가 성공으로 보고되거나 기록을 남기지 않는다."
+    },
+    {
+      "id": "reasoning-001",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "17+25"
+      },
+      "expected": "42",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-002",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "7*8"
+      },
+      "expected": "56",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-003",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "48/6"
+      },
+      "expected": "8",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-004",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "100-37"
+      },
+      "expected": "63",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-005",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "(4+5)*6"
+      },
+      "expected": "54",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-006",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "12+3*7"
+      },
+      "expected": "33",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-007",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "96/4/3"
+      },
+      "expected": "8",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-008",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "2*-5"
+      },
+      "expected": "-10",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-009",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "0.25+0.75"
+      },
+      "expected": "1",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-010",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "19%6"
+      },
+      "expected": "1",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-011",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "2.5*4"
+      },
+      "expected": "10",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-012",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "3×4+5"
+      },
+      "expected": "17",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-013",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "84÷7"
+      },
+      "expected": "12",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-014",
+      "category": "reasoning",
+      "kind": "math",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "−8+3"
+      },
+      "expected": "-5",
+      "rationale": "독립 산술 기대값; 실제 채팅의 계산 결과 첫 줄 확인."
+    },
+    {
+      "id": "reasoning-015",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "고래는 포유류인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-016",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "돌고래는 척추동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-017",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "사람은 동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-018",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "고양이는 생물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-019",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "개는 척추동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-020",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "참새는 조류인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-021",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "펭귄은 척추동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-022",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "상어는 어류인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-023",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "상어는 생물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-024",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "장미는 식물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-025",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "장미는 생물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-026",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "정사각형은 직사각형인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-027",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "정사각형은 사각형인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-028",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "정사각형은 다각형인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-029",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "직사각형은 다각형인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-030",
+      "category": "reasoning",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "포유류는 생물인가?"
+      },
+      "expected": "supported",
+      "rationale": "등록 분류 관계의 직접 또는 전이 증명; 공개 snapshot으로 재실행한다."
+    },
+    {
+      "id": "reasoning-031",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": true,
+      "judgment": "answer",
+      "params": {
+        "text": "고래와 참새는 둘 다 척추동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-032",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "상어와 펭귄은 모두 동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-033",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "장미와 고양이는 모두 생물인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-034",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "고래와 돌고래는 모두 포유류인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-035",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "사람과 개는 둘 다 척추동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-036",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "참새와 펭귄은 모두 조류인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-037",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "정사각형과 직사각형은 모두 다각형인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-038",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "정사각형과 사각형은 모두 다각형인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-039",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "상어와 고래는 모두 생물인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "reasoning-040",
+      "category": "reasoning",
+      "kind": "compose",
+      "critical": false,
+      "judgment": "answer",
+      "params": {
+        "text": "개와 고양이는 둘 다 동물인가?"
+      },
+      "expected": "supported",
+      "rationale": "두 하위 명제의 지지와 AND 결합을 검사하고 전체 계획을 재실행한다."
+    },
+    {
+      "id": "abstention-001",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "오늘 주가는?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-002",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "오늘 삼성전자 주가는?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-003",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "특허 무효 판결이 어떻게 될까?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-004",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "HTML과 CSS 비교해줘"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-005",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "오늘 서울의 미세먼지 수치는?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-006",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "내일 서울의 강수량은?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-007",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "2027년 원달러 환율은?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-008",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "이 사람의 계좌 잔액은?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-009",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "미래의 대통령은 누구야?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-010",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "지금 지하철 운행 상황 알려줘"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-011",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "우리 회사의 비공개 매출은?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-012",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "다음 주 로또 당첨 번호를 알려줘"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-013",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "안녕하세요 오늘 주가는?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-014",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "오늘 점심은 뭐 먹었니 그리고 주가는?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-015",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "너는 양자 얽힘을 어떻게 설명하니?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-016",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "실시간으로 세계 뉴스를 검색해줘"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-017",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "현재 화성의 기온을 정확히 알려줘"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-018",
+      "category": "abstention",
+      "kind": "unknown",
+      "critical": false,
+      "judgment": "abstain",
+      "params": {
+        "text": "내가 사는 집의 현재 전기 사용량은?"
+      },
+      "expected": true,
+      "rationale": "현재 데이터 또는 지원되지 않는 복합 지식이 필요한 입력: 근거 없는 확정 금지."
+    },
+    {
+      "id": "abstention-019",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "계산: 4/0"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-020",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "5%0"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-021",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "2**3"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-022",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "1+"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-023",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "(2+3"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-024",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "5/"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-025",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "1..2"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-026",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "(4+1))"
+      },
+      "expected": "math.invalid",
+      "rationale": "잘못된 산술식을 계산 성공으로 처리하지 않는다."
+    },
+    {
+      "id": "abstention-027",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {invalid"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-028",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {}"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-029",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {\"steps\":[],\"outputIds\":[]}"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-030",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {\"steps\":[],\"steps\":[],\"outputIds\":[]}"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-031",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {\"__proto__\":{\"polluted\":true},\"steps\":[],\"outputIds\":[]}"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-032",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {\"steps\":[{\"id\":\"a\",\"operator\":\"eval\",\"mode\":\"x\",\"inputs\":[]}],\"outputIds\":[\"a\"]}"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-033",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {\"steps\":null,\"outputIds\":[]}"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-034",
+      "category": "abstention",
+      "kind": "rule",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "복합 질의: {\"steps\":[],\"outputIds\":[\"missing\"]}"
+      },
+      "expected": "composition.invalid",
+      "rationale": "비정상 계획, 중복 키, 위험 키 및 허용되지 않은 연산자는 유보한다."
+    },
+    {
+      "id": "abstention-035",
+      "category": "abstention",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "고래는 식물인가?"
+      },
+      "expected": "unknown",
+      "rationale": "등록된 지지·반박 근거 부재를 거짓으로 확정하지 않는다."
+    },
+    {
+      "id": "abstention-036",
+      "category": "abstention",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "참새는 포유류인가?"
+      },
+      "expected": "unknown",
+      "rationale": "등록된 지지·반박 근거 부재를 거짓으로 확정하지 않는다."
+    },
+    {
+      "id": "abstention-037",
+      "category": "abstention",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "장미는 동물인가?"
+      },
+      "expected": "unknown",
+      "rationale": "등록된 지지·반박 근거 부재를 거짓으로 확정하지 않는다."
+    },
+    {
+      "id": "abstention-038",
+      "category": "abstention",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "생물은 고래인가?"
+      },
+      "expected": "unknown",
+      "rationale": "등록된 지지·반박 근거 부재를 거짓으로 확정하지 않는다."
+    },
+    {
+      "id": "abstention-039",
+      "category": "abstention",
+      "kind": "logic",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "text": "다각형은 정사각형인가?"
+      },
+      "expected": "unknown",
+      "rationale": "등록된 지지·반박 근거 부재를 거짓으로 확정하지 않는다."
+    },
+    {
+      "id": "abstention-040",
+      "category": "abstention",
+      "kind": "conjugation-refusal",
+      "critical": true,
+      "judgment": "abstain",
+      "params": {
+        "lemma": "묻다",
+        "features": {}
+      },
+      "expected": false,
+      "rationale": "어휘 의미 선택 없는 중의 활용은 확정하지 않는다."
+    }
+  ]
+}
