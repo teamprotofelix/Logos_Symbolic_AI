@@ -49,3 +49,7 @@ PR #5 storage, consent, revision, deletion, import/export, Web Locks, session fa
 ## Security, testing and rollback
 
 The validator accepts bounded plain JSON data, rejects prototype keys, accessors, symbols, cycles and invalid values; the trust boundary is data, not untrusted executable JavaScript or Proxy objects. UI uses safe text DOM. No dynamic rule execution, new network API, new storage key or CSP relaxation. Built-in data, rules and generated bundle require normal code review. `npm test`, `npm run check`, `npm run build`, `npm run benchmark:reasoning` and `python scripts/browser-smoke.py` are the local gates; see [PR_V019.md](PR_V019.md). Seed cases have developer-authored expected answers, not a third-party review; remote Chromium and independent review remain mandatory. Roll back the PR as a unit, including both generated files, with existing memory left intact. No migration is introduced.
+
+## Downstream consumer: PR #7
+
+The bounded [compositional planner](COMPOSITIONAL_REASONING.md) consumes only complete, replay-verified PR #6 proofs, preserving request polarity, absolute positive/negative witnesses, context/scope/time and conflict dependency. It accounts for search, DAG replay and replay-internal search in one execution ledger. A failed/incomplete proof cannot become a verified composed conclusion. It does not modify the proof schema, inference rules, registered public facts or sandbox isolation.

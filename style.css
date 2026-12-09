@@ -77,3 +77,11 @@
 [data-theme=light] .reasoning-status[data-state=supported] {color:#146948;}
 [data-theme=light] .reasoning-status[data-state=refuted] {color:#a62b30;}
 [data-theme=light] .reasoning-status[data-state=conflict] {color:#815100;}
+
+/* Query Plan Lab: bounded, wrapping text and keyboard-visible controls. */
+.plan-lab textarea {display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;resize:vertical;padding:8px;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:6px;font:12px/1.5 var(--mono);}
+.plan-lab textarea:focus-visible {outline:2px solid var(--cyan);outline-offset:2px;}
+.plan-lab .plan-record {display:flex;align-items:flex-start;gap:8px;overflow-wrap:anywhere;}
+.plan-lab .plan-record input {display:inline-block;flex:0 0 auto;width:auto;margin-top:3px;}
+.plan-lab .plan-record span {min-width:0;}
+.plan-lab pre {max-width:100%;min-width:0;overflow-wrap:anywhere;}

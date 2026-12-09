@@ -6,7 +6,7 @@ import {smalltalkRule} from './smalltalk.js';
 import {koreanConversationRule} from './korean-conversation.js';
 import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-export const release='0.1.9';
+export const release='0.2.0';
 export const modules=[
  {id:'episodes',name:'Episodic memory',description:'명시적 동의·사건 회상·시간 앵커',version:'1.0.0',source:'src/modules/episodic-memory.js'},
  {id:'memory',name:'Local memory',description:'브라우저 기억 저장·조회',version:'1.0.0',source:'src/modules/dialogue.js',run:memoryRule},
@@ -15,6 +15,7 @@ export const modules=[
  {id:'dialogue',name:'Dialogue protocol',description:'대화 규칙과 시스템 소개',version:'1.0.0',source:'src/modules/dialogue.js',run:dialogueRule},
  {id:'foundations',name:'Korean foundations',description:'기초 회화 의도 사전·의문사·식사 질문·말투 변형',version:'1.0.0',source:'src/modules/korean-foundations.js',run:foundationsRule},
  {id:'math',name:'Arithmetic engine',description:'수식 파싱·우선순위·연산',version:'1.0.0',source:'src/modules/math.js',run:mathRule},
+ {id:'composition',name:'Compositional reasoning',description:'타입 DAG · 복합 질문 · 정확 단위 계산 · 계획 재검증',version:'1.0.0',source:'src/modules/compositional-reasoning.js'},
  {id:'logic',name:'Typed symbolic reasoning',description:'타입 명제·네 상태·증명 DAG 및 재실행',version:'1.1.0',source:'src/modules/logic.js',run:logicRule},
  {id:'vocabulary',name:'Korean vocabulary 5K',description:'5,000개 표제어·품사·등급·제한적 조사 분석',version:'1.0.0',source:'src/modules/korean-vocabulary.js'},
  {id:'morphology',name:'Korean morphology',description:'기본형·조사·어미·시제·보조 용언 분석 후보',version:'1.0.1',source:'src/modules/korean-morphology.js'},

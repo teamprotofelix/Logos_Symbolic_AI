@@ -51,7 +51,7 @@ The language implementation PRs use the following sequence. The broader phases a
 | #4 · v0.1.7 | [Natural Language Generation](KOREAN_NLG.md) | Compose Korean text from the frame, with reviewed particle, tense, speech level, omission and question rules |
 | #5 | Episodic Memory & Context | Add opt-in event storage, scope, temporal anchors and referent resolution with provenance |
 | #6 · v0.1.9 candidate | [Typed Knowledge & Symbolic Reasoning I](SYMBOLIC_REASONING.md) | Typed propositions, open-world proof, replay, read-only lab |
-| #7 · v0.2.0 planned | Multi-step Question Answering | Consume typed proof and memory query contracts with explicit scopes and per-step budgets |
+| #7 · v0.2.0 local candidate | [Compositional Reasoning & Query Planning](COMPOSITIONAL_REASONING.md) | Typed DAG, six operators, four-state composition, exact units, read-only memory, replay and lab |
 
 PR #4 can use resolved frame fields for realization and preserve ambiguity by asking for clarification. PR #5 needs explicit consent and separate provenance for user reports and verified facts. Before reasoning over clause links, add an independently annotated Korean evaluation set with negation, reported speech and ambiguous markers.
 
@@ -67,3 +67,7 @@ Implemented explicit preview and single-use approval, bounded user-reported epis
 Implemented 18 legacy public propositions, 20 typed entities, five relation signatures, two fixed inference rules, independent positive/negative witnesses, scoped/time-bounded proof DAGs, replay and a read-only lab with synthetic counterexamples. No general causal inference, arbitrary rules, personal-fact promotion or multi-step executor. See [SYMBOLIC_REASONING.md](SYMBOLIC_REASONING.md) and [PR_V019.md](PR_V019.md). The local candidate remains unmerged; browser and independent review gates remain open.
 
 PR #7 may consume `prove` and `replayProof` with their snapshot, scope, point-in-time, provenance, completeness and budget fields. Consume memory through its read-only query/view API only, with explicit user-report labeling and fresh successful reads. Never use an occurrence candidate as external evidence. Carry per-step budgets, uncertainty and source references forward; withhold final certainty if any required step is unresolved, incomplete, conflicting or unverified. The planner and executor are future work.
+
+## PR #7 / v0.2.0 local candidate
+
+Builds on merged PR #6 (`a64574df2d0f217bd9758e5cd28bda058d365234`). The historical v0.1.9 local report describes its then-unmerged state; this is not the current upstream state. Six typed operators, strict question grammar, shared budgets, exact-rational quantities, provenance and full replay, plus Query Plan Lab. No knowledge pack or general discourse planning. See [contract](COMPOSITIONAL_REASONING.md) and [local verification](PR_V020.md). The PR #8 evaluation stage may consume fixture IDs, expected/actual values, judgment/completeness, scope, evidence/usage and replay state; no automated evaluation dashboard yet. Remote CI and independent review remain gates.

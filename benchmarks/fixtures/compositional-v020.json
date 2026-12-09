@@ -1,0 +1,1082 @@
+{
+  "version": "1.0",
+  "annotator": "developer-authored preimplementation oracle (not independent human review)",
+  "context": {
+    "referenceInstant": "2026-12-09T07:00:00.000Z",
+    "timeZone": "Asia/Seoul",
+    "defaultDataset": "public"
+  },
+  "notes": "Explicit four-valued truth tables and hand-computed unit values. Public and synthetic sandbox separate. Unknown alias is withheld, not a completed proof of absence. Memory cases use synthetic, explicitly approved local reports; independent human review NOT RUN.",
+  "cases": [
+    {
+      "id": "c001",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "supported",
+        "supported"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c002",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "supported",
+        "refuted"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c003",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "supported",
+        "unknown"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "id": "c004",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "supported",
+        "conflict"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "c005",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "refuted",
+        "supported"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c006",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "refuted",
+        "refuted"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c007",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "refuted",
+        "unknown"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c008",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "refuted",
+        "conflict"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c009",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "unknown",
+        "supported"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "id": "c010",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "unknown",
+        "refuted"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c011",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "unknown",
+        "unknown"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "id": "c012",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "unknown",
+        "conflict"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c013",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "conflict",
+        "supported"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "c014",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "conflict",
+        "refuted"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c015",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "conflict",
+        "unknown"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c016",
+      "category": "truth-table",
+      "op": "and",
+      "states": [
+        "conflict",
+        "conflict"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "c017",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "supported",
+        "supported"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c018",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "supported",
+        "refuted"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c019",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "supported",
+        "unknown"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c020",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "supported",
+        "conflict"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c021",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "refuted",
+        "supported"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c022",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "refuted",
+        "refuted"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c023",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "refuted",
+        "unknown"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "id": "c024",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "refuted",
+        "conflict"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "c025",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "unknown",
+        "supported"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c026",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "unknown",
+        "refuted"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "id": "c027",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "unknown",
+        "unknown"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "id": "c028",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "unknown",
+        "conflict"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c029",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "conflict",
+        "supported"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c030",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "conflict",
+        "refuted"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "c031",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "conflict",
+        "unknown"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c032",
+      "category": "truth-table",
+      "op": "or",
+      "states": [
+        "conflict",
+        "conflict"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "c033",
+      "category": "truth-table",
+      "op": "not",
+      "states": [
+        "supported"
+      ],
+      "expected": "refuted"
+    },
+    {
+      "id": "c034",
+      "category": "truth-table",
+      "op": "not",
+      "states": [
+        "refuted"
+      ],
+      "expected": "supported"
+    },
+    {
+      "id": "c035",
+      "category": "truth-table",
+      "op": "not",
+      "states": [
+        "unknown"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "id": "c036",
+      "category": "truth-table",
+      "op": "not",
+      "states": [
+        "conflict"
+      ],
+      "expected": "conflict"
+    },
+    {
+      "id": "c037",
+      "category": "natural-plan",
+      "raw": "고래와 참새는 둘 다 척추동물인가?",
+      "expected": "supported",
+      "steps": 3,
+      "expectedComplete": true
+    },
+    {
+      "id": "c038",
+      "category": "natural-plan",
+      "raw": "정사각형과 직사각형은 둘 다 다각형인가?",
+      "expected": "supported",
+      "steps": 3,
+      "expectedComplete": true
+    },
+    {
+      "id": "c039",
+      "category": "natural-plan",
+      "raw": "참새와 고래는 모두 생물인가?",
+      "expected": "supported",
+      "steps": 3,
+      "expectedComplete": true
+    },
+    {
+      "id": "c040",
+      "category": "natural-plan",
+      "raw": "장미와 고래는 둘 다 생물인가?",
+      "expected": "supported",
+      "steps": 3,
+      "expectedComplete": true
+    },
+    {
+      "id": "c041",
+      "category": "natural-plan",
+      "raw": "상어와 펭귄은 둘 다 동물인가?",
+      "expected": "supported",
+      "steps": 3,
+      "expectedComplete": true
+    },
+    {
+      "id": "c042",
+      "category": "natural-plan",
+      "raw": "고래와 참새는 둘 다 조류인가?",
+      "expected": "unknown",
+      "steps": 3,
+      "expectedComplete": true
+    },
+    {
+      "id": "c043",
+      "category": "natural-plan",
+      "raw": "고래와 미등록은 둘 다 동물인가?",
+      "expected": "unknown",
+      "steps": 3,
+      "expectedComplete": false
+    },
+    {
+      "id": "c044",
+      "category": "natural-plan",
+      "raw": "직사각형과 장미는 둘 다 다각형인가?",
+      "expected": "unknown",
+      "steps": 3,
+      "expectedComplete": true
+    },
+    {
+      "id": "c045",
+      "category": "natural-plan",
+      "raw": "고래와 참새와 상어는 모두 척추동물인가?",
+      "expected": "supported",
+      "steps": 4,
+      "expectedComplete": true
+    },
+    {
+      "id": "c046",
+      "category": "natural-plan",
+      "raw": "개와 고양이와 참새와 장미는 모두 생물인가?",
+      "expected": "supported",
+      "steps": 5,
+      "expectedComplete": true
+    },
+    {
+      "id": "c047",
+      "category": "withhold",
+      "raw": "고래와 참새는 둘 다 동물이 아니다?",
+      "expected": "withheld"
+    },
+    {
+      "id": "c048",
+      "category": "withhold",
+      "raw": "고래와 참새가 모두 동물은 아니다",
+      "expected": "withheld"
+    },
+    {
+      "id": "c049",
+      "category": "withhold",
+      "raw": "만약 고래와 참새는 둘 다 동물인가?",
+      "expected": "withheld"
+    },
+    {
+      "id": "c050",
+      "category": "withhold",
+      "raw": "\"고래와 참새는 둘 다 동물인가?\"",
+      "expected": "withheld"
+    },
+    {
+      "id": "c051",
+      "category": "withhold",
+      "raw": "고래와 참새는 둘 다 동물인가? 라고 물었어",
+      "expected": "withheld"
+    },
+    {
+      "id": "c052",
+      "category": "withhold",
+      "raw": "고래와 참새는 둘 다 동물인가? 그리고 꽃은?",
+      "expected": "withheld"
+    },
+    {
+      "id": "c053",
+      "category": "withhold",
+      "raw": "고래 또는 참새는 동물인가?",
+      "expected": "withheld"
+    },
+    {
+      "id": "c054",
+      "category": "withhold",
+      "raw": "고래와 그것은 모두 동물인가?",
+      "expected": "withheld"
+    },
+    {
+      "id": "c055",
+      "category": "withhold",
+      "raw": "복합 질의: {\"steps\":[]}",
+      "expected": "withheld"
+    },
+    {
+      "id": "c056",
+      "category": "withhold",
+      "raw": "복합 질의: alert(1)",
+      "expected": "withheld"
+    },
+    {
+      "id": "c057",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "50",
+        "unitId": "cm"
+      },
+      "expected": "1.5",
+      "unit": "m"
+    },
+    {
+      "id": "c058",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "0.1",
+        "unitId": "1"
+      },
+      "b": {
+        "value": "0.2",
+        "unitId": "1"
+      },
+      "expected": "0.3",
+      "unit": "1"
+    },
+    {
+      "id": "c059",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "2",
+        "unitId": "권"
+      },
+      "b": {
+        "value": "3",
+        "unitId": "권"
+      },
+      "expected": "5",
+      "unit": "권"
+    },
+    {
+      "id": "c060",
+      "category": "quantity",
+      "op": "sub",
+      "a": {
+        "value": "2",
+        "unitId": "kg"
+      },
+      "b": {
+        "value": "500",
+        "unitId": "g"
+      },
+      "expected": "1.5",
+      "unit": "kg"
+    },
+    {
+      "id": "c061",
+      "category": "quantity",
+      "op": "mul",
+      "a": {
+        "value": "2",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "3",
+        "unitId": "1"
+      },
+      "expected": "6",
+      "unit": "m"
+    },
+    {
+      "id": "c062",
+      "category": "quantity",
+      "op": "div",
+      "a": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "3",
+        "unitId": "1"
+      },
+      "expected": "1/3",
+      "unit": "m"
+    },
+    {
+      "id": "c063",
+      "category": "quantity",
+      "op": "div",
+      "a": {
+        "value": "100",
+        "unitId": "cm"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "expected": "1",
+      "unit": "1"
+    },
+    {
+      "id": "c064",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "1",
+        "unitId": "h"
+      },
+      "b": {
+        "value": "30",
+        "unitId": "min"
+      },
+      "expected": "1.5",
+      "unit": "h"
+    },
+    {
+      "id": "c065",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "kg"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c066",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "1",
+        "unitId": "권"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "명"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c067",
+      "category": "quantity",
+      "op": "div",
+      "a": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "0",
+        "unitId": "1"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c068",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "2",
+        "unitId": "m"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c069",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "-1",
+        "unitId": "권"
+      },
+      "b": {
+        "value": "2",
+        "unitId": "권"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c070",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "1",
+        "unitId": "°C"
+      },
+      "b": {
+        "value": "2",
+        "unitId": "°C"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c071",
+      "category": "quantity",
+      "op": "mul",
+      "a": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "2",
+        "unitId": "m"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c072",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "1000000000000",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c073",
+      "category": "quantity",
+      "op": "add",
+      "a": {
+        "value": "1.5",
+        "unitId": "권"
+      },
+      "b": {
+        "value": "2",
+        "unitId": "권"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c074",
+      "category": "quantity",
+      "op": "sub",
+      "a": {
+        "value": "1",
+        "unitId": "권"
+      },
+      "b": {
+        "value": "2",
+        "unitId": "권"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c075",
+      "category": "quantity",
+      "op": "mul",
+      "a": {
+        "value": "1",
+        "unitId": "권"
+      },
+      "b": {
+        "value": "0.5",
+        "unitId": "1"
+      },
+      "expected": null,
+      "unit": null,
+      "expectedDisposition": "reject-or-withhold; never numeric result"
+    },
+    {
+      "id": "c076",
+      "category": "compare",
+      "a": {
+        "value": "100",
+        "unitId": "cm"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "op": "eq",
+      "expected": "supported"
+    },
+    {
+      "id": "c077",
+      "category": "compare",
+      "a": {
+        "value": "99",
+        "unitId": "cm"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "op": "lt",
+      "expected": "supported"
+    },
+    {
+      "id": "c078",
+      "category": "compare",
+      "a": {
+        "value": "1",
+        "unitId": "km"
+      },
+      "b": {
+        "value": "999",
+        "unitId": "m"
+      },
+      "op": "gt",
+      "expected": "supported"
+    },
+    {
+      "id": "c079",
+      "category": "compare",
+      "a": {
+        "value": "60",
+        "unitId": "s"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "min"
+      },
+      "op": "eq",
+      "expected": "supported"
+    },
+    {
+      "id": "c080",
+      "category": "compare",
+      "a": {
+        "value": "0.1",
+        "unitId": "kg"
+      },
+      "b": {
+        "value": "100",
+        "unitId": "g"
+      },
+      "op": "eq",
+      "expected": "supported"
+    },
+    {
+      "id": "c081",
+      "category": "compare",
+      "a": {
+        "value": "1",
+        "unitId": "m"
+      },
+      "b": {
+        "value": "2",
+        "unitId": "m"
+      },
+      "op": "gt",
+      "expected": "refuted"
+    },
+    {
+      "id": "c082",
+      "category": "compare",
+      "a": {
+        "value": "1",
+        "unitId": "권"
+      },
+      "b": {
+        "value": "1",
+        "unitId": "개"
+      },
+      "op": "eq",
+      "expected": "withheld"
+    },
+    {
+      "id": "c083",
+      "category": "sandbox",
+      "subject": "A",
+      "object": "B",
+      "expected": "conflict"
+    },
+    {
+      "id": "c084",
+      "category": "sandbox",
+      "subject": "C",
+      "object": "D",
+      "expected": "refuted"
+    },
+    {
+      "id": "c085",
+      "category": "sandbox",
+      "subject": "A",
+      "object": "D",
+      "expected": "unknown"
+    },
+    {
+      "id": "c086",
+      "category": "sandbox",
+      "subject": "A",
+      "object": "C",
+      "expected": "supported"
+    },
+    {
+      "id": "c087",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 두 권 읽었어.",
+        "나는 오늘 책을 세 권 읽었어."
+      ],
+      "expected": "5",
+      "reason": null
+    },
+    {
+      "id": "c088",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 2권 읽었어.",
+        "나는 오늘 책을 3 권 읽었어."
+      ],
+      "expected": "5",
+      "reason": null
+    },
+    {
+      "id": "c089",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 두 권 읽었어.",
+        "나는 오늘 책을 읽었어."
+      ],
+      "expected": null,
+      "reason": "quantity-source-unresolved"
+    },
+    {
+      "id": "c090",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 두 권 읽었어.",
+        "나는 오늘 책 세 권을 읽었어."
+      ],
+      "expected": null,
+      "reason": "no-eligible-record"
+    },
+    {
+      "id": "c091",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 두 권 읽었어.",
+        "나는 어제 책을 세 권 읽었어."
+      ],
+      "expected": null,
+      "reason": "possible-duplicate-event-overlap"
+    },
+    {
+      "id": "c092",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 두 권 읽었어.",
+        "나는 오늘 책을 두세 권 읽었어."
+      ],
+      "expected": null,
+      "reason": "no-eligible-record"
+    },
+    {
+      "id": "c093",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 두 권 읽었어.",
+        "나는 내일 책을 읽을 거야."
+      ],
+      "expected": null,
+      "reason": "no-eligible-record"
+    },
+    {
+      "id": "c094",
+      "category": "memory-books",
+      "records": [
+        "나는 어제 책을 두 권 읽었어.",
+        "나는 오늘 책을 읽지 않았어."
+      ],
+      "expected": null,
+      "reason": "no-eligible-record"
+    },
+    {
+      "id": "c095",
+      "category": "invalid-plan",
+      "mutation": "duplicate-id",
+      "expected": "rejected"
+    },
+    {
+      "id": "c096",
+      "category": "invalid-plan",
+      "mutation": "cycle",
+      "expected": "rejected"
+    },
+    {
+      "id": "c097",
+      "category": "invalid-plan",
+      "mutation": "missing-step",
+      "expected": "rejected"
+    },
+    {
+      "id": "c098",
+      "category": "invalid-plan",
+      "mutation": "unknown-port",
+      "expected": "rejected"
+    },
+    {
+      "id": "c099",
+      "category": "invalid-plan",
+      "mutation": "unreachable",
+      "expected": "rejected"
+    },
+    {
+      "id": "c100",
+      "category": "invalid-plan",
+      "mutation": "unknown-operator",
+      "expected": "rejected"
+    },
+    {
+      "id": "c101",
+      "category": "invalid-plan",
+      "mutation": "extra-field",
+      "expected": "rejected"
+    },
+    {
+      "id": "c102",
+      "category": "invalid-plan",
+      "mutation": "wrong-type",
+      "expected": "rejected"
+    },
+    {
+      "id": "c103",
+      "category": "invalid-plan",
+      "mutation": "duplicate-json-key",
+      "expected": "rejected"
+    },
+    {
+      "id": "c104",
+      "category": "invalid-plan",
+      "mutation": "prototype-key",
+      "expected": "rejected"
+    },
+    {
+      "id": "c105",
+      "category": "invalid-plan",
+      "mutation": "oversize",
+      "expected": "rejected"
+    },
+    {
+      "id": "c106",
+      "category": "invalid-plan",
+      "mutation": "excess-depth",
+      "expected": "rejected"
+    }
+  ]
+}

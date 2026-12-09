@@ -1,4 +1,4 @@
-"""PR #4 + #5 + #6 real-browser gate (development/CI only; no runtime dependency)."""
+"""PR #4 + #5 + #6 + #7 real-browser gate (development/CI only; no runtime dependency)."""
 import argparse
 import functools
 import http.server
@@ -367,6 +367,107 @@ def reasoning_gate(page, passed, ask):
     passed('reasoning: isolated conflict/refutation, time boundary, type error recovery, new chat, no localStorage mutation')
 
 
+def compositional_gate(page, passed, ask, label):
+    """PR #7 real UI: typed planning, replay, memory consent and stale checks."""
+    def storage_bytes():
+        try:
+            return page.evaluate("""() => Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])""")
+        except Exception:
+            return None
+    before = storage_bytes()
+    assert 'supported' in ask('고래와 참새는 둘 다 척추동물인가?')
+    expect(page.locator('#queryPlanTraceOutput')).to_contain_text('compose/and')
+    assert 'verified' in ask('왜?')
+    page.locator('#tab-plan').click()
+    expect(page.locator('#tab-plan')).to_have_attribute('aria-selected','true')
+    status=page.locator('#planStatus')
+    result=page.locator('#planOutput')
+    validate=page.get_by_role('button',name='계획 검증',exact=True)
+    run=page.get_by_role('button',name='계획 실행',exact=True)
+    replay=page.get_by_role('button',name='계획 재실행 검증',exact=True)
+    def execute(example=None):
+        if example is not None:
+            page.get_by_label('질문 계획 예제',exact=True).select_option(example)
+        validate.click()
+        expect(status).to_contain_text('실행 가능')
+        run.click()
+    execute('classification')
+    expect(result).to_contain_text('supported')
+    replay.click()
+    expect(status).to_contain_text('verified')
+    execute('quantity')
+    expect(result).to_contain_text('1.5 m')
+    replay.click()
+    expect(status).to_contain_text('verified')
+    execute('partial')
+    expect(result).to_contain_text('부분 답변')
+    expect(result).to_contain_text('dimension-mismatch')
+    replay.click()
+    expect(status).to_contain_text('incomplete')
+    execute('unknown')
+    expect(result).to_contain_text('unknown')
+    execute('conflict')
+    expect(result).to_contain_text('상충')
+    expect(result).to_contain_text('가상 실험 전용')
+    replay.click()
+    expect(status).to_contain_text('verified')
+    page.get_by_label('질문 또는 복합 질의 JSON',exact=True).fill('복합 질의: <img src=x onerror=alert(1)>')
+    expect(replay).to_be_disabled()
+    validate.click()
+    expect(status).to_contain_text('검증 실패')
+    assert page.locator('img[src="x"]').count()==0
+    assert storage_bytes()==before
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'plan lab horizontal overflow'
+    passed('composition: actual chat, typed DAG, quantity, partial, unknown, isolated conflict, replay, invalid input, no writes')
+    # Existing episodic gate leaves zero active records. Use only actual UI approval.
+    page.locator('#tab-memory').click()
+    expect(page.locator('#episodeStorage')).to_contain_text('0개 활성 기억')
+    for n,text in enumerate(['나는 어제 책을 두 권 읽었어.','나는 오늘 책을 세 권 읽었어.'],1):
+        page.get_by_label('사건 원문',exact=True).fill(text)
+        page.locator('#episodePreviewButton').click()
+        page.locator('#episodeApprove').click()
+        expect(page.locator('#episodeStorage')).to_contain_text(f'{n}개 활성 기억')
+    approved=storage_bytes()
+    page.locator('#tab-plan').click()
+    page.locator('#planMemoryRefresh').click()
+    choices=page.locator('#planMemoryChoices input[type=checkbox]')
+    expect(choices).to_have_count(2)
+    choices.nth(0).check(); choices.nth(1).check()
+    page.locator('#planUseMemory').click()
+    execute()
+    expect(result).to_contain_text('5 권')
+    expect(result).to_contain_text('외부 검증 없음')
+    replay.click()
+    expect(status).to_contain_text('verified')
+    assert storage_bytes()==approved
+    page.locator('#tab-memory').click()
+    page.locator('#episodeList button').first.click()
+    page.locator('#episodeDelete').click()
+    page.locator('#episodeApprove').click()
+    expect(page.locator('#episodeStorage')).to_contain_text('1개 활성 기억')
+    page.locator('#tab-plan').click()
+    expect(replay).to_be_disabled()
+    expect(result).to_contain_text('stale')
+    page.locator('#tab-memory').click()
+    page.get_by_label('사건 원문',exact=True).fill('나는 어제 책을 읽었어.')
+    page.locator('#episodePreviewButton').click()
+    page.locator('#episodeApprove').click()
+    expect(page.locator('#episodeStorage')).to_contain_text('2개 활성 기억')
+    page.locator('#tab-plan').click()
+    page.locator('#planMemoryRefresh').click()
+    expect(choices).to_have_count(2)
+    choices.nth(0).check(); choices.nth(1).check()
+    page.locator('#planUseMemory').click()
+    execute()
+    expect(result).to_contain_text('부분 답변')
+    expect(result).to_contain_text('quantity-source-unresolved')
+    page.locator('#newChat').click()
+    page.locator('#tab-plan').click()
+    expect(result).to_contain_text('입력을 기다리는 중')
+    expect(run).to_be_disabled()
+    passed('composition: approved memory selection and sum, read only, delete invalidates, new chat reset')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--artifacts', type=Path, default=ROOT.parent / 'logos-browser-smoke-results')
@@ -532,6 +633,7 @@ def main():
                     expect(page.locator('#languageStats')).to_contain_text(f'자동 테스트 · {tests:,}개')
                     episodic_gate(page,ctx,origin,label,passed,ask,errors,external)
                     reasoning_gate(page,passed,ask)
+                    compositional_gate(page,passed,ask,label)
                     page.screenshot(path=str(out / (label + '-reasoning.png')), full_page=True, animations='disabled')
                     assert not errors, errors
                     assert not external, external

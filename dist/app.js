@@ -2638,7 +2638,7 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.1.9';
+const release='0.2.0';
 const modules=[
  {id:'episodes',name:'Episodic memory',description:'명시적 동의·사건 회상·시간 앵커',version:'1.0.0',source:'src/modules/episodic-memory.js'},
  {id:'memory',name:'Local memory',description:'브라우저 기억 저장·조회',version:'1.0.0',source:'src/modules/dialogue.js',run:memoryRule},
@@ -2647,6 +2647,7 @@ const modules=[
  {id:'dialogue',name:'Dialogue protocol',description:'대화 규칙과 시스템 소개',version:'1.0.0',source:'src/modules/dialogue.js',run:dialogueRule},
  {id:'foundations',name:'Korean foundations',description:'기초 회화 의도 사전·의문사·식사 질문·말투 변형',version:'1.0.0',source:'src/modules/korean-foundations.js',run:foundationsRule},
  {id:'math',name:'Arithmetic engine',description:'수식 파싱·우선순위·연산',version:'1.0.0',source:'src/modules/math.js',run:mathRule},
+ {id:'composition',name:'Compositional reasoning',description:'타입 DAG · 복합 질문 · 정확 단위 계산 · 계획 재검증',version:'1.0.0',source:'src/modules/compositional-reasoning.js'},
  {id:'logic',name:'Typed symbolic reasoning',description:'타입 명제·네 상태·증명 DAG 및 재실행',version:'1.1.0',source:'src/modules/logic.js',run:logicRule},
  {id:'vocabulary',name:'Korean vocabulary 5K',description:'5,000개 표제어·품사·등급·제한적 조사 분석',version:'1.0.0',source:'src/modules/korean-vocabulary.js'},
  {id:'morphology',name:'Korean morphology',description:'기본형·조사·어미·시제·보조 용언 분석 후보',version:'1.0.1',source:'src/modules/korean-morphology.js'},
@@ -2961,6 +2962,221 @@ class EpisodicMemory{
 return {isEpisodeCommand, EpisodicMemory};
 })();
 
+// reasoning/quantities.js
+__modules["reasoning/quantities.js"] = (() => {
+const {reasoningFields} = __modules["reasoning/schema.js"];
+const {calculate} = __modules["modules/math.js"];
+// Exact rational arithmetic. JSON numbers are accepted only as safe integers;
+// decimals are explicit strings, never implicitly coerced from arbitrary data.
+
+
+const units=Object.freeze({'1':['dimensionless',1],mm:['length',1],cm:['length',10],m:['length',1000],km:['length',1000000],g:['mass',1],kg:['mass',1000],s:['time',1],min:['time',60],h:['time',3600],'권':['count:book',1],'개':['count:item',1],'명':['count:person',1]});
+const max=1000000000000n, maxPart=10n**30n;
+const abs=n=>n<0n?-n:n;
+function gcd(a,b){a=abs(a);b=abs(b);while(b){const t=a%b;a=b;b=t;}return a||1n;}
+function rational(n,d){if(!d)throw Error('division-by-zero');if(d<0n){n=-n;d=-d;}const g=gcd(n,d);n/=g;d/=g;if(abs(n)>max*d||abs(n)>maxPart||d>maxPart)throw Error('quantity-range');return [n,d];}
+function unit(u){if(typeof u!=='string'||!Object.hasOwn(units,u))throw Error('unknown-unit');return units[u];}
+function parse(v){if(typeof v==='number'&&Number.isSafeInteger(v))v=String(v);if(typeof v!=='string'||! /^-?(?:0|[1-9]\d{0,12})(?:\.\d{1,9})?$/.test(v))throw Error('invalid-quantity-number');const neg=v.startsWith('-'),[a,b='']=v.replace(/^-/,'').split('.');return rational(BigInt(a+b)*(neg?-1n:1n),10n**BigInt(b.length));}
+function display(n,d){let x=d,two=0,five=0;while(x%2n===0n){x/=2n;two++;}while(x%5n===0n){x/=5n;five++;}const places=Math.max(two,five);if(x!==1n||places>12)return `${n}/${d}`;const v=abs(n)*10n**BigInt(places)/d;const s=v.toString().padStart(places+1,'0');return (n<0n?'-':'')+(places?s.slice(0,-places)+'.'+s.slice(-places):s);}
+function make(n,d,u){[n,d]=rational(n,d);const [dimensionId]=unit(u);if(dimensionId.startsWith('count:')&&(n<0n||d!==1n))throw Error('invalid-count');return {value:display(n,d),unitId:u,dimensionId,exact:true,numerator:String(n),denominator:String(d)};}
+function parseQuantity(raw){reasoningFields(raw,['value','unitId']);const [n,d]=parse(raw.value);return make(n,d,raw.unitId);}
+function pair(q){return [BigInt(q.numerator),BigInt(q.denominator)];}
+function compatible(a,b){if(a.dimensionId!==b.dimensionId)throw Error('dimension-mismatch');}
+function converted(b,a){compatible(a,b);const [n,d]=pair(b);return [n*BigInt(unit(b.unitId)[1]),d*BigInt(unit(a.unitId)[1])];}
+function quantityCalculate(op,a,b){const [n,d]=pair(a),[m,e]=pair(b);if(op==='add'||op==='sub'){const [x,y]=converted(b,a);return make(n*y+(op==='add'?1n:-1n)*x*d,d*y,a.unitId);}
+ if(op==='mul'){if(a.dimensionId!=='dimensionless'&&b.dimensionId!=='dimensionless')throw Error('unsupported-dimension');return make(n*m,d*e,a.dimensionId==='dimensionless'?b.unitId:a.unitId);}
+ if(op==='div'){if(!m)throw Error('division-by-zero');if(b.dimensionId==='dimensionless')return make(n*e,d*m,a.unitId);const [x,y]=converted(b,a);return make(n*y,d*x,'1');}
+ if(op==='remainder'){if(a.unitId!=='1'||b.unitId!=='1'||d!==1n||e!==1n||!m)throw Error('invalid-remainder');const r=calculate(`${n}%${m}`);return make(BigInt(r.value),1n,'1');}
+ throw Error('unsupported-calculation');}
+function quantityCompare(op,a,b){const [n,d]=pair(a),[m,e]=converted(b,a);const diff=n*e-m*d;const relation=diff<0n?'lt':diff>0n?'gt':'eq';if(!['lt','le','eq','ne','ge','gt'].includes(op))throw Error('invalid-comparison');const truth=op==='eq'?diff===0n:op==='ne'?diff!==0n:op==='lt'?diff<0n:op==='le'?diff<=0n:op==='ge'?diff>=0n:diff>0n;return {status:truth?'supported':'refuted',relation,op,left:a,right:b};}
+return {parseQuantity, quantityCalculate, quantityCompare};
+})();
+
+// reasoning/plan-schema.js
+__modules["reasoning/plan-schema.js"] = (() => {
+const {safeReasoningData, reasoningFields, reasoningId, reasoningFingerprint, deepFreezeReasoning, canonicalReasoning} = __modules["reasoning/schema.js"];
+const {parseQuantity} = __modules["reasoning/quantities.js"];
+const {instantOK} = __modules["memory/schema.js"];
+const queryPlanSchemaVersion='1.0';
+const plannerVersion='bounded-ko-v020.1';
+const operatorVersion='operators-v020.1';
+const planLimits=Object.freeze({maxSteps:12,maxDepth:6,maxProves:4,maxEvents:4,maxNodes:2000,maxAttempts:8000,maxMillis:500});
+const planBytes=32768;
+const reportBytes=524288;
+const registry=deepFreezeReasoning({lookup:{modes:['entry'],output:'knowledge'},'event-query':{modes:['records','books'],output:'events'},prove:{modes:['judgment'],output:'judgment'},compare:{modes:['lt','le','eq','ne','ge','gt'],output:'comparison'},calculate:{modes:['add','sub','mul','div','remainder'],output:'quantity'},compose:{modes:['and','or','not','list'],output:'judgment'}});
+const queryOperatorRegistry=registry;
+function planBudget(raw={}){const v=safeReasoningData(raw,{bytes:1024,items:32,depth:2});reasoningFields(v,[],Object.keys(planLimits));const b={...planLimits,...v};for(const k of Object.keys(planLimits))if(!Number.isSafeInteger(b[k])||b[k]<1||b[k]>planLimits[k])throw Error('invalid-plan-budget');return b;}
+function planData(raw){return safeReasoningData(raw,{bytes:planBytes,items:1800,depth:12});}
+// Duplicate keys are ambiguous, even if JSON.parse would silently choose one.
+// Recursive descent accepts only JSON data and imposes bounds before allocation.
+function parsePlanJSON(raw){if(typeof raw!=='string'||new TextEncoder().encode(raw).length>planBytes)throw Error('plan-size');let i=0,items=0;const ws=()=>{while(i<raw.length&&/[ \t\r\n]/.test(raw[i]))i++;};
+ function str(){const m=/^"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/.exec(raw.slice(i));if(!m)throw Error('invalid-json');i+=m[0].length;return JSON.parse(m[0]);}
+ function val(d){if(++items>1800||d>12)throw Error('structure-limit');ws();const ch=raw[i];if(ch==='"')return str();if(ch==='{'||ch==='['){i++;ws();const obj=ch==='{'?Object.create(null):[],end=ch==='{'?'}':']';if(raw[i]===end){i++;return obj;}while(i<raw.length){ws();if(ch==='{'){const k=str();if(Object.hasOwn(obj,k)||['__proto__','prototype','constructor'].includes(k))throw Error('duplicate-or-unsafe-key');ws();if(raw[i++]!==':')throw Error('invalid-json');obj[k]=val(d+1);}else obj.push(val(d+1));ws();if(raw[i]===end){i++;return obj;}if(raw[i++]!==',')throw Error('invalid-json');}throw Error('invalid-json');}
+ const m=/^(?:true|false|null|-?(?:0|[1-9]\d*))/.exec(raw.slice(i));if(!m)throw Error('invalid-json');i+=m[0].length;return JSON.parse(m[0]);}
+ const v=val(0);ws();if(i!==raw.length)throw Error('invalid-json');return planData(v);}
+const alias=/^[\p{L}\p{N}_. -]{1,120}$/u;
+const eventId=/^[A-Za-z0-9_-]{1,100}$/;
+function checkAlias(v){if(typeof v!=='string'||!alias.test(v)||!v.trim())throw Error('invalid-alias');}
+function checkFilter(f){reasoningFields(f,[],['id','text','interval','limit']);if(f.id!==undefined&&(typeof f.id!=='string'||!eventId.test(f.id)))throw Error('invalid-record-id');if(f.text!==undefined&&(typeof f.text!=='string'||!f.text.trim()||f.text.length>1200))throw Error('invalid-text-filter');if(f.limit!==undefined&&(!Number.isSafeInteger(f.limit)||f.limit<1||f.limit>50))throw Error('invalid-return-limit');if(f.interval!==undefined){reasoningFields(f.interval,['start','end']);if(!instantOK(f.interval.start)||!instantOK(f.interval.end)||f.interval.start>=f.interval.end)throw Error('invalid-interval');}}
+function checkLiteral(s,x){if(s.operator==='lookup')checkAlias(x);else if(s.operator==='prove'){reasoningFields(x,['subject','object','predicateId'],['polarity']);checkAlias(x.subject);checkAlias(x.object);reasoningId(x.predicateId);if(x.polarity!==undefined&&!['positive','negative'].includes(x.polarity))throw Error('invalid-polarity');}
+ else if(s.operator==='event-query'){if(s.mode==='books'){reasoningFields(x,['id','revision']);if(typeof x.id!=='string'||!eventId.test(x.id)||!Number.isSafeInteger(x.revision)||x.revision<1||x.revision>200)throw Error('invalid-record-selection');}else checkFilter(x);}
+ else if(s.operator==='calculate'||s.operator==='compare')parseQuantity(x);else throw Error('literal-not-allowed');}
+function outputType(s){return s.operator==='compose'&&s.mode==='list'?'list':s.operator==='event-query'&&s.mode==='books'?'quantity':registry[s.operator].output;}
+function validatePlanSpec(raw,budget=planLimits){const b=planBudget(budget),spec=planData(raw);reasoningFields(spec,['steps','outputIds']);if(!Array.isArray(spec.steps)||!spec.steps.length||spec.steps.length>b.maxSteps||!Array.isArray(spec.outputIds)||!spec.outputIds.length||spec.outputIds.length>6||new Set(spec.outputIds).size!==spec.outputIds.length)throw Error('plan-size-or-outputs');
+ const map=new Map(),selectedBooks=new Set();let proves=0,events=0;
+ for(const s of spec.steps){reasoningFields(s,['id','operator','mode','inputs'],['sourceSpan']);reasoningId(s.id);if(s.id.length>48||map.has(s.id))throw Error('duplicate-step-id');if(typeof s.operator!=='string'||typeof s.mode!=='string'||!Object.hasOwn(registry,s.operator)||!registry[s.operator].modes.includes(s.mode))throw Error('unknown-operator-or-mode');if(!Array.isArray(s.inputs)||!s.inputs.length||s.inputs.length>6)throw Error('invalid-arity');if(s.sourceSpan!==undefined){reasoningFields(s.sourceSpan,['start','end']);if(!Number.isSafeInteger(s.sourceSpan.start)||!Number.isSafeInteger(s.sourceSpan.end)||s.sourceSpan.start<0||s.sourceSpan.end<=s.sourceSpan.start||s.sourceSpan.end>planBytes)throw Error('invalid-source-span');}
+ const unary=['lookup','prove','event-query'].includes(s.operator);if(unary&&s.inputs.length!==1||['compare','calculate'].includes(s.operator)&&s.inputs.length!==2||s.operator==='compose'&&(s.mode==='not'?s.inputs.length!==1:s.mode!=='list'&&s.inputs.length<2))throw Error('invalid-arity');
+ if(s.operator==='prove')proves++;if(s.operator==='event-query')events++;const refs=new Set();
+ for(const x of s.inputs){if(x&&Object.hasOwn(x,'literal')){reasoningFields(x,['literal']);checkLiteral(s,x.literal);if(s.operator==='event-query'&&s.mode==='books'){if(selectedBooks.has(x.literal.id))throw Error('duplicate-record-selection');selectedBooks.add(x.literal.id);}}else{reasoningFields(x,['stepId','outputPort']);reasoningId(x.stepId);if(unary||x.outputPort!=='value'||refs.has(x.stepId))throw Error('invalid-input-reference');refs.add(x.stepId);}}
+ map.set(s.id,s);}
+ if(proves>b.maxProves||events>b.maxEvents)throw Error('operator-budget');
+ const outgoing=new Map();for(const s of map.values())for(const x of s.inputs){if(!Object.hasOwn(x,'stepId'))continue;const p=map.get(x.stepId);if(!p||p===s)throw Error('missing-or-self-reference');const fan=(outgoing.get(p.id)??0)+1;outgoing.set(p.id,fan);if(fan>6)throw Error('fan-out-limit');const t=outputType(p);if(['calculate','compare'].includes(s.operator)&&t!=='quantity'||s.operator==='compose'&&s.mode!=='list'&&t!=='judgment')throw Error('type-mismatch');}
+ const visiting=new Set(),depth=new Map(),order=[];function walk(id){if(depth.has(id))return depth.get(id);if(visiting.has(id))throw Error('plan-cycle');const s=map.get(id);if(!s)throw Error('unknown-output');visiting.add(id);let d=1;for(const x of s.inputs)if(Object.hasOwn(x,'stepId'))d=Math.max(d,1+walk(x.stepId));if(d>b.maxDepth)throw Error('plan-depth');visiting.delete(id);depth.set(id,d);order.push(id);return d;}
+ for(const id of spec.outputIds){reasoningId(id);walk(id);}if(order.length!==map.size)throw Error('unreachable-step');
+ // Canonical step ordering is independent of supplied array order, while input
+ // ports and requested output order are semantically significant.
+ const canonical={steps:[...map.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),outputIds:spec.outputIds};return {spec:canonical,order,personal:events>0};}
+function makePlanFingerprint(plan){return reasoningFingerprint(plan);}
+function planEqual(a,b){return canonicalReasoning(a)===canonicalReasoning(b);}
+return {queryPlanSchemaVersion, plannerVersion, operatorVersion, planLimits, planBytes, reportBytes, queryOperatorRegistry, planBudget, planData, parsePlanJSON, outputType, validatePlanSpec, makePlanFingerprint, planEqual};
+})();
+
+// reasoning/query-plan.js
+__modules["reasoning/query-plan.js"] = (() => {
+const {publicReasoningSnapshot, sandboxReasoningSnapshot} = __modules["data/reasoning-knowledge.js"];
+const {knowledge} = __modules["modules/knowledge.js"];
+const {validateSnapshot} = __modules["reasoning/graph.js"];
+const {reasoningFields, reasoningFingerprint, deepFreezeReasoning, safeReasoningData} = __modules["reasoning/schema.js"];
+const {instantOK} = __modules["memory/schema.js"];
+const {queryPlanSchemaVersion, plannerVersion, operatorVersion, planBudget, planData, parsePlanJSON, validatePlanSpec, makePlanFingerprint, planEqual, planBytes} = __modules["reasoning/plan-schema.js"];
+const prefix=/^복합\s*질의\s*[:：]\s*/u;
+const term='[\\p{L}\\p{N}_.-]{1,60}';
+const natural=new RegExp(`^(${term}(?:(?:와|과)\\s+${term}){1,3})(?:은|는)\\s+(둘\\s*다|모두)\\s+(${term})(?:인가(?:요)?|이니|맞아)\\s*[?？]$`,'u');
+function isExplicitComposite(raw){return typeof raw==='string'&&!/^논리\s*질의\s*[:：]/u.test(raw)&&(/^복합\s*질의(?:\s|[:：]|$)/u.test(raw)||(/(?:와|과)\s+[^\n]{1,140}(?:둘\s*다|모두)/u.test(raw)&&/(?:인가|맞아|이니|아니다|아닌가|[?？])/u.test(raw))||/(?:또는|둘\s*중\s*하나)\s+[^\n]{1,140}(?:인가|맞아|이니)/u.test(raw));}
+function reference(id){return {stepId:id,outputPort:'value'};}
+function naturalSpec(source){const m=natural.exec(source);if(!m)throw Error('unsupported-composite-grammar');const subjects=m[1].split(/(?:와|과)\s+/u);if(subjects.length<2||subjects.length>4||m[2].replace(/\s/g,'')==='둘다'&&subjects.length!==2||new Set(subjects).size!==subjects.length||subjects.some(x=>['그것','그거','이것','저것','그','나','저','너'].includes(x))||['그것','그거','이것','저것'].includes(m[3]))throw Error('ambiguous-composite');let from=0;const steps=subjects.map((subject,i)=>{const start=source.indexOf(subject,from);from=start+subject.length;return {id:'p'+(i+1),operator:'prove',mode:'judgment',inputs:[{literal:{subject,object:m[3],predicateId:'is_a',polarity:'positive'}}],sourceSpan:{start,end:from}};});steps.push({id:'answer',operator:'compose',mode:'and',inputs:steps.map(s=>reference(s.id)),sourceSpan:{start:0,end:source.length}});return {steps,outputIds:['answer']};}
+function sourceSpec(raw){if(typeof raw==='string'){if(new TextEncoder().encode(raw).length>planBytes)throw Error('plan-size');const sourceText=raw.trim();if(prefix.test(sourceText))return {sourceText,recognizedIntent:'structured',rawSpec:parsePlanJSON(sourceText.replace(prefix,''))};if(sourceText.length>1200)throw Error('input-length');return {sourceText,recognizedIntent:'classification-and',rawSpec:naturalSpec(sourceText)};}
+ return {sourceText:null,recognizedIntent:'typed-plan',rawSpec:planData(raw)};}
+// Resources are application-owned read-only inputs, never supplied by plan JSON.
+function createPlanResources({dataset='public',snapshot,scope='default',at=null,referenceInstant='2000-01-01T00:00:00.000Z',timeZone='UTC',sessionId=null,readMemory=null,clock=()=>globalThis.performance?.now()??Date.now()}={}){if(!['public','sandbox'].includes(dataset)||!['default','other'].includes(scope)||dataset==='public'&&(scope!=='default'||at!==null)||at!==null&&!Number.isSafeInteger(at)||!instantOK(referenceInstant)||typeof timeZone!=='string'||timeZone.length>100)throw Error('invalid-plan-context');try{new Intl.DateTimeFormat('en',{timeZone});}catch{throw Error('invalid-time-zone');}const v=validateSnapshot(snapshot??(dataset==='public'?publicReasoningSnapshot:sandboxReasoningSnapshot));if(!v.ok)throw Error('invalid-plan-snapshot');return {dataset,snapshot:v.snapshot,scope,at,referenceInstant,timeZone,sessionId,readMemory,clock,knowledge};}
+function episodePlanResources(episodes,options={}){return createPlanResources({referenceInstant:episodes.now(),timeZone:episodes.zone(),sessionId:episodes.state.sessionId,readMemory:()=>episodes.store.refresh(),...options});}
+function getPlanContext(resources,personal){let memory=null,view=null;if(personal){if(resources.dataset!=='public'||typeof resources.sessionId!=='string'||!resources.sessionId||resources.sessionId.length>100)throw Error('personal-context-required');try{view=resources.readMemory?.()??null;if(!view||view.error||!Number.isSafeInteger(view.version)||!Array.isArray(view.records)||view.records.length>200){view=null;memory={status:'unavailable',version:null,digest:null};}else{const raw=JSON.stringify(view.records);if(new TextEncoder().encode(raw).length>524288)throw Error('memory-size');memory={status:'available',version:view.version,digest:reasoningFingerprint(raw)};}}catch{view=null;memory={status:'unavailable',version:null,digest:null};}}
+ const context={dataset:resources.dataset,snapshotId:resources.snapshot.snapshotId,knowledgeVersion:resources.snapshot.knowledgeVersion,ruleVersion:resources.snapshot.ruleVersion,archiveVersion:reasoningFingerprint(resources.knowledge),operatorVersion,scope:resources.scope,at:resources.at,referenceInstant:resources.referenceInstant,timeZone:resources.timeZone,sessionId:personal?resources.sessionId:null,memory};return {context,view};}
+function makePlan(raw,resources,budget){const {sourceText,recognizedIntent,rawSpec}=sourceSpec(raw),b=planBudget(budget),{spec,order,personal}=validatePlanSpec(rawSpec,b);const {context,view}=getPlanContext(resources,personal);if((sourceText!==null&&spec.steps.some(s=>s.sourceSpan&&s.sourceSpan.end>sourceText.length))||(recognizedIntent!=='classification-and'&&spec.steps.some(s=>s.sourceSpan)))throw Error('invalid-source-span');const payload={schemaVersion:queryPlanSchemaVersion,plannerVersion,sourceText,recognizedIntent,steps:spec.steps,outputIds:spec.outputIds,context,budget:b};const plan=deepFreezeReasoning({...payload,fingerprint:makePlanFingerprint(payload)});planData(plan);return {plan,order,view};}
+function planQuery(raw,resources,budget={}){try{const {plan,order}=makePlan(raw,resources,budget);return {ok:true,plan,order};}catch(e){return {ok:false,error:String(e?.message||'invalid-plan').slice(0,120)};}}
+function validateQueryPlan(raw,resources){try{const plan=planData(raw);reasoningFields(plan,['schemaVersion','plannerVersion','sourceText','recognizedIntent','steps','outputIds','context','budget','fingerprint']);const {fingerprint,...payload}=plan;if(plan.schemaVersion!==queryPlanSchemaVersion||plan.plannerVersion!==plannerVersion||makePlanFingerprint(payload)!==fingerprint)throw Error('plan-version-or-fingerprint');const origin=plan.sourceText===null?{steps:plan.steps,outputIds:plan.outputIds}:plan.sourceText;const fresh=makePlan(origin,resources,plan.budget);if(!planEqual(plan.context,fresh.plan.context))return {ok:false,error:'stale-plan-context',stale:true};if(!planEqual(plan,fresh.plan))throw Error('source-plan-mismatch');return {ok:true,...fresh};}catch(e){return {ok:false,error:String(e?.message||'invalid-plan').slice(0,120)};}}
+return {isExplicitComposite, createPlanResources, episodePlanResources, getPlanContext, planQuery, validateQueryPlan};
+})();
+
+// reasoning/composition.js
+__modules["reasoning/composition.js"] = (() => {
+
+const states=Object.freeze({supported:[true,false],refuted:[false,true],unknown:[false,false],conflict:[true,true]});
+function combineEvidence(op,values){if(!Array.isArray(values)||!values.length||values.some(v=>!Object.hasOwn(states,v))||!['and','or','not'].includes(op)||(op==='not'&&values.length!==1))throw Error('invalid-composition');const bits=values.map(v=>states[v]);let t,f;if(op==='not'){[f,t]=bits[0];}else if(op==='and'){t=bits.every(x=>x[0]);f=bits.some(x=>x[1]);}else{t=bits.some(x=>x[0]);f=bits.every(x=>x[1]);}return t?(f?'conflict':'supported'):(f?'refuted':'unknown');}
+// Retain actual support/refutation witnesses, never fabricated proof IDs.
+function composeJudgments(op,parents){const status=combineEvidence(op,parents.map(x=>x.status));const support=op==='not'?parents[0].typedValue.opposition:parents.flatMap(x=>x.typedValue.support);const opposition=op==='not'?parents[0].typedValue.support:parents.flatMap(x=>x.typedValue.opposition);return {status,support:['supported','conflict'].includes(status)?support:[],opposition:['refuted','conflict'].includes(status)?opposition:[],inputs:parents.map(x=>({stepId:x.stepId,status:x.status,conflictDependent:x.conflictDependent})),unresolved:parents.flatMap(x=>x.unresolved),conflictDependent:parents.some(x=>x.status==='conflict'||x.conflictDependent)};}
+return {combineEvidence, composeJudgments};
+})();
+
+// reasoning/operators.js
+__modules["reasoning/operators.js"] = (() => {
+const {resolveEntity, reasoningEvidence} = __modules["reasoning/graph.js"];
+const {prove, replayProof} = __modules["reasoning/proof.js"];
+const {queryEpisodes, occurrence} = __modules["memory/query.js"];
+const {validateRecord} = __modules["memory/schema.js"];
+const {parseQuantity, quantityCalculate, quantityCompare} = __modules["reasoning/quantities.js"];
+const {composeJudgments} = __modules["reasoning/composition.js"];
+const {outputType} = __modules["reasoning/plan-schema.js"];
+const reasons=(...v)=>v.flat().filter(Boolean);
+function withheld(s,reason,state='withheld',extra={}){return {stepId:s.id,operator:s.operator,mode:s.mode,type:outputType(s),status:'unknown',executionState:state,complete:false,verified:false,typedValue:null,evidenceRefs:[],proof:null,unresolved:[reason],conflictDependent:false,...extra};}
+function completed(s,value,evidenceRefs=[],extra={}){return {stepId:s.id,operator:s.operator,mode:s.mode,type:outputType(s),status:'available',executionState:'completed',complete:true,verified:true,typedValue:value,evidenceRefs,proof:null,unresolved:[],conflictDependent:false,...extra};}
+function mergeRefs(groups){const map=new Map();for(const ref of groups.flat())map.set(JSON.stringify(ref),ref);return [...map.values()];}
+function evidenceForProof(p,snapshot){return [...new Set([p.positiveProof,p.negativeProof].filter(Boolean).flatMap(x=>[...x.evidenceIds,...x.conflictEvidenceIds]))].sort().map(id=>{const ev=reasoningEvidence(snapshot,id);return {kind:'proposition-evidence',id,version:ev.sourceVersion,locator:ev.locator,sourceRef:ev.sourceRef,provenance:ev.kind,reviewStatus:ev.reviewStatus,scope:p.query.scope,contextId:p.query.contextId,at:p.query.at};});}
+function lookup(s,resources,context){const key=s.inputs[0].literal.normalize('NFKC').trim().toLowerCase().replace(/\s+/gu,' ');const rows=resources.knowledge.filter(e=>[e.id,e.title,...e.aliases].some(a=>a.normalize('NFKC').trim().toLowerCase().replace(/\s+/gu,' ')===key));if(rows.length!==1)return withheld(s,rows.length?'ambiguous-knowledge-alias':'unknown-knowledge');const e=rows[0];return completed(s,{id:e.id,title:e.title,answer:e.answer,category:e.category},[{kind:'knowledge-entry',id:e.id,version:context.archiveVersion,locator:'src/modules/knowledge.js#'+e.id,provenance:'registered-description (not proposition proof)'}]);}
+function proveStep(s,resources,context,ledger){const x=s.inputs[0].literal,snapshot=resources.snapshot,a=resolveEntity(x.subject,snapshot),b=resolveEntity(x.object,snapshot);if(a.status!=='resolved'||b.status!=='resolved')return withheld(s,reasons(a.reason,b.reason).join(', ')||'unresolved-alias');const limits=ledger.proofLimits();if(!limits)return withheld(s,'shared-proof-budget');const q={predicateId:x.predicateId,typedArguments:[a.entity.id,b.entity.id],polarity:x.polarity??'positive',contextId:context.dataset,scope:context.scope,at:context.at};const p=prove(q,snapshot,limits,{clock:ledger.proofClock});ledger.chargeSearch(p.budgets?.used);if(!p.complete)return withheld(s,p.unresolved[0]||'incomplete-proof','withheld',{proof:p});if(ledger.expired())return withheld(s,'shared-time-budget');
+ const r=replayProof(p,snapshot,limits,{clock:ledger.proofClock});ledger.chargeReplay(r,limits);if(!r.ok||ledger.expired())return withheld(s,ledger.expired()?'shared-time-budget':r.reason||'proof-replay-failed','withheld',{proof:p});
+ const side=q.polarity==='negative'?p.negativeProof:p.positiveProof,opp=q.polarity==='negative'?p.positiveProof:p.negativeProof;const witness=(proof,polarity)=>proof?[{stepId:s.id,polarity,rootId:proof.rootId,premiseIds:proof.premiseIds,evidenceIds:proof.evidenceIds}]:[];const value={status:p.status,support:witness(side,q.polarity),opposition:witness(opp,q.polarity==='negative'?'positive':'negative'),query:q};return completed(s,value,evidenceForProof(p,snapshot),{status:p.status,proof:p,unresolved:p.unresolved,conflictDependent:p.conflictDependent});}
+const bookNumbers=Object.freeze({'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10});
+function bookQuantity(r){if(!occurrence(r)||r.status!=='active'||r.eventStatus!=='reported'||r.epistemicStatus!=='user_report'||r.polarity!=='positive'||r.modality.length||r.actor?.referent!=='user')throw Error('not-eligible-occurrence');
+ // No new semantic schema: accept only an already resolved completed report
+ // with the exact quantity role and a narrow whole-sentence grammar.
+ const m=/^(?:나는|저는)\s+(?:어제|오늘)\s+책을\s+([1-9]\d{0,5}|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*권\s+(?:읽었어|읽었어요|읽었습니다|읽었다)[.]?$/u.exec(r.originalText);const f=r.frameSnapshot,q=f?.roles?.quantity;
+ if(!m||f?.analysisStatus!=='resolved'||f.predicate?.lemma!=='읽다'||f.roles?.theme?.length!==1||f.roles.theme[0].lemma!=='책'||q?.length!==1||q[0].explicit!==true||r.originalText.slice(q[0].offset,q[0].end)!==q[0].text||q[0].text.replace(/\s/g,'')!==m[1]+'권'||!r.temporalAnchor.interval)throw Error('quantity-source-unresolved');
+ const value=Object.hasOwn(bookNumbers,m[1])?bookNumbers[m[1]]:m[1];return {quantity:parseQuantity({value,unitId:'권'}),span:{start:q[0].offset,end:q[0].end,text:q[0].text}};}
+function eventRef(r,span=null){return {kind:'user-report',id:r.id,revision:r.revision,sourceTurnId:r.sourceTurnId,origin:r.origin,provenance:'user_report (externally unverified)',referenceInstant:r.temporalAnchor.referenceInstant,timeZone:r.temporalAnchor.timeZone,interval:r.temporalAnchor.interval,sourceSpan:span};}
+function eventStep(s,view,context){if(!view||context.memory?.status!=='available')return withheld(s,'memory-unavailable');const f=s.inputs[0].literal;const filters=s.mode==='books'?{id:f.id,limit:1}:{...f,limit:f.limit??50};const rows=queryEpisodes(view.records,{...filters,occurrenceOnly:true});if(rows.reason==='invalid-filter'||rows.reason==='invalid-interval'||rows.reason==='invalid-text-filter')return withheld(s,rows.reason);if(!rows.matches.length)return withheld(s,'no-eligible-record');if(rows.total>filters.limit)return withheld(s,'record-list-truncated');const seen=new Set();for(const r of rows.matches){validateRecord(r);if(seen.has(r.id)||r.createdAt>context.referenceInstant||!occurrence(r))return withheld(s,'record-scope-or-time');seen.add(r.id);}
+ if(s.mode==='books'){const r=rows.matches[0];if(r.revision!==f.revision)return withheld(s,'stale-record-revision');const {quantity,span}=bookQuantity(r);return completed(s,quantity,[eventRef(r,span)]);}
+ return completed(s,rows.matches.map(r=>({id:r.id,revision:r.revision,eventStatus:r.eventStatus,when:r.temporalAnchor.resolvedDate,interval:r.temporalAnchor.interval,source:'사용자 발생 보고 · 외부 검증 없음'})),rows.matches.map(r=>eventRef(r)));}
+function quantityInputs(s,parents){const items=s.inputs.map((x,i)=>Object.hasOwn(x,'literal')?{value:parseQuantity(x.literal),refs:[{kind:'user-input',id:s.id+':'+i,version:'typed-literal-v1',value:x.literal,provenance:'explicit user input; not independently verified'}]}:{value:parents.get(x.stepId).typedValue,refs:parents.get(x.stepId).evidenceRefs});return items;}
+function checkRecordOverlap(a,b){const left=a.filter(x=>x.kind==='user-report'),right=b.filter(x=>x.kind==='user-report');for(const x of left)for(const y of right){if(x.id===y.id||x.sourceTurnId===y.sourceTurnId)throw Error('duplicate-record-lineage');if(!x.interval||!y.interval||x.interval.start<y.interval.end&&y.interval.start<x.interval.end)throw Error('possible-duplicate-event-overlap');}}
+function runPlanOperator(s,parents,resources,context,view,ledger){if(s.operator==='lookup')return lookup(s,resources,context);if(s.operator==='prove')return proveStep(s,resources,context,ledger);if(s.operator==='event-query')return eventStep(s,view,context);
+ const inputParents=s.inputs.filter(x=>Object.hasOwn(x,'stepId')).map(x=>parents.get(x.stepId));if(s.operator==='compose'&&s.mode==='list'){const complete=inputParents.every(x=>x.complete&&x.verified);const value=inputParents.map(x=>({stepId:x.stepId,type:x.type,status:x.status,complete:x.complete,verified:x.verified,unresolved:x.unresolved}));return completed(s,value,mergeRefs(inputParents.filter(x=>x.complete&&x.verified).map(x=>x.evidenceRefs)),{complete,verified:complete,executionState:complete?'completed':'withheld',status:complete?'available':'unknown',unresolved:inputParents.flatMap(x=>x.unresolved),conflictDependent:inputParents.some(x=>x.conflictDependent||x.status==='conflict')});}
+ if(inputParents.some(x=>!x.complete||!x.verified))return withheld(s,'incomplete-dependency','skipped');
+ if(s.operator==='compose'){const value=composeJudgments(s.mode,inputParents);return completed(s,value,mergeRefs(inputParents.map(x=>x.evidenceRefs)),{status:value.status,unresolved:value.unresolved,conflictDependent:value.conflictDependent});}
+ const [a,b]=quantityInputs(s,parents);if(s.operator==='calculate'){checkRecordOverlap(a.refs,b.refs);const value=quantityCalculate(s.mode,a.value,b.value);return completed(s,value,mergeRefs([a.refs,b.refs]));}if(s.operator==='compare'){const value=quantityCompare(s.mode,a.value,b.value);return completed(s,value,mergeRefs([a.refs,b.refs]),{status:value.status});}throw Error('unregistered-operator');}
+return {withheld, runPlanOperator};
+})();
+
+// reasoning/executor.js
+__modules["reasoning/executor.js"] = (() => {
+const {validateQueryPlan, getPlanContext} = __modules["reasoning/query-plan.js"];
+const {planEqual, reportBytes, makePlanFingerprint} = __modules["reasoning/plan-schema.js"];
+const {deepFreezeReasoning, safeReasoningData} = __modules["reasoning/schema.js"];
+const {runPlanOperator, withheld} = __modules["reasoning/operators.js"];
+const realNow=()=>globalThis.performance?.now()??Date.now();
+function ledgerFor(b,clock,start,started){let nodes=0,attempts=0,proofCalls=0,eventCalls=0;let searchNodes=0,searchAttempts=0,replayNodes=0,replayAttempts=0,recheckNodes=0,recheckAttempts=0,reservedNodes=0,reservedAttempts=0;const elapsed=()=>Math.max(0,realNow()-started,clock()-start);const expired=()=>elapsed()>=b.maxMillis;
+ function charge(u){nodes+=u?.nodes??0;attempts+=u?.attempts??0;}
+ return {elapsed,expired,proofClock:()=>expired()?start+1000000:clock(),proofLimits(){if(expired()||proofCalls>=b.maxProves)return null;const maxNodes=Math.min(500,Math.floor((b.maxNodes-nodes)/3)),maxAttempts=Math.min(2000,Math.floor((b.maxAttempts-attempts)/3)),maxMillis=Math.min(150,Math.floor(b.maxMillis/3));if(maxNodes<1||maxAttempts<1||maxMillis<1)return null;proofCalls++;return {maxDepth:8,maxNodes,maxAttempts,maxMillis};},event(){eventCalls++;},chargeSearch(u){charge(u);searchNodes+=u?.nodes??0;searchAttempts+=u?.attempts??0;},chargeReplay(r,limits){if(r.ok){const a=r.replayBudget.used,z=r.searchBudget.used;charge(a);charge(z);replayNodes+=a.nodes;replayAttempts+=a.attempts;recheckNodes+=z.nodes;recheckAttempts+=z.attempts;}else{const reserve={nodes:limits.maxNodes*2,attempts:limits.maxAttempts*2};charge(reserve);reservedNodes+=reserve.nodes;reservedAttempts+=reserve.attempts;}},stats(){return {nodes,attempts,proofCalls,eventCalls,searchNodes,searchAttempts,replayNodes,replayAttempts,recheckNodes,recheckAttempts,reservedNodes,reservedAttempts};}};}
+const delta=(after,before)=>Object.fromEntries(Object.keys(after).map(k=>[k,after[k]-before[k]]));
+function reportPayload(report){const {fingerprint,elapsedMs,...payload}=report;return payload;}
+function executeQueryPlan(rawPlan,resources){const started=realNow(),clock=resources.clock,start=clock();const checked=validateQueryPlan(rawPlan,resources);if(!checked.ok)return {ok:false,error:checked.error,stale:!!checked.stale};const {plan,order,view}=checked,b=plan.budget,ledger=ledgerFor(b,clock,start,started),steps=new Map(plan.steps.map(s=>[s.id,s])),results=new Map();
+ for(const id of order){const s=steps.get(id),before=ledger.stats();let r;try{if(ledger.expired())r=withheld(s,'shared-time-budget','skipped');else{if(s.operator==='event-query')ledger.event();r=runPlanOperator(s,results,resources,plan.context,view,ledger);if(ledger.expired())r=withheld(s,'shared-time-budget');}}catch(e){r=withheld(s,String(e?.message||'operator-error').slice(0,120),'failed');}results.set(id,{...r,dependencyIds:s.inputs.filter(x=>Object.hasOwn(x,'stepId')).map(x=>x.stepId),usage:delta(ledger.stats(),before)});}
+ // Never display a plan built against a replaced store, even if revision numbers
+ // were reused. Independent public results can be requested in a separate plan.
+ if(plan.context.memory!==null){const current=getPlanContext(resources,true).context;if(!planEqual(current,plan.context))return {ok:false,error:'stale-plan-context',stale:true};}
+ const stepResults=[...results.values()],outputResults=plan.outputIds.map(id=>results.get(id)),complete=stepResults.every(x=>x.complete&&x.verified),usable=stepResults.some(x=>x.complete&&x.verified),answerScope=complete?'complete':usable?'partial':'withheld';const output=outputResults.length===1?outputResults[0]:null,aggregateStatus=output&&['judgment','comparison'].includes(output.type)?output.status:null;
+ const payload={ok:true,schemaVersion:'1.0',plan,contextFingerprint:makePlanFingerprint(plan.context),stepResults,outputIds:plan.outputIds,aggregateStatus,complete,verified:complete,answerScope,unresolved:stepResults.filter(x=>x.unresolved.length).map(x=>({stepId:x.stepId,reasons:x.unresolved})),conflictDependent:stepResults.some(x=>x.conflictDependent||x.status==='conflict'),skipped:stepResults.filter(x=>x.executionState==='skipped').map(x=>x.stepId),failed:stepResults.filter(x=>x.executionState==='failed').map(x=>x.stepId),usage:ledger.stats()};
+ try{safeReasoningData(payload,{bytes:reportBytes-512,items:30000,depth:16});const fingerprint=makePlanFingerprint(payload);const elapsedMs=Math.ceil(ledger.elapsed());if(ledger.expired()&&complete)return {ok:false,error:'shared-time-budget',stale:false};return deepFreezeReasoning({...payload,fingerprint,elapsedMs});}catch{return {ok:false,error:'report-size-or-structure',stale:false};}}
+return {reportPayload, executeQueryPlan};
+})();
+
+// reasoning/plan-verification.js
+__modules["reasoning/plan-verification.js"] = (() => {
+const {safeReasoningData, reasoningFields} = __modules["reasoning/schema.js"];
+const {reportBytes, planEqual, makePlanFingerprint} = __modules["reasoning/plan-schema.js"];
+const {executeQueryPlan, reportPayload} = __modules["reasoning/executor.js"];
+function replayQueryPlan(raw,resources){const now=()=>globalThis.performance?.now()??Date.now();const realStart=now(),tick=resources.clock();const elapsed=()=>Math.max(now()-realStart,resources.clock()-tick,0);try{const report=safeReasoningData(raw,{bytes:reportBytes,items:30000,depth:16});reasoningFields(report,['ok','schemaVersion','plan','contextFingerprint','stepResults','outputIds','aggregateStatus','complete','verified','answerScope','unresolved','conflictDependent','skipped','failed','usage','fingerprint','elapsedMs']);if(report.ok!==true||report.schemaVersion!=='1.0'||!Number.isSafeInteger(report.elapsedMs)||report.elapsedMs<0||report.elapsedMs>1000000||makePlanFingerprint(reportPayload(report))!==report.fingerprint)return {ok:false,status:'invalid',reason:'report-fingerprint-or-schema'};
+ // Rebuild the canonical source plan, independently execute every operation,
+ // and invoke PR #6 proof replay for each regenerated proof. Compare the full
+ // regenerated proof DAG (not merely the judgment), operands and lineage.
+ const max=report.plan.budget?.maxMillis;if(!Number.isSafeInteger(max)||max<1||max>500)return {ok:false,status:'invalid',reason:'invalid-replay-budget'};if(elapsed()>=max)return {ok:false,status:'incomplete',reason:'replay-time-budget'};const fresh=executeQueryPlan(report.plan,{...resources,clock:()=>elapsed()>=max?tick+1000000:resources.clock()});if(!fresh.ok)return {ok:false,status:fresh.stale?'stale':'incomplete',reason:fresh.error};if(!fresh.complete||!report.complete)return {ok:false,status:'incomplete',reason:'incomplete-plan',usage:fresh.usage};if(!planEqual(reportPayload(report),reportPayload(fresh)))return {ok:false,status:'invalid',reason:'canonical-execution-mismatch',usage:fresh.usage};if(elapsed()>=max)return {ok:false,status:'incomplete',reason:'replay-time-budget',usage:fresh.usage};return {ok:true,status:'verified',judgment:fresh.aggregateStatus,usage:fresh.usage,elapsedMs:Math.ceil(elapsed())};}catch{return {ok:false,status:'invalid',reason:'invalid-report'};}}
+return {replayQueryPlan};
+})();
+
+// modules/compositional-reasoning.js
+__modules["modules/compositional-reasoning.js"] = (() => {
+const {result, exact} = __modules["core/text.js"];
+const {planQuery, episodePlanResources, validateQueryPlan, isExplicitComposite} = __modules["reasoning/query-plan.js"];
+const {executeQueryPlan} = __modules["reasoning/executor.js"];
+const {replayQueryPlan} = __modules["reasoning/plan-verification.js"];
+function isCompositeFollowup(input){return exact(input,['왜','왜 그래','근거','근거는','어떻게 알았어','추론 과정','근거 보여줘']);}
+const stateLabel={supported:'지지',refuted:'반박',unknown:'판단 유보 (unknown)',conflict:'상충 (conflict)',available:'확인된 결과'};
+function brief(r){const v=r.typedValue;if(!r.complete||!r.verified)return `${r.stepId} · ${r.operator}: 유보 (${r.unresolved.join(', ')})`;if(r.type==='quantity')return `${r.stepId}: ${v.value} ${v.unitId==='1'?'(무차원)':v.unitId}${r.evidenceRefs.some(x=>x.kind==='user-report')?' · 사용자 보고 기반 계산 (외부 검증 없음)':' · 명시적 입력 기반 계산'}`;
+ if(r.type==='knowledge')return `${r.stepId}: ${v.title}\n${v.answer}`;
+ if(r.type==='events')return `${r.stepId}: ${v.length}개 선택/조회된 발생 보고 (외부 검증 없음) · ${v.map(x=>`${x.id} r${x.revision} ${x.when??'날짜 미확정'}`).join(', ')}`;
+ if(r.type==='comparison')return `${r.stepId}: ${v.left.value} ${v.left.unitId} ${v.op} ${v.right.value} ${v.right.unitId} → ${stateLabel[r.status]} (${r.status}; 정확 유리수 비교)`;
+ if(r.type==='judgment')return `${r.stepId}: ${stateLabel[r.status]} (${r.status})${r.status==='unknown'?' · 등록된 지지·반박 증명 없음; 거짓이 아님':''}${r.conflictDependent?' · 충돌 전제 포함; 단정 유보':''}`;
+ return `${r.stepId}: 구조적 결과 (${v.length}개 단계; 논리 진리값 없음)`;}
+function queryPlanSummary(report){if(!report.ok)return `복합 질의 유보: ${report.error}`;const byId=new Map(report.stepResults.map(x=>[x.stepId,x]));const outputs=report.outputIds.map(id=>byId.get(id));const visible=report.stepResults.filter(r=>outputs.includes(r)||r.type!=='list');const headline=report.answerScope==='complete'?'복합 질의 실행 완료':report.answerScope==='partial'?'부분 답변 · 전체 결론 유보':'복합 질의 판단 유보';return [headline+(report.plan.context.dataset==='sandbox'?' · 가상 실험 전용':''),...visible.map(brief),...(report.conflictDependent?['상충 또는 충돌 의존 근거가 있습니다.']:[]),...(report.plan.context.memory?['개인 기억은 사용자 보고입니다. 삭제·수정 후 과거 대화 화면/외부 사본은 자동 삭제되지 않습니다.']:[])].join('\n\n');}
+function queryPlanTrace(report){if(!report?.ok)return ['질문 계획을 확정하지 못했습니다.'];return [`계획 ${report.plan.fingerprint.slice(0,16)} · ${report.answerScope} · ${report.verified?'단계 검증 완료':'전체 결론 유보'}`, ...report.stepResults.map(r=>`${r.stepId} · ${r.operator}/${r.mode} · ${r.status} · ${r.executionState} · ${r.verified?'verified':'unverified'}${r.evidenceRefs.length?' · 근거 '+r.evidenceRefs.map(e=>e.id).join(', '):''}${r.unresolved.length?' · '+r.unresolved.join(', '):''}`),`탐색/증명 재실행 합계: ${report.usage.nodes} nodes / ${report.usage.attempts} attempts`];}
+function planResourcesForReport(episodes,report){const c=report.plan.context;return episodePlanResources(episodes,{dataset:c.dataset,scope:c.scope,at:c.at,referenceInstant:c.referenceInstant,timeZone:c.timeZone});}
+function currentQueryReport(episodes,report){if(!report?.ok)return false;try{return validateQueryPlan(report.plan,planResourcesForReport(episodes,report)).ok;}catch{return false;}}
+function response(r){const certainty=r.ok&&r.complete&&!r.conflictDependent&&!r.stepResults.some(x=>x.status==='unknown'||x.status==='conflict');return result(queryPlanSummary(r),'composition.'+(r.ok?r.answerScope:'invalid'),queryPlanTrace(r),{module:'composition',confidence:certainty?'derived':'unknown',unknown:!certainty,queryPlan:r.ok?r:null});}
+function compositionalRule(input,episodes,metadata={}){if(!isExplicitComposite(input))return null;try{const resources=episodePlanResources(episodes,{...(metadata.referenceInstant?{referenceInstant:metadata.referenceInstant}:{}),...(metadata.timeZone?{timeZone:metadata.timeZone}:{})}),p=planQuery(input,resources);return response(p.ok?executeQueryPlan(p.plan,resources):p);}catch{return response({ok:false,error:'plan-resource-unavailable'});}}
+function compositionalFollowup(episodes,report){if(!currentQueryReport(episodes,report))return result('이전 복합 질의의 입력 영역 또는 개인 기록이 변경되었습니다. 결과를 다시 조회해 주세요.','composition.stale',['stale-plan-context'],{module:'composition',confidence:'unknown',unknown:true});const replay=replayQueryPlan(report,planResourcesForReport(episodes,report));if(!replay.ok)return result('이전 복합 질의의 전체 계획 재검증을 완료하지 못했습니다. 다시 조회해 주세요.','composition.replay-withheld',[replay.status+' · '+(replay.reason??'')],{module:'composition',confidence:'unknown',unknown:true});const certainty=!report.conflictDependent&&!report.stepResults.some(x=>x.status==='unknown'||x.status==='conflict');return result(`${queryPlanSummary(report)}\n\n전체 계획 재실행: ${replay.status}${replay.reason?' · '+replay.reason:''}`,'dialogue.explain',queryPlanTrace(report),{module:'composition',confidence:certainty?'derived':'unknown',queryPlan:report,unknown:!certainty});}
+return {isCompositeFollowup, queryPlanSummary, queryPlanTrace, planResourcesForReport, currentQueryReport, compositionalRule, compositionalFollowup};
+})();
+
 // core/engine.js
 __modules["core/engine.js"] = (() => {
 const {modules, entries} = __modules["modules/registry.js"];
@@ -2971,6 +3187,7 @@ const {vocabularyRule} = __modules["modules/korean-vocabulary.js"];
 const {nlgRule, nlgTarget, nlgDialogue} = __modules["modules/korean-nlg.js"];
 const {logicRule, isExplicitReasoning} = __modules["modules/logic.js"];
 const {EpisodicMemory, isEpisodeCommand} = __modules["modules/episodic-memory.js"];
+const {compositionalRule, compositionalFollowup, isCompositeFollowup} = __modules["modules/compositional-reasoning.js"];
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
@@ -2979,10 +3196,17 @@ class Engine{
  async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return r;}
  respond(raw,metadata={}){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();return this.respondLegacy(raw);}
  if(isEpisodeCommand(input)){const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
- this.episodes.invalidate();const r=this.respondLegacy(raw);this.ctx.dialogueState.track(input,r,turnId);return r;}
- respondLegacy(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
+ this.episodes.invalidate();const r=this.respondLegacy(raw,metadata);this.ctx.dialogueState.track(r.module==='composition'?'[복합 질의]':input,r,turnId);return r;}
+ respondLegacy(raw,metadata={}){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);
+ // Explicit linguistic analysis remains first; a compound query cannot fall
+ // through to a partial legacy match or an automatically saved proposal.
+ if(target===null&&!r&&!/^학습\s*제안\s*[:：]/.test(input)){
+  const prior=this.ctx.lastResult?.queryPlan;
+  if(prior&&isCompositeFollowup(input)){r=compositionalFollowup(this.episodes,prior);if(r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;}
+  r=compositionalRule(input,this.episodes,metadata);if(r){this.ctx.lastResult=r;this.ctx.topic=null;return r;}
+ }
  if(target===null&&!r&&isExplicitReasoning(input))r=logicRule(input);
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}
  if(target===null&&!r)for(const mod of modules){if(!mod.run)continue;try{r=mod.run(input,this.ctx);if(r)break;}catch{r=result('모듈 처리 중 오류가 발생했습니다. 현재 질문의 응답을 확정하지 않습니다.','core.module-error',[mod.id],{module:mod.id,confidence:'unknown'});break;}}
@@ -3210,6 +3434,39 @@ function initReasoningUI(root,traceRoot,growthRoot){
 return {initReasoningUI};
 })();
 
+// ui/query-plan-lab.js
+__modules["ui/query-plan-lab.js"] = (() => {
+const {episodePlanResources, planQuery} = __modules["reasoning/query-plan.js"];
+const {outputType} = __modules["reasoning/plan-schema.js"];
+const {executeQueryPlan} = __modules["reasoning/executor.js"];
+const {replayQueryPlan} = __modules["reasoning/plan-verification.js"];
+const {queryPlanSummary, queryPlanTrace, currentQueryReport} = __modules["modules/compositional-reasoning.js"];
+const ref=stepId=>({stepId,outputPort:'value'});
+const lit=literal=>({literal});
+const step=(id,operator,mode,inputs)=>({id,operator,mode,inputs});
+const typed=(steps,outputIds)=>'복합 질의: '+JSON.stringify({steps,outputIds},null,2);
+const example=Object.freeze({classification:'고래와 참새는 둘 다 척추동물인가?',knowledge:typed([step('a','lookup','entry',[lit('llm')]),step('b','lookup','entry',[lit('symbolic')]),step('answer','compose','list',[ref('a'),ref('b')])],['answer']),quantity:typed([step('sum','calculate','add',[lit({value:'1',unitId:'m'}),lit({value:'50',unitId:'cm'})]),step('compare','compare','eq',[ref('sum'),lit({value:'150',unitId:'cm'})]),step('answer','compose','list',[ref('sum'),ref('compare')])],['answer']),mixed:typed([step('a','lookup','entry',[lit('graph')]),step('b','calculate','mul',[lit({value:'7',unitId:'1'}),lit({value:'3',unitId:'1'})]),step('answer','compose','list',[ref('a'),ref('b')])],['answer']),partial:typed([step('a','lookup','entry',[lit('llm')]),step('b','calculate','add',[lit({value:'1',unitId:'m'}),lit({value:'2',unitId:'kg'})]),step('answer','compose','list',[ref('a'),ref('b')])],['answer']),unknown:'고래와 참새는 둘 다 조류인가?',conflict:typed([step('a','prove','judgment',[lit({subject:'A',object:'B',predicateId:'is_a'})]),step('b','prove','judgment',[lit({subject:'A',object:'C',predicateId:'is_a'})]),step('answer','compose','and',[ref('a'),ref('b')])],['answer'])});
+function node(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;}
+function initQueryPlanUI(root,traceRoot,getEngine,onAction){const $=id=>root.querySelector('#'+id);const input=$('planInput'),dataset=$('planDataset'),scope=$('planScope'),at=$('planAt');let plan=null,report=null,selection=null,selectedView=null;const status=t=>{$('planStatus').textContent=t;};const output=$('planOutput');const traceBox=node('pre','입력을 기다리는 중');traceBox.id='queryPlanTraceOutput';traceBox.className='episode-preview';const title=node('h4','복합 질문 계획 / Query Plan');traceRoot.append(title,traceBox);
+ function clear(t='입력을 기다리는 중'){plan=null;report=null;$('planRun').disabled=true;$('planReplay').disabled=true;output.textContent=t;$('planDetails').textContent='';status('');}
+ function clearSelection(){selection=null;selectedView=null;$('planMemoryChoices').replaceChildren();$('planUseMemory').disabled=true;}
+ function reset(){clearSelection();dataset.value='public';scope.value='default';at.value='';$('planExample').value='classification';input.value=example.classification;clear();}
+ function resources(pinned=null){const v=at.value.trim();if(v&&!/^-?\d{1,16}$/.test(v))throw Error('invalid-time');const options={dataset:dataset.value,scope:scope.value,at:v?Number(v):null};if(pinned){options.referenceInstant=pinned.referenceInstant;options.timeZone=pinned.timeZone;}return episodePlanResources(getEngine().episodes,options);}
+ function planView(p){return [`${p.recognizedIntent} · ${p.context.dataset}/${p.context.scope} · at=${p.context.at??'null'}`,`기준 시각 ${p.context.referenceInstant} (${p.context.timeZone})`,`계획 fingerprint: ${p.fingerprint}`,...p.steps.map(s=>`${s.id} | ${s.operator}/${s.mode} → ${outputType(s)} | ${s.inputs.map(x=>x.stepId?'← '+x.stepId+':value':JSON.stringify(x.literal)).join(' · ')}`),`출력: ${p.outputIds.join(', ')} · 제한: ${JSON.stringify(p.budget)}`].join('\n');}
+ function validate(){onAction();clear();try{const r=planQuery(input.value,resources());if(!r.ok){status('계획 검증 실패 · '+r.error);return;}plan=r.plan;output.textContent=planView(plan);$('planDetails').textContent=JSON.stringify(plan,null,2);$('planRun').disabled=false;status('계획 검증 완료 · 실행 가능');}catch(e){status('계획 검증 실패 · '+e.message);}}
+ function run(){if(!plan)return;onAction();try{report=executeQueryPlan(plan,resources(plan.context));if(!report.ok){const error=report.error;clear();status('실행 유보 · '+error);return;}output.textContent=queryPlanSummary(report)+'\n\n'+queryPlanTrace(report).join('\n');$('planDetails').textContent=JSON.stringify(report,null,2);$('planReplay').disabled=false;status('실행: '+report.answerScope+' · '+report.elapsedMs+' ms');}catch{clear();status('실행 유보 · resource-error');}}
+ function replay(){if(!report)return;onAction();try{const v=replayQueryPlan(report,resources(report.plan.context));if(v.status==='stale'){clear('개인 기록 또는 범위 변경 · stale');clearSelection();status('재실행: stale · '+v.reason);return;}status('재실행: '+v.status+(v.reason?' · '+v.reason:''));}catch{clear();status('재실행: invalid');}}
+ $('planValidate').addEventListener('click',validate);$('planRun').addEventListener('click',run);$('planReplay').addEventListener('click',replay);
+ for(const control of [input,dataset,scope,at])control.addEventListener('input',()=>{clear();if(control!==input)clearSelection();});
+ $('planExample').addEventListener('change',()=>{clearSelection();const key=$('planExample').value;dataset.value=key==='conflict'?'sandbox':'public';scope.value='default';at.value='';input.value=example[key];clear();});
+ $('planMemoryRefresh').addEventListener('click',()=>{onAction();clear();clearSelection();dataset.value='public';scope.value='default';at.value='';const e=getEngine().episodes,v=e.store.refresh();if(v.error){status('기억 조회 오류 · 기존 캐시 사용 안 함');return;}selectedView={version:v.version,ticket:e.store.snapshotTicket(),sessionId:e.state.sessionId};selection=new Map();for(const r of v.records.filter(r=>r.origin==='local'&&r.occurrenceEligible)){const label=node('label');label.className='plan-record';const cb=node('input');cb.type='checkbox';cb.setAttribute('aria-label','계획 기억 선택 '+r.id);cb.addEventListener('change',()=>{clear();if(cb.checked&&selection.size>=2){cb.checked=false;status('두 기록만 선택할 수 있습니다.');return;}if(cb.checked)selection.set(r.id,r.revision);else selection.delete(r.id);$('planUseMemory').disabled=selection.size!==2;});label.append(cb,node('span',`${r.originalText} · ${r.id} r${r.revision}`));$('planMemoryChoices').append(label);}status('사용자 보고 중 선택할 두 기록을 확인하세요.');});
+ $('planUseMemory').addEventListener('click',()=>{if(!selection||selection.size!==2||!selectedView)return;const e=getEngine().episodes;e.store.refresh();let ticket;try{ticket=e.store.snapshotTicket();}catch{clearSelection();clear();status('기억 조회 오류');return;}if(e.state.sessionId!==selectedView.sessionId||ticket.version!==selectedView.version||ticket.stamp!==selectedView.ticket.stamp){clearSelection();clear();status('기억 선택 stale · 다시 선택하세요.');return;}const rows=[...selection].map(([id,revision],i)=>step('r'+(i+1),'event-query','books',[lit({id,revision})]));input.value=typed([...rows,step('sum','calculate','add',rows.map(x=>ref(x.id)))],['sum']);clear();status('선택 기록의 합산 계획 입력 완료 · 검증 버튼을 누르세요.');});
+ function render(r){if(!r?.queryPlan){traceBox.textContent='입력을 기다리는 중';return;}const p=r.queryPlan;if(!currentQueryReport(getEngine().episodes,p)){traceBox.textContent='이전 계획은 stale · 다시 조회하세요.';return false;}traceBox.textContent=queryPlanTrace(p).join('\n');}
+ function invalidatePersonal(){if(plan?.context.memory||selectedView){clear('기억 변경 · 이전 개인 계획 stale');clearSelection();status('기억 변경 · 다시 조회하세요.');}if(getEngine().ctx.lastResult?.queryPlan?.plan.context.memory)getEngine().ctx.lastResult=null;traceBox.textContent='입력을 기다리는 중';}
+ reset();return {reset,render,invalidatePersonal};}
+return {initQueryPlanUI};
+})();
+
 // app.js
 __modules["app.js"] = (() => {
 const {Engine} = __modules["core/engine.js"];
@@ -3225,7 +3482,9 @@ const {createBrowserAdapter} = __modules["memory/adapter.js"];
 const {EPISODE_KEY} = __modules["memory/schema.js"];
 const {initMemoryUI} = __modules["ui/memory-lab.js"];
 const {initReasoningUI} = __modules["ui/reasoning-lab.js"];
-let nlgUi=null,memoryUi=null,reasoningUi=null;
+const {initQueryPlanUI} = __modules["ui/query-plan-lab.js"];
+const {currentQueryReport} = __modules["modules/compositional-reasoning.js"];
+let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null;
 const episodeStore=new EpisodeStore(createBrowserAdapter());
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const prefix='logos01.v1.';let storageOK=true;function read(key,fallback){try{const d=localStorage.getItem(prefix+key);return d?JSON.parse(d):fallback;}catch{storageOK=false;return fallback;}}function save(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}catch{storageOK=false;return false;}}
@@ -3235,7 +3494,7 @@ try{legacyStamp=localStorage.getItem(prefix+'memory');const raw=legacyStamp===nu
 async function saveLegacy(value){try{if(!legacyValid)throw Error('legacy-storage-invalid');const write=()=>{if(localStorage.getItem(prefix+'memory')!==legacyStamp)throw Error('legacy-stale');const raw=JSON.stringify(value);localStorage.setItem(prefix+'memory',raw);legacyStamp=raw;};if(navigator.locks?.request)await navigator.locks.request(prefix+'memory',write);else write();return true;}catch{storageOK=false;return false;}}
 let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore}),chat=[],working=false,generation=0,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length;$('relationCount').textContent=relations.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
-function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();});
+function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();});
 function renderSemantics(frame) {
  const list=$('semanticList');
  list.replaceChildren();
@@ -3257,21 +3516,22 @@ $('copySemantics').addEventListener('click',async()=>{
   toast('선택한 JSON을 기기의 복사 기능으로 복사할 수 있습니다.');
  }
 });
-function trace(r){reasoningUi?.render(r?.reasoning);nlgUi?.render(r?.generation);renderSemantics(r?.semantics);const area=$('morphList');area.replaceChildren();const lines=r?.morphology?morphologyLines(r.morphology):[];for(const line of lines)area.append(el('li','',line));if(!lines.length)area.append(el('li','','분석 후보 없음')); const labels={derived:'DERIVED',curated:'CURATED',rule:'RULE MATCH',unknown:'UNKNOWN'};$('traceStatus').textContent=r?labels[r.confidence]||'RESULT':'READY';$('ruleId').textContent=r?.rule||'—';$('sourceId').textContent=r?(modules.find(m=>m.id===r.module)?.source||'src/core/engine.js'):'—';$('traceList').replaceChildren();for(const s of r?(r.trace.length?r.trace:['등록된 대화 규칙']):['입력을 기다리는 중'])$('traceList').append(el('li','',s));}
+function trace(r){if(queryPlanUi?.render(r)===false)r={...r,queryPlan:null,confidence:'unknown',rule:'composition.stale',trace:['기록 또는 범위가 변경되었습니다. 이전 근거를 다시 조회하세요.']};reasoningUi?.render(r?.reasoning);nlgUi?.render(r?.generation);renderSemantics(r?.semantics);const area=$('morphList');area.replaceChildren();const lines=r?.morphology?morphologyLines(r.morphology):[];for(const line of lines)area.append(el('li','',line));if(!lines.length)area.append(el('li','','분석 후보 없음')); const labels={derived:'DERIVED',curated:'CURATED',rule:'RULE MATCH',unknown:'UNKNOWN'};$('traceStatus').textContent=r?labels[r.confidence]||'RESULT':'READY';$('ruleId').textContent=r?.rule||'—';$('sourceId').textContent=r?(modules.find(m=>m.id===r.module)?.source||'src/core/engine.js'):'—';$('traceList').replaceChildren();for(const s of r?(r.trace.length?r.trace:['등록된 대화 규칙']):['입력을 기다리는 중'])$('traceList').append(el('li','',s));}
 function renderKnowledge(q=''){const root=$('knowledgeList');root.replaceChildren();for(const e of entries.filter(e=>[e.title,...e.aliases,e.category].some(v=>v.toLowerCase().includes(q.toLowerCase())))){const b=el('button','',e.title);b.addEventListener('click',()=>submit(e.aliases[0]));root.append(b);}if(!root.children.length)root.append(el('p','micro','검색 결과 없음'));}for(const m of modules){const e=el('div','module-card');e.append(el('strong','',m.name),el('small','',`${m.description} · v${m.version}`),el('code','',m.source));$('moduleList').append(e);}renderKnowledge();$('searchKnowledge').addEventListener('input',e=>renderKnowledge(e.target.value));
 function renderVocabulary(q=''){const root=$('vocabList');root.replaceChildren();if(!q.trim()){root.append(el('p','micro','단어를 입력하여 검색하세요.'));return;}const rows=vocabularySearch(q,30);for(const e of rows){const b=el('button','',`${e.word} · ${e.pos} · ${e.level}`);b.addEventListener('click',()=>submit('단어: '+e.word));root.append(b);}if(!rows.length)root.append(el('p','micro','일치하는 표제어 없음'));}renderVocabulary();$('searchVocab').addEventListener('input',e=>renderVocabulary(e.target.value));
 function updateProposals(){const root=$('proposalList');root.replaceChildren();$('proposalCount').textContent=proposals.length;if(!proposals.length)root.append(el('p','micro','아직 저장된 제안이 없습니다.'));for(const p of [...proposals].reverse()){const e=el('div','proposal');e.append(el('div','',p.question));const b=el('button','','삭제');b.addEventListener('click',()=>{proposals=proposals.filter(x=>x.id!==p.id);const ok=save('proposals',proposals);updateProposals();if(!ok)toast('저장소 오류 · 세션에서만 삭제');});e.append(b);root.append(e);}}
 function addProposal(q){if(proposals.some(p=>p.question===q)){toast('이미 저장된 학습 제안입니다.');showTab('growth');return;}if(proposals.length>=100){toast('제안 100개 한도에 도달했습니다.');return;}proposals.push({id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`,question:q,createdAt:new Date().toISOString(),release,status:'proposed'});const ok=save('proposals',proposals);updateProposals();updateMemory();showTab('growth');toast(ok?'학습 제안 로컬 저장 완료':'저장소 오류 · 이번 세션에만 보관');}
 function appendMessage(role,text,r){welcome.remove();const msg=el('article','msg '+role),meta=el('div','msg-meta');if(role==='ai')meta.append(el('span','msg-icon','◈'));meta.append(el('span','',role==='ai'?'LOGOS-01 / '+(r?.confidence||'rule').toUpperCase():'YOU'));msg.append(meta,el('div','bubble',text));if(r){const tools=el('div','msg-tools');const b=el('button','','추론 근거');b.addEventListener('click',()=>{trace(r);showTab('trace');});tools.append(b);for(const title of r.related||[]){const c=el('button','',title+' ↗');c.addEventListener('click',()=>submit(entries.find(e=>e.title===title)?.aliases[0]||title));tools.append(c);}if(r.unknown&&r.proposal){const c=el('button','','+ 학습 제안 저장');c.addEventListener('click',()=>addProposal(r.proposal));tools.append(c);}msg.append(tools);}$('messages').append(msg);$('messages').scrollTop=$('messages').scrollHeight;}
-function submit(raw){const input=String(raw).trim();if(!input||input.length>1200||working)return;working=true;const metadata={referenceInstant:new Date().toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};if(!/^기억\s*(?:승인|취소)\s*[:：]/u.test(input)){engine.episodes.invalidate();memoryUi?.render();}const ticket=++generation;$('question').value='';appendMessage('user',input);chat.push({role:'user',text:input});setState('thinking','PROCESSING · 규칙 선택');$('chatForm').querySelector('button').disabled=true;setTimeout(async()=>{if(ticket!==generation)return;const active=engine,before=JSON.stringify(active.ctx.memory);const r=await active.respondAsync(input,metadata);if(ticket!==generation)return;if(before!==JSON.stringify(active.ctx.memory)){const ok=await saveLegacy(active.ctx.memory);if(!ok)r.text+='\n저장소 오류 또는 다른 탭 변경 · 현재 세션에서만 기억합니다.';}else if(r.rule==='memory.set'){let persisted=false;try{persisted=legacyValid&&localStorage.getItem(prefix+'memory')===legacyStamp&&JSON.stringify(JSON.parse(legacyStamp??'{}'))===before;}catch{}if(!persisted)r.text+='\n지속 저장을 확인하지 못했습니다 · 현재 세션 전용';}if(ticket!==generation)return;appendMessage('ai',r.text,r);chat.push({role:'assistant',...r});trace(r);showTab(r.memoryPreview?'memory':'trace');memoryUi?.render();updateMemory();setState(r.unknown?'unknown':'speaking',r.unknown?'KNOWLEDGE GAP · 학습 필요':'RESPONSE READY · 응답 완료');stateTimer=setTimeout(()=>setState('idle','STANDBY · 입력 대기'),2300);working=false;$('chatForm').querySelector('button').disabled=false;$('question').focus({preventScroll:true});},180);}
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine.episodes.reset();engine=new Engine(engine.ctx.memory,{store:episodeStore});memoryUi?.reset();chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();reasoningUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
+function submit(raw){const input=String(raw).trim();if(!input||input.length>1200||working)return;working=true;const metadata={referenceInstant:new Date().toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};if(!/^기억\s*(?:승인|취소)\s*[:：]/u.test(input)){engine.episodes.invalidate();memoryUi?.render();}const ticket=++generation;$('question').value='';appendMessage('user',input);chat.push({role:'user',text:input});setState('thinking','PROCESSING · 규칙 선택');$('chatForm').querySelector('button').disabled=true;setTimeout(async()=>{if(ticket!==generation)return;const active=engine,before=JSON.stringify(active.ctx.memory);const r=await active.respondAsync(input,metadata);if(ticket!==generation)return;if(r.rule==='episode.committed')queryPlanUi?.invalidatePersonal();if(before!==JSON.stringify(active.ctx.memory)){const ok=await saveLegacy(active.ctx.memory);if(!ok)r.text+='\n저장소 오류 또는 다른 탭 변경 · 현재 세션에서만 기억합니다.';}else if(r.rule==='memory.set'){let persisted=false;try{persisted=legacyValid&&localStorage.getItem(prefix+'memory')===legacyStamp&&JSON.stringify(JSON.parse(legacyStamp??'{}'))===before;}catch{}if(!persisted)r.text+='\n지속 저장을 확인하지 못했습니다 · 현재 세션 전용';}if(ticket!==generation)return;if(r.queryPlan&&!currentQueryReport(active.episodes,r.queryPlan)){r.text='개인 기록 또는 계획 범위가 변경되어 이전 답변을 표시하지 않습니다. 다시 조회해 주세요.';r.confidence='unknown';r.unknown=true;r.rule='composition.stale';r.trace=['stale-plan-context'];r.queryPlan=null;active.ctx.lastResult=null;}appendMessage('ai',r.text,r);// The existing explicit conversation export retains visible text, not the new plan/report payload.
+const {queryPlan,...exportable}=r;if(queryPlan?.plan.context.memory)exportable.trace=['개인 복합 질의 상세 근거는 내보내지 않습니다.'];chat.push({role:'assistant',...exportable});trace(r);showTab(r.memoryPreview?'memory':'trace');memoryUi?.render();updateMemory();setState(r.unknown?'unknown':'speaking',r.unknown?'KNOWLEDGE GAP · 학습 필요':'RESPONSE READY · 응답 완료');stateTimer=setTimeout(()=>setState('idle','STANDBY · 입력 대기'),2300);working=false;$('chatForm').querySelector('button').disabled=false;$('question').focus({preventScroll:true});},180);}
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine.episodes.reset();engine=new Engine(engine.ctx.memory,{store:episodeStore});memoryUi?.reset();chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();reasoningUi?.reset();queryPlanUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
 function download(name,data,compact=false){const blob=new Blob([JSON.stringify(data,null,compact?0:2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}$('exportChat').addEventListener('click',()=>download('logos-conversation.json',{schema:1,release,messages:chat}));$('exportProposals').addEventListener('click',()=>download('logos-learning-proposals.json',{schema:1,release,proposals}));$('clearMemory').addEventListener('click',async()=>{if(!confirm('이 브라우저의 이름·키값 기억만 지울까요? 사건 기억은 유지됩니다.'))return;engine.episodes.invalidate();engine.ctx.memory=Object.create(null);const ok=await saveLegacy({});memoryUi?.render();updateMemory();toast(ok?'로컬 기억 초기화 완료':'세션 기억 초기화 · 저장소 접근 오류');});$('clearProposals').addEventListener('click',()=>{if(!confirm('저장된 학습 제안을 모두 지울까요?'))return;proposals=[];const ok=save('proposals',[]);updateProposals();toast(ok?'학습 제안 초기화 완료':'세션 제안 초기화 · 저장소 접근 오류');});$('resetRobot').addEventListener('click',()=>robot.reset());$('motion').addEventListener('click',()=>{const on=robot.toggle();$('motion').textContent=on?'Ⅱ':'▶';$('motion').setAttribute('aria-pressed',String(on));});$('info').addEventListener('click',()=>$('about').showModal());$('closeInfo').addEventListener('click',()=>$('about').close());updateMemory();updateProposals();
 
 const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleString('ko-KR')}개 용언 기본형 · ${ms.surfaces.toLocaleString('ko-KR')}개 활용 표면형 후보`;
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":187};
+const buildMetrics={"testCount":212};
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],
@@ -3285,8 +3545,9 @@ for (const [label,count] of languageMetrics) {
 nlgUi=initNlgUI($('trace'),$('languageStats'),toast);
 
 reasoningUi=initReasoningUI($('reasoning'),$('trace'),$('languageStats'));
-memoryUi=initMemoryUI($('memory'),()=>engine,()=>{updateMemory();if(!engine.ctx.lastResult)trace(null);},download);memoryUi.render();
-window.addEventListener('storage',e=>{if(e.key===EPISODE_KEY||e.key===null)memoryUi.externalChange();});
+memoryUi=initMemoryUI($('memory'),()=>engine,()=>{queryPlanUi?.invalidatePersonal();updateMemory();if(!engine.ctx.lastResult)trace(null);},download);memoryUi.render();
+queryPlanUi=initQueryPlanUI($('plan'),$('trace'),()=>engine,()=>{engine.episodes.invalidate();memoryUi?.render();});
+window.addEventListener('storage',e=>{if(e.key===EPISODE_KEY||e.key===null){memoryUi.externalChange();queryPlanUi?.invalidatePersonal();}});
 $('trace').addEventListener('input',e=>{if(e.target.closest('.nlg-section')){engine.episodes.invalidate();memoryUi.render();}});
 $('trace').addEventListener('click',e=>{if(e.target.closest('.nlg-section button')){engine.episodes.invalidate();memoryUi.render();}});
 return {};
