@@ -1,4 +1,4 @@
-"""PR #4 + #5 real-browser gate (development/CI only; no runtime dependency)."""
+"""PR #4 + #5 + #6 real-browser gate (development/CI only; no runtime dependency)."""
 import argparse
 import functools
 import http.server
@@ -261,6 +261,112 @@ def episodic_gate(page, ctx, origin, label, passed, ask, errors, external):
     assert '파랑' in ask('기억 조회: 색')
     passed('episodes: separately confirmed clear; legacy key/value remains')
 
+def reasoning_gate(page, passed, ask):
+    """PR #6 real UI: proof replay, four states, sandbox isolation, no writes."""
+    def storage_bytes():
+        try:
+            return page.evaluate("""() => Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])""")
+        except Exception:
+            return None
+    before = storage_bytes()
+    assert '고래 → 포유류 → 척추동물 → 동물 → 생물' in ask('고래는 생물인가?')
+    expect(page.locator('#reasoningTraceOutput')).to_contain_text('증명 재실행: verified')
+    expect(page.locator('#reasoningTraceOutput')).to_contain_text('p.whale_mammal')
+    expect(page.locator('#reasoningTraceOutput')).to_contain_text('is_a.transitive')
+    # PR #6 review fix: legacy spaced confirmation questions use real chat,
+    # not just the lab's explicit alias fields.
+    for question, path in [
+        ('고래는 동물 맞아?', '고래 → 포유류 → 척추동물 → 동물'),
+        ('정사각형은 직사각형 맞아?', '정사각형 → 직사각형'),
+        ('장미는 식물 맞아?', '장미 → 식물'),
+    ]:
+        assert path in ask(question), question
+        expect(page.locator('#reasoningTraceOutput')).to_contain_text('supported')
+        expect(page.locator('#reasoningTraceOutput')).to_contain_text('증명 재실행: verified')
+    assert '지식이 부족' in ask('고래는 조류 맞아?')
+    expect(page.locator('#reasoningTraceOutput')).to_contain_text('unknown')
+    for question in ['고래는 동물이라면 생물 맞아?', '고래는 동물 맞아? 그리고 장미는 식물 맞아?']:
+        ask(question)
+        expect(page.locator('#reasoningTraceOutput')).to_contain_text('입력을 기다리는 중')
+    passed('reasoning: legacy spaced confirmation grammar and clause boundaries')
+    assert '지식이 부족' in ask('고래는 조류인가?')
+    expect(page.locator('#reasoningTraceOutput')).to_contain_text('unknown')
+    assert 'refuted' in ask('논리 질의: 고래 | not is_a | 생물')
+    assert 'logic' not in ask('의미 분석: 고래는 동물인가?')
+    expect(page.locator('#reasoningTraceOutput')).to_contain_text('입력을 기다리는 중')
+    page.locator('#tab-reasoning').click()
+    expect(page.locator('#tab-reasoning')).to_have_attribute('aria-selected', 'true')
+    run=page.get_by_role('button', name='논리 질의 실행', exact=True)
+    replay=page.get_by_role('button', name='증명 재실행', exact=True)
+    result=page.locator('#reasoningOutput')
+    subject=page.get_by_label('논리 주체', exact=True)
+    obj=page.get_by_label('논리 대상', exact=True)
+    relation=page.get_by_label('논리 관계', exact=True)
+    dataset=page.get_by_label('논리 지식 영역', exact=True)
+    polarity=page.get_by_label('논리 질의 극성', exact=True)
+    scope=page.get_by_label('논리 범위', exact=True)
+    at=page.get_by_label('논리 시점 (가상 숫자, 빈칸: 시간 없는 근거)', exact=True)
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','supported')
+    expect(result).to_contain_text('src/modules/logic.js')
+    expect(result).to_contain_text('p.animal_life')
+    replay.click()
+    expect(page.locator('#reasoningReplayStatus')).to_contain_text('verified')
+    obj.fill('조류')
+    expect(replay).to_be_disabled()
+    expect(result).to_contain_text('입력을 기다리는 중')
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','unknown')
+    expect(result).to_contain_text('no-proof-open-world')
+    obj.fill('<img src=x onerror=alert(1)>')
+    run.click()
+    expect(result).to_contain_text('invalid-alias')
+    assert page.locator('img[src="x"]').count() == 0
+    passed('reasoning: actual chat routing, public proof/evidence/replay, unknown and inert invalid alias')
+    dataset.select_option('sandbox')
+    expect(page.locator('#reasoningDatasetNote')).to_contain_text('가상 실험 전용')
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','conflict')
+    expect(result).to_contain_text('s.ab')
+    expect(result).to_contain_text('s.not_ab')
+    replay.click()
+    expect(page.locator('#reasoningReplayStatus')).to_contain_text('verified · conflict')
+    obj.fill('C')
+    run.click()
+    expect(result).to_contain_text('충돌 전제에 의존')
+    subject.fill('C')
+    obj.fill('D')
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','refuted')
+    polarity.select_option('negative')
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','supported')
+    subject.fill('D')
+    obj.fill('C')
+    polarity.select_option('positive')
+    at.fill('1999')
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','supported')
+    at.fill('2000')
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','refuted')
+    subject.fill('x')
+    at.fill('')
+    run.click()
+    expect(result).to_contain_text('argument-type')
+    relation.select_option('instance_of')
+    run.click()
+    expect(result.locator('.reasoning-status')).to_have_attribute('data-state','supported')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'reasoning lab horizontal overflow'
+    page.locator('#newChat').click()
+    page.locator('#tab-reasoning').click()
+    expect(dataset).to_have_value('public')
+    expect(replay).to_be_disabled()
+    expect(result).to_contain_text('입력을 기다리는 중')
+    assert storage_bytes() == before, 'reasoning must not write memory or other storage'
+    passed('reasoning: isolated conflict/refutation, time boundary, type error recovery, new chat, no localStorage mutation')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--artifacts', type=Path, default=ROOT.parent / 'logos-browser-smoke-results')
@@ -425,6 +531,8 @@ def main():
                     page.locator('#tab-growth').click()
                     expect(page.locator('#languageStats')).to_contain_text(f'자동 테스트 · {tests:,}개')
                     episodic_gate(page,ctx,origin,label,passed,ask,errors,external)
+                    reasoning_gate(page,passed,ask)
+                    page.screenshot(path=str(out / (label + '-reasoning.png')), full_page=True, animations='disabled')
                     assert not errors, errors
                     assert not external, external
                     passed('new chat reset, memory persistence where supported, growth, no JS/CSP errors or external requests')

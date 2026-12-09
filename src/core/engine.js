@@ -4,6 +4,7 @@ import {analyzeMorphology,morphologyRule,morphologyDialogue,morphologyTarget} fr
 import {analyzeSemantics,semanticTarget,semanticRule,semanticDialogue} from '../modules/korean-semantics.js';
 import {vocabularyRule} from '../modules/korean-vocabulary.js';
 import {nlgRule,nlgTarget,nlgDialogue} from '../modules/korean-nlg.js';
+import {logicRule,isExplicitReasoning} from '../modules/logic.js';
 import {EpisodicMemory,isEpisodeCommand} from '../modules/episodic-memory.js';
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 export function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
@@ -17,6 +18,7 @@ export class Engine{
  respondLegacy(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);
+ if(target===null&&!r&&isExplicitReasoning(input))r=logicRule(input);
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}
  if(target===null&&!r)for(const mod of modules){if(!mod.run)continue;try{r=mod.run(input,this.ctx);if(r)break;}catch{r=result('모듈 처리 중 오류가 발생했습니다. 현재 질문의 응답을 확정하지 않습니다.','core.module-error',[mod.id],{module:mod.id,confidence:'unknown'});break;}}
  if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic){const e=entries.find(x=>x.id===this.ctx.topic);if(e){const related=e.related.map(id=>entries.find(x=>x.id===id)).filter(Boolean);r=result(related.length?related.map(x=>`${x.title}: ${x.answer}`).join('\n\n'):'등록된 관련 개념이 아직 없습니다.','knowledge.related',[`이전 주제: ${e.id}`,...related.map(x=>`관계: ${e.id} → ${x.id}`)],{module:'knowledge',confidence:'curated',topic:e.id,related:related.map(x=>x.title)});}}

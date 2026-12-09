@@ -56,3 +56,24 @@
 .episode-lab .episode-check {display:flex;align-items:center;gap:6px;}
 .episode-lab .episode-check input {width:auto;}
 .episode-lab button:disabled {opacity:.5;cursor:not-allowed;}
+
+/* PR #6: text-first accessible proof and bounded lab controls. */
+.tabs {flex-wrap:wrap;}
+.tabs button {min-width:0;white-space:normal;overflow-wrap:anywhere;}
+#tab-reasoning {flex:1.6;}
+.reasoning-lab {min-width:0;overflow-wrap:anywhere;}
+.reasoning-lab h3,.reasoning-lab h4 {font-size:14px;margin:12px 0 7px;}
+.reasoning-lab label {display:block;font-size:12px;margin-top:10px;}
+.reasoning-lab input,.reasoning-lab select {display:block;width:100%;max-width:100%;min-width:0;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit;font-size:13px;}
+.reasoning-lab select option {background:Canvas;color:CanvasText;}
+.reasoning-lab button:disabled {opacity:.5;cursor:not-allowed;}
+.reasoning-lab input:focus-visible,.reasoning-lab select:focus-visible,.reasoning-lab button:focus-visible {outline:2px solid var(--cyan);outline-offset:2px;}
+.reasoning-lab .trace-list li {white-space:pre-wrap;overflow-wrap:anywhere;}
+.reasoning-status {display:block;border-left:3px solid currentColor;padding:6px 8px;margin-top:10px;}
+.reasoning-status[data-state=supported] {color:#72e9b3;}
+.reasoning-status[data-state=refuted] {color:#ff9b99;}
+.reasoning-status[data-state=conflict] {color:#ffc77a;}
+.reasoning-status[data-state=unknown] {color:var(--muted);}
+[data-theme=light] .reasoning-status[data-state=supported] {color:#146948;}
+[data-theme=light] .reasoning-status[data-state=refuted] {color:#a62b30;}
+[data-theme=light] .reasoning-status[data-state=conflict] {color:#815100;}

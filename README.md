@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.1.8 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.1.9 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -26,8 +26,9 @@
 | 지금 몇 시야? | device local clock |
 | 너는 어떻게 작동해 | deterministic dialogue rule |
 | LLM이 뭐야? → 더 알려줘 → 근거는? | explicit lookup, related concepts, previous trace |
-| 고래는 동물인가? | BFS transitive classification, 3 edges |
+| 고래는 동물인가? | Typed transitive classification, 3 edges and replayable proof |
 | 고래는 식물인가? | unknown (not a proof of falsehood) |
+| 논리 질의: 고래 \| is_a \| 생물 | Typed query with proof, provenance and replay |
 | (12+8)*3 | arithmetic parser (no eval) |
 | 내 이름은 에온 → 내 이름이 뭐야? | explicit local memory |
 | 기억: 색=파랑 → 기억 조회: 색 | key/value local memory |
@@ -43,7 +44,10 @@ src/core/engine.js           ordered dispatch, retrieval, topic context
 src/core/text.js             deterministic normalization and result contract
 src/modules/registry.js      explicit module registry and release
 src/modules/knowledge.js     30 introductory knowledge entries
-src/modules/logic.js         18 classification relations and BFS
+src/modules/logic.js         Legacy-compatible classification and typed query routing
+src/data/reasoning-knowledge.js 18 typed public propositions; separate synthetic lab
+src/reasoning/               Schema, graph, fixed rules, proof/replay and query
+src/ui/reasoning-lab.js       Read-only proof laboratory
 src/modules/math.js          safe bounded arithmetic grammar
 src/modules/dialogue.js      dialogue and local-memory rules
 src/modules/smalltalk.js     everyday phrase groups, short context
@@ -89,6 +93,11 @@ The release starts with 129 predicate frames and preserves the distinction betwe
 
 The generation engine separates source analysis, utterance planning, reviewed realization and bounded round-trip validation. Try `활용 생성: 걷다`, `문장 생성: 먹다`, `문장 재구성: 나는 어제 도서관에서 책을 읽었어.` or `말투 변환: 격식체 | 나는 책을 읽었어.`. The NLG Laboratory and inspector expose the real generator and validation state. The system preserves existing reply priorities, does not convert unknown meanings into facts, and stores no lab inputs in memory. See [KOREAN_NLG.md](docs/KOREAN_NLG.md) and [PR verification](docs/PR_V017.md).
 
-## Episodic Memory & Context (v0.1.8 candidate)
+## Episodic Memory & Context (v0.1.8)
 
-Open **기억 실험실 / Memory Lab** or try `사건 기억: 나는 어제 도서관에서 책을 읽었어.` and approve the exact displayed request ID. Try `사건 조회: 어제 읽은 것`, `기억 목록`, or `사건 조회: 원문: 도서관`. Ordinary conversation is not saved as episodes. Explicit approval is required for storing, revising, deleting, clearing and importing records. User reports, plans, negation and unresolved analyses are not verified facts. Persistent episode storage is separate from existing key/value memory, uses localStorage and Web Locks where available, and is session-only for file:// or without Web Locks. Selected backups are plaintext and may contain personal information. No network learning or cloud synchronization. See [EPISODIC_MEMORY.md](docs/EPISODIC_MEMORY.md) and [candidate verification](docs/PR_V018.md). This is an unmerged candidate; actual browser gate and independent review remain required.
+Open **기억 실험실 / Memory Lab** or try `사건 기억: 나는 어제 도서관에서 책을 읽었어.` and approve the exact displayed request ID. Try `사건 조회: 어제 읽은 것`, `기억 목록`, or `사건 조회: 원문: 도서관`. Ordinary conversation is not saved as episodes. Explicit approval is required for storing, revising, deleting, clearing and importing records. User reports, plans, negation and unresolved analyses are not verified facts. Persistent episode storage is separate from existing key/value memory, uses localStorage and Web Locks where available, and is session-only for file:// or without Web Locks. Selected backups are plaintext and may contain personal information. No network learning or cloud synchronization. See [EPISODIC_MEMORY.md](docs/EPISODIC_MEMORY.md) and [candidate verification](docs/PR_V018.md). PR #5 was merged on 2026-12-09; its historical local verification report is preserved.
+
+
+## Typed Knowledge & Symbolic Reasoning I (v0.1.9 candidate)
+
+Try `논리 질의: 고래 | is_a | 생물` or `논리 질의: 고래 | not is_a | 조류`. A typed, immutable public snapshot retains the original 18 classification propositions with source references. The engine distinguishes supported, refuted, unknown and conflict, and checks independently replayable proof DAGs. The **논리 추론 실험실** exposes proof premises, rules, bindings, evidence, scope, time and limits; a separate synthetic graph demonstrates explicit negative facts and conflicts without changing public knowledge or personal memory. No proof of external truth is implied. See [SYMBOLIC_REASONING.md](docs/SYMBOLIC_REASONING.md), [candidate verification](docs/PR_V019.md) and `npm run benchmark:reasoning`. This is a local candidate, not a merged release; remote browser CI and independent review remain required.
