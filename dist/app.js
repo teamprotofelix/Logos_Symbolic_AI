@@ -2322,7 +2322,7 @@ function naturalQuery(input){
  const t=input.trim().replace(/[?.!？。]+$/u,'');if(t.length>250||/[:：,;"'“”‘’|]/u.test(t))return null;
  // Only simple nominal questions. No nested clauses, quotation, guessing or
  // automatic conversion of user assertions into knowledge.
- const nom='[\\p{L}\\p{N}_.-]{1,120}',ending='(?:인가요|인가|이니|니|입니까|이야|야|맞아)';
+ const nom='[\\p{L}\\p{N}_.-]{1,120}',ending='(?:인가요|인가|이니|니|입니까|이야|야|[ \\t]*맞아)';
  let a,b,polarity='positive';
  for(const node of [...nodes].sort((x,y)=>y.length-x.length)){
   if(!t.startsWith(node))continue;const tail=t.slice(node.length);
@@ -3271,7 +3271,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":185};
+const buildMetrics={"testCount":187};
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],

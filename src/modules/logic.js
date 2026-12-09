@@ -13,7 +13,7 @@ function naturalQuery(input){
  const t=input.trim().replace(/[?.!？。]+$/u,'');if(t.length>250||/[:：,;"'“”‘’|]/u.test(t))return null;
  // Only simple nominal questions. No nested clauses, quotation, guessing or
  // automatic conversion of user assertions into knowledge.
- const nom='[\\p{L}\\p{N}_.-]{1,120}',ending='(?:인가요|인가|이니|니|입니까|이야|야|맞아)';
+ const nom='[\\p{L}\\p{N}_.-]{1,120}',ending='(?:인가요|인가|이니|니|입니까|이야|야|[ \\t]*맞아)';
  let a,b,polarity='positive';
  for(const node of [...nodes].sort((x,y)=>y.length-x.length)){
   if(!t.startsWith(node))continue;const tail=t.slice(node.length);

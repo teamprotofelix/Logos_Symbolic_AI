@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Engine} from '../src/core/engine.js';
-import {facts,pathBetween} from '../src/modules/logic.js';
+import {facts,pathBetween,logicRule} from '../src/modules/logic.js';
 import {publicReasoningSnapshot as pub,sandboxReasoningSnapshot as box,reasoningRelationTypes} from '../src/data/reasoning-knowledge.js';
 import {validateSnapshot,resolveEntity} from '../src/reasoning/graph.js';
 import {reasoningByAliases,parseReasoningCommand,reasoningGeneration} from '../src/reasoning/query.js';
@@ -86,6 +86,18 @@ test('Korean command priority, restricted negative and no ungrounded facts',()=>
  const e=new Engine();for(const [text,expected] of [['고래는 생물인가?','supported'],['고래는동물인가?','supported'],['고래는 조류인가?','unknown'],['고래는 조류가 아닌가?','unknown'],['논리 질의: 고래 | not is_a | 생물','refuted'],['논리 질의: 고래 | is_a | 고래','unknown'],['논리 질의: 고래 | is_a | 없는개체','unknown'],['논리 질의: 고래 | is_a | 조류 | x','unknown'],['논리 질의: 고래 | eval(alert(1)) | 생물','unknown']])assert.equal(e.respond(text).reasoning?.status,expected,text);
  assert.equal(e.respond('의미 분석: 고래는 동물인가?').rule,'semantics.analyze');assert.equal(e.respond('계산: 2+3').module,'math');assert.equal(e.respond('말투 변환: 격식체 | 나는 책을 읽었어.').module,'nlg');
  for(const input of ['고래는 조류이다.','"고래는 생물인가?"','고래는 동물이라면 생물인가?','고래는 동물인가? 그리고 장미는 동물인가?','그것은 동물인가?'])assert.notEqual(e.respond(input).reasoning?.status,'supported',input);assert.equal(e.respond('논리 질의: 고래 | is_a | 조류').reasoning.status,'unknown');
+});
+test('legacy spaced 맞아 classification questions resolve to verified typed proofs',()=>{
+ const e=new Engine();
+ const cases=[['고래는 동물 맞아?','whale','animal'],['정사각형은 직사각형 맞아?','square','rectangle'],['장미는 식물 맞아?','rose','plant'],['고래는동물맞아?','whale','animal'],['고래는 동물맞아?','whale','animal'],['고래는 동물  맞아?','whale','animal'],['장미는 식물\t맞아?','rose','plant'],['고래는 동물인가?','whale','animal']];
+ for(const [text,subject,object] of cases){const r=e.respond(text);assert.equal(r.rule,'logic.is-a',text);assert.equal(r.reasoning.status,'supported',text);assert.equal(r.reasoning.proofVerified,true,text);assert.deepEqual(r.reasoning.proof.query.typedArguments,['class.'+subject,'class.'+object],text);assert.equal(r.reasoning.proof.query.polarity,'positive',text);assert.equal(replayProof(r.reasoning.proof,pub).ok,true,text);}
+});
+test('spaced 맞아 preserves open-world and strict single-clause boundaries',()=>{
+ const e=new Engine();
+ for(const text of ['고래는 조류 맞아?','동물은 고래 맞아?','고래는 미등록대상 맞아?','미등록주체는 동물 맞아?']){const r=e.respond(text);assert.equal(r.rule,'logic.unknown',text);assert.equal(r.reasoning.status,'unknown',text);}
+ for(const text of ['고래는 동물이라면 생물 맞아?','고래가 동물이라면 고래는 생물 맞아?','고래는 동물인가? 그리고 장미는 식물 맞아?','"고래는 동물 맞아?"','고래는 동물 맞아? 라고 물었어','고래는 동물\n맞아?','고래는 동물 인가?','고래는 동물 맞아? 그리고 장미는 식물 맞아?']){assert.equal(logicRule(text),null,text);assert.equal(e.respond(text).reasoning,undefined,text);}
+ assert.equal(e.respond('의미 분석: 고래는 동물 맞아?').rule,'semantics.analyze');
+ assert.equal(e.respond('고래는 조류가 아닌가?').reasoning.status,'unknown');
 });
 test('verified logical result stays separate from NLG validation and explanation session',()=>{
  const e=new Engine();const r=e.respond('고래는 생물인가?');assert.equal(r.reasoning.proofVerified,true);assert.equal(r.generation.plan.predicate.complement,'생물');if(r.generation.validation.status!=='verified'){assert.equal(r.generation.fallback,true);assert.equal(r.generation.text,'');assert.match(r.text,/분류 관계/);}const exp=e.respond('근거는?');assert.equal(exp.rule,'dialogue.explain');assert.deepEqual(exp.reasoning,r.reasoning);e.respond('계산: 2+3');assert.equal(e.respond('근거는?').reasoning,undefined);assert.equal(new Engine().respond('근거는?').reasoning,undefined);assert.equal(reasoningGeneration(reasoningByAliases(alias('A','B'),box),box),null);

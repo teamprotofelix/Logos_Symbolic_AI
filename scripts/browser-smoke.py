@@ -273,6 +273,22 @@ def reasoning_gate(page, passed, ask):
     expect(page.locator('#reasoningTraceOutput')).to_contain_text('증명 재실행: verified')
     expect(page.locator('#reasoningTraceOutput')).to_contain_text('p.whale_mammal')
     expect(page.locator('#reasoningTraceOutput')).to_contain_text('is_a.transitive')
+    # PR #6 review fix: legacy spaced confirmation questions use real chat,
+    # not just the lab's explicit alias fields.
+    for question, path in [
+        ('고래는 동물 맞아?', '고래 → 포유류 → 척추동물 → 동물'),
+        ('정사각형은 직사각형 맞아?', '정사각형 → 직사각형'),
+        ('장미는 식물 맞아?', '장미 → 식물'),
+    ]:
+        assert path in ask(question), question
+        expect(page.locator('#reasoningTraceOutput')).to_contain_text('supported')
+        expect(page.locator('#reasoningTraceOutput')).to_contain_text('증명 재실행: verified')
+    assert '지식이 부족' in ask('고래는 조류 맞아?')
+    expect(page.locator('#reasoningTraceOutput')).to_contain_text('unknown')
+    for question in ['고래는 동물이라면 생물 맞아?', '고래는 동물 맞아? 그리고 장미는 식물 맞아?']:
+        ask(question)
+        expect(page.locator('#reasoningTraceOutput')).to_contain_text('입력을 기다리는 중')
+    passed('reasoning: legacy spaced confirmation grammar and clause boundaries')
     assert '지식이 부족' in ask('고래는 조류인가?')
     expect(page.locator('#reasoningTraceOutput')).to_contain_text('unknown')
     assert 'refuted' in ask('논리 질의: 고래 | not is_a | 생물')
