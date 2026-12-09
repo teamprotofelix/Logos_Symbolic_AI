@@ -47,3 +47,19 @@ const policy=`default-src 'none'; script-src 'sha256-${hash(inlineJs)}'; style-s
 const html=template.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]+("[^>]*>)/,(_,a,b)=>a+policy+b).replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+inlineCss+'</style>').replace('<script defer src="dist/app.js"></script>',()=>'<script>'+inlineJs+'</script>');
 const htmlPath=resolve(root,'index.html');
 if(process.argv.includes('--check')){if(readFileSync(htmlPath,'utf8')!==html){console.error('HTML stale: npm run build');process.exitCode=1;}}else{writeFileSync(htmlPath,html);console.log('Built self-contained index.html.');}
+
+// The standalone dashboard and Growth panel share the same report contract.
+// The standalone viewer must work under file:// without importing a module.
+const dashboardTemplate=readFileSync(resolve(root,'benchmarks/dashboard.template.html'),'utf8');
+const reportModule=readFileSync(resolve(src,'evaluation/report.js'),'utf8').replace(/^export\s+(?=(?:function|const)\s)/gm,'');
+if(/^\s*(?:import|export)\b/m.test(reportModule))throw Error('Unsupported standalone evaluation module syntax');
+const reportMarker='/* EVALUATION_REPORT_MODULE */';
+if(dashboardTemplate.split(reportMarker).length!==2)throw Error('Missing or duplicated dashboard report module marker');
+const dashboardCode=dashboardTemplate.replace(reportMarker,()=>reportModule);
+const dashboardScript=dashboardCode.match(/<script>([\s\S]*?)<\/script>/),dashboardStyle=dashboardCode.match(/<style>([\s\S]*?)<\/style>/);
+if(!dashboardScript||!dashboardStyle||/<\/script/i.test(reportModule))throw Error('Invalid standalone dashboard script/style');
+const dashboardPolicy=`default-src 'none'; script-src 'sha256-${hash(dashboardScript[1])}'; style-src 'sha256-${hash(dashboardStyle[1])}'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
+const dashboard=dashboardCode.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]+("[^>]*>)/,(_,a,b)=>a+dashboardPolicy+b);
+const dashboardPath=resolve(root,'benchmarks/dashboard.html');
+if(process.argv.includes('--check')){if(readFileSync(dashboardPath,'utf8')!==dashboard){console.error('Evaluation dashboard stale: npm run build');process.exitCode=1;}}
+else {writeFileSync(dashboardPath,dashboard);console.log('Built self-contained evaluation dashboard.');}

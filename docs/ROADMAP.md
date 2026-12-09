@@ -71,3 +71,12 @@ PR #7 may consume `prove` and `replayProof` with their snapshot, scope, point-in
 ## PR #7 / v0.2.0 local candidate
 
 Builds on merged PR #6 (`a64574df2d0f217bd9758e5cd28bda058d365234`). The historical v0.1.9 local report describes its then-unmerged state; this is not the current upstream state. Six typed operators, strict question grammar, shared budgets, exact-rational quantities, provenance and full replay, plus Query Plan Lab. No knowledge pack or general discourse planning. See [contract](COMPOSITIONAL_REASONING.md) and [local verification](PR_V020.md). The PR #8 evaluation stage may consume fixture IDs, expected/actual values, judgment/completeness, scope, evidence/usage and replay state; no automated evaluation dashboard yet. Remote CI and independent review remain gates.
+
+
+## Actual PR #9–12 / v0.2.1 evaluation milestone
+
+PR #9 introduced the development benchmark, #10 added CI, #11 corrected false-certainty classification and merged (`5aea6b66b4ac7b82f588dc5aa57effc19941861f`, 2026-12-09). The merged engine version remained 0.2.0. Fixed 200 development/regression cases, 89 critical, 21 harness tests, actual CI evaluation 200/200 and both app/viewer Chromium checks passed on PR #11.
+
+Actual PR #12 candidate completes Growth integration, synchronizes version 0.2.1, shares report validation and aggregation across CLI and both offline viewers, and adds regression/Chromium gates for the integrated viewer. The fixed fixture and inference behavior remain unchanged. [Benchmark contract](BENCHMARK.md) · [candidate verification](PR_V021.md). Independent human review and a hidden holdout are not completed.
+
+After this release passes remote CI and review, the next roadmap capability is **Knowledge Intelligence (v0.2.2)**: provenance-backed reviewed domain packs, typed propositions, source/validity/license validation, and regression evaluation. Actual GitHub PR numbers are not identical to the original roadmap phases.

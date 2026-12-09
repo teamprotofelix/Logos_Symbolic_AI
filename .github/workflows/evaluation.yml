@@ -48,6 +48,7 @@ jobs:
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
           python benchmarks/tests/dashboard-smoke.py --report "$RUNNER_TEMP/logos-evaluation/report.json"
+          python benchmarks/tests/growth-smoke.py --report "$RUNNER_TEMP/logos-evaluation/report.json"
       - uses: actions/upload-artifact@v4
         if: always() && steps.benchmark.outputs.report_ready == 'true'
         with:

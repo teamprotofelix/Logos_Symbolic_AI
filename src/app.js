@@ -13,6 +13,7 @@ import {initMemoryUI} from './ui/memory-lab.js';
 import {initReasoningUI} from './ui/reasoning-lab.js';
 import {initQueryPlanUI} from './ui/query-plan-lab.js';
 import {currentQueryReport} from './modules/compositional-reasoning.js';
+import {initEvaluationPanel} from './ui/evaluation-panel.js';
 let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null;
 const episodeStore=new EpisodeStore(createBrowserAdapter());
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -61,6 +62,7 @@ $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
 const buildMetrics=/* BUILD_TEST_METRICS */ {testCount:null};
+initEvaluationPanel($('evaluationPanel'),release);
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],

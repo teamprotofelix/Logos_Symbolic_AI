@@ -1,57 +1,134 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BCFrEw9tuHkL9bsV/oO4VlZ26KhVuhvLnlMJHsOGjt0='; style-src 'sha256-k/8ASLolS0ZMFvPwCfVCf/Yp82mWPiJUpXVRJYEA2JQ='; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>LOGOS-01 Evaluation Dashboard</title><style>:root{color-scheme:dark;--bg:#0b111b;--panel:#111e2b;--border:#34495d;--text:#e7edf4;--muted:#9db1c4;--cyan:#83e1dc;--ok:#87dfae;--bad:#ffaaa5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:24px}header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:18px}h1{font-size:clamp(24px,4vw,38px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 12px}.eyebrow{font:12px monospace;color:var(--cyan);letter-spacing:.14em}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}input,select{font:inherit;max-width:100%;color:var(--text);background:#0b1521;border:1px solid var(--border);border-radius:6px;padding:8px}input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}#status{min-height:24px;overflow-wrap:anywhere}.ok{color:var(--ok)}.bad{color:var(--bad)}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.metric{background:#0c1722;border:1px solid var(--border);border-radius:8px;padding:12px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:24px;line-height:1.4}.metric small{color:var(--muted);overflow-wrap:anywhere}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}th{color:var(--muted);font-weight:600}caption{text-align:left;color:var(--muted);padding-bottom:8px}dl{display:grid;grid-template-columns:minmax(110px,180px) 1fr;gap:5px 14px;margin:0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}label{display:block;font-weight:600;margin-bottom:6px}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.filters label{font-size:12px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){main{padding:12px}.panel{padding:12px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:20px}.filters{display:block}}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q8RV/mAvxetv3yowiAjxdzDJY6IHGvISnncMFwzkJbY='; style-src 'sha256-k/8ASLolS0ZMFvPwCfVCf/Yp82mWPiJUpXVRJYEA2JQ='; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>LOGOS-01 Evaluation Dashboard</title><style>:root{color-scheme:dark;--bg:#0b111b;--panel:#111e2b;--border:#34495d;--text:#e7edf4;--muted:#9db1c4;--cyan:#83e1dc;--ok:#87dfae;--bad:#ffaaa5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:24px}header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:18px}h1{font-size:clamp(24px,4vw,38px);line-height:1.2;margin:8px 0}h2{font-size:19px;margin:0 0 12px}.eyebrow{font:12px monospace;color:var(--cyan);letter-spacing:.14em}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}input,select{font:inherit;max-width:100%;color:var(--text);background:#0b1521;border:1px solid var(--border);border-radius:6px;padding:8px}input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}#status{min-height:24px;overflow-wrap:anywhere}.ok{color:var(--ok)}.bad{color:var(--bad)}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.metric{background:#0c1722;border:1px solid var(--border);border-radius:8px;padding:12px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:24px;line-height:1.4}.metric small{color:var(--muted);overflow-wrap:anywhere}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}th{color:var(--muted);font-weight:600}caption{text-align:left;color:var(--muted);padding-bottom:8px}dl{display:grid;grid-template-columns:minmax(110px,180px) 1fr;gap:5px 14px;margin:0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}label{display:block;font-weight:600;margin-bottom:6px}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.filters label{font-size:12px}.hint{font-size:13px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:600px){main{padding:12px}.panel{padding:12px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:20px}.filters{display:block}}
 </style></head><body><main><header><div class="eyebrow">LOGOS-01 / EVALUATION INTELLIGENCE</div><h1>평가 지능 · 회귀 대시보드</h1><p class="muted">개발용 사례집의 실제 측정 결과와 동일한 기준판 비교를 확인합니다. 브라우저에 개인 기억을 읽거나 저장하지 않습니다.</p></header>
 <section class="panel"><label for="report-file">GitHub Actions 또는 로컬 CLI에서 생성된 report.json 선택</label><input type="file" id="report-file" accept=".json,application/json"><p id="status" role="status" aria-live="polite"></p><p class="hint">완전 오프라인 읽기 전용. 보고서를 자동 요청하거나 전송하지 않으며, 독립 검토나 외부 사실 검증을 의미하지 않습니다.</p></section>
 <div id="results" hidden><section class="panel"><h2 id="gate"></h2><p id="gate-detail"></p><dl id="meta"></dl></section>
 <section class="panel"><h2>평가 지표</h2><div class="metric-grid" id="metrics"></div><p class="hint">전체 정확도 분모에는 미지원 및 오류 사례가 포함됩니다. 커버리지는 fixture의 답변·검사 성공 주장 비율이며, 지능 전체의 성능을 나타내지 않습니다. 검증 지표는 대상 사례만 분모에 포함하며 N/A를 100%로 표시하지 않습니다. 시간은 엔진 생성 및 검사·재실행을 포함합니다.</p></section>
 <section class="panel"><h2>영역별 비교</h2><div class="scroll"><table><thead><tr><th scope="col">영역</th><th scope="col">통과</th><th scope="col">유보</th><th scope="col">치명</th><th scope="col">p95</th><th scope="col">기준 통과</th><th scope="col">차이</th></tr></thead><tbody id="domain-rows"></tbody></table></div></section>
 <section class="panel"><h2>사례별 판정</h2><div class="filters"><div><label for="filter-category">영역</label><select id="filter-category"><option value="all">전체</option><option value="language">언어</option><option value="generation">생성</option><option value="memory">기억</option><option value="reasoning">추론</option><option value="abstention">유보</option></select></div><div><label for="filter-result">결과</label><select id="filter-result"><option value="all">전체</option><option value="failed">실패·오류</option><option value="critical">치명 사례</option><option value="regressions">기준판 대비 회귀</option></select></div></div><div class="scroll"><table><caption id="case-count"></caption><thead><tr><th scope="col">사례 ID</th><th scope="col">영역</th><th scope="col">검사</th><th scope="col">중요도</th><th scope="col">기대</th><th scope="col">실제</th><th scope="col">기준</th><th scope="col">지연</th><th scope="col">판정</th></tr></thead><tbody id="case-rows"></tbody></table></div></section></div></main><script>'use strict';
-const $=id=>document.getElementById(id);
-const categories=['language','generation','memory','reasoning','abstention'];
-const names={language:'언어',generation:'생성',memory:'기억',reasoning:'추론',abstention:'유보'};
-const states=['pass','fail','not-applicable'];
-let current=null,loadSerial=0;
-const str=(x,n=200)=>typeof x==='string'&&x.length<=n;
-const hash=(x,n)=>typeof x==='string'&&new RegExp('^[0-9a-f]{'+n+'}$').test(x);
-const finite=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
-const ok=x=>{if(!x)throw Error('invalid-report');};
-const val=x=>x===null||typeof x==='boolean'||str(x,300);
-function validateRow(r){
- ok(r&&categories.includes(r.category)&&str(r.id,40)&&new RegExp('^'+r.category+'-[0-9]{3,4}$').test(r.id)&&str(r.kind,60));
- ok(typeof r.critical==='boolean'&&typeof r.passed==='boolean'&&typeof r.wrongCertainty==='boolean'&&['answer','abstain'].includes(r.expectedDisposition)&&['answer','abstain','error'].includes(r.disposition));
- ok(val(r.expected)&&val(r.actual)&&states.includes(r.verification)&&states.includes(r.semantic)&&states.includes(r.storage)&&(r.error===null||r.error==='case-exception')&&finite(r.latencyMs));
- ok(!r.passed||(!r.error&&r.expected===r.actual&&r.disposition===r.expectedDisposition));
- ok(r.wrongCertainty===(!r.passed&&r.disposition==='answer'));
+// Pure shared evaluation report contract (Node runner and offline browsers).
+// The input is a report, not trusted evidence of actual execution.
+function requireValue(condition,code){if(!condition)throw new Error(code);}
+function latencyStats(samples){
+  const sorted=[...samples].filter(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0).sort((a,b)=>a-b);
+  const percentile=p=>sorted.length?+sorted[Math.max(0,Math.ceil(sorted.length*p)-1)].toFixed(4):null;
+  return {n:sorted.length,p50Ms:percentile(.5),p95Ms:percentile(.95),maxMs:sorted.length?+sorted.at(-1).toFixed(4):null};
 }
-function validateRun(run,data){
- ok(run&&Array.isArray(run.rows)&&run.rows.length===data.caseCount&&run.fixtureHash===data.sha256&&(run.sha===null||hash(run.sha,40))&&str(run.release,40)&&[true,false,null].includes(run.dirty));
- ok(finite(run.bundleBytes)&&finite(run.htmlBytes));
- ok(run.coldStart&&Number.isInteger(run.coldStart.n)&&run.coldStart.n>=0&&run.coldStart.n<=50&&['p50Ms','p95Ms','maxMs'].every(k=>run.coldStart[k]===null||finite(run.coldStart[k])));
- if(run.coldStart.n===0)ok(run.coldStart.p50Ms===null&&run.coldStart.p95Ms===null&&run.coldStart.maxMs===null);
- else ok(finite(run.coldStart.p50Ms)&&finite(run.coldStart.p95Ms)&&finite(run.coldStart.maxMs)&&run.coldStart.p50Ms<=run.coldStart.p95Ms&&run.coldStart.p95Ms<=run.coldStart.maxMs);
- const seen=new Set();for(const r of run.rows){validateRow(r);ok(!seen.has(r.id));seen.add(r.id);}return run;
-}
-const fraction=(n,d)=>({n,d});
+const ratio=(numerator,denominator)=>({numerator,denominator,rate:denominator?+(numerator/denominator).toFixed(6):null});
 function summarize(rows){
- const n=f=>rows.filter(f).length,check=k=>fraction(n(r=>r[k]==='pass'),n(r=>r[k]!=='not-applicable'));
- const times=rows.map(r=>r.latencyMs).sort((a,b)=>a-b),pct=p=>times.length?times[Math.max(0,Math.ceil(times.length*p)-1)]:null;
- return {accuracy:fraction(n(r=>r.passed),rows.length),inScope:fraction(n(r=>r.passed&&r.expectedDisposition==='answer'),n(r=>r.expectedDisposition==='answer')),
- abstention:fraction(n(r=>r.passed&&r.expectedDisposition==='abstain'),n(r=>r.expectedDisposition==='abstain')),
- coverage:fraction(n(r=>r.disposition==='answer'),rows.length),wrong:fraction(n(r=>r.wrongCertainty),rows.length),proof:check('verification'),semantic:check('semantic'),storage:check('storage'),critical:fraction(n(r=>r.critical&&r.passed),n(r=>r.critical)),errors:n(r=>r.error!==null),p50:pct(.5),p95:pct(.95)};
+  const count=predicate=>rows.filter(predicate).length;
+  const expectedAnswer=count(r=>r.expectedDisposition==='answer'),expectedAbstain=count(r=>r.expectedDisposition==='abstain');
+  const checks=key=>ratio(count(r=>r[key]==='pass'),count(r=>r[key]!=='not-applicable'));
+  return {total:rows.length,passed:count(r=>r.passed),failed:count(r=>!r.passed),errors:count(r=>r.error!==null),skipped:0,
+    overallAccuracy:ratio(count(r=>r.passed),rows.length),inScopeAccuracy:ratio(count(r=>r.passed&&r.expectedDisposition==='answer'),expectedAnswer),
+    abstentionAccuracy:ratio(count(r=>r.passed&&r.expectedDisposition==='abstain'),expectedAbstain),
+    coverage:ratio(count(r=>r.disposition==='answer'),rows.length),wrongCertainty:ratio(count(r=>r.wrongCertainty),rows.length),
+    proofValidity:checks('verification'),semanticPreservation:checks('semantic'),storageSafety:checks('storage'),
+    critical:ratio(count(r=>r.critical&&r.passed),count(r=>r.critical)),latency:latencyStats(rows.map(r=>r.latencyMs))};
 }
-function validate(report){
- ok(report&&report.schemaVersion==='1.0'&&str(report.generatedAt,40)&&Number.isFinite(Date.parse(report.generatedAt))&&str(report.targetRelease,40));
+function compareRuns(candidate,baseline){
+  if(!baseline)return {status:'not-run',regressions:[],improvements:[],newWrongCertainty:[],delta:null};
+  requireValue(candidate.fixtureHash===baseline.fixtureHash&&candidate.rows.length===baseline.rows.length,'comparison-fixture-mismatch');
+  const old=new Map(baseline.rows.map(r=>[r.id,r]));
+  requireValue(old.size===baseline.rows.length&&new Set(candidate.rows.map(r=>r.id)).size===candidate.rows.length,'comparison-duplicate-id');
+  const regressions=[],improvements=[],newWrongCertainty=[];
+  for(const row of candidate.rows){
+    const prev=old.get(row.id);requireValue(prev&&prev.expected===row.expected&&prev.expectedDisposition===row.expectedDisposition&&prev.critical===row.critical,'comparison-case-mismatch');
+    if(prev.passed&&!row.passed)regressions.push(row.id);
+    if(!prev.passed&&row.passed)improvements.push(row.id);
+    if(!prev.wrongCertainty&&row.wrongCertainty)newWrongCertainty.push(row.id);
+  }
+  return {status:'compared',regressions,improvements,newWrongCertainty,delta:{passed:candidate.summary.passed-baseline.summary.passed,wrongCertainty:candidate.summary.wrongCertainty.numerator-baseline.summary.wrongCertainty.numerator}};
+}
+function gate(candidate,comparison,requireBaseline=false){
+  const failedCritical=candidate.rows.filter(r=>r.critical&&!r.passed).map(r=>r.id);
+  const errors=candidate.rows.filter(r=>r.error).map(r=>r.id);
+  const reasons=[];
+  if(failedCritical.length)reasons.push('critical-case-failure');
+  if(errors.length)reasons.push('case-execution-error');
+  if(comparison.regressions.length)reasons.push('baseline-passed-case-regression');
+  if(comparison.newWrongCertainty.length)reasons.push('new-wrong-certainty');
+  if(requireBaseline&&comparison.status!=='compared')reasons.push('baseline-required');
+  return {passed:reasons.length===0,reasons,failedCritical,errors,baselineRequired:requireBaseline};
+}
+
+const evaluationCategories=Object.freeze(['language','generation','memory','reasoning','abstention']);
+const evaluationNames=Object.freeze({language:'언어',generation:'생성',memory:'기억',reasoning:'추론',abstention:'유보'});
+const evaluationReportMaxBytes=5_000_000;
+const domain=Object.freeze({language:['morph','morph-group'],generation:['conjugation','roundtrip','plan-refusal','conjugation-refusal'],memory:['legacy','legacy-reject','episode'],reasoning:['math','logic','compose'],abstention:['unknown','rule','logic','conjugation-refusal','plan-refusal']});
+const booleanKinds=['morph','morph-group','legacy','legacy-reject','episode','unknown','plan-refusal','conjugation-refusal'];
+const reasoningKinds=['logic','compose'];
+const labels=['supported','refuted','unknown','conflict'];
+const checkStates=['pass','fail','not-applicable'];
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const str=(x,n=200)=>typeof x==='string'&&x.length<=n;
+const hex=(x,n)=>typeof x==='string'&&new RegExp('^[0-9a-f]{'+n+'}$').test(x);
+const finite=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+const int=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+const keys=(x,expected)=>record(x)&&Object.keys(x).length===expected.length&&expected.every(k=>Object.hasOwn(x,k));
+function insist(condition){requireValue(condition,'invalid-evaluation-report');}
+// Follow only the bounded expected shape. Untrusted nested extras are never rendered.
+function same(actual,expected){
+ if(expected===null||typeof expected!=='object')return actual===expected;
+ if(Array.isArray(expected))return Array.isArray(actual)&&actual.length===expected.length&&expected.every((v,i)=>same(actual[i],v));
+ return keys(actual,Object.keys(expected))&&Object.entries(expected).every(([k,v])=>same(actual[k],v));
+}
+function validateRow(r){
+ insist(keys(r,['id','category','kind','critical','expectedDisposition','expected','actual','disposition','passed','wrongCertainty','verification','semantic','storage','error','latencyMs']));
+ insist(evaluationCategories.includes(r.category)&&domain[r.category].includes(r.kind)&&str(r.id,40)&&new RegExp('^'+r.category+'-[0-9]{3,4}$').test(r.id));
+ insist(typeof r.critical==='boolean'&&typeof r.passed==='boolean'&&typeof r.wrongCertainty==='boolean'&&['answer','abstain'].includes(r.expectedDisposition)&&['answer','abstain','error'].includes(r.disposition)&&finite(r.latencyMs));
+ const logic=reasoningKinds.includes(r.kind),boolean=booleanKinds.includes(r.kind);
+ insist(logic?labels.includes(r.expected):boolean?typeof r.expected==='boolean':r.expected==='match');
+ if(logic)insist(r.expectedDisposition===(['supported','refuted'].includes(r.expected)?'answer':'abstain'));
+ if(r.expectedDisposition==='abstain')insist(['unknown','rule','logic','compose','legacy-reject','plan-refusal','conjugation-refusal'].includes(r.kind));
+ const failed=r.error==='case-exception';
+ insist(r.error===null||failed);
+ insist(failed?(r.disposition==='error'&&r.actual===null):(r.disposition!=='error'&&(logic?[...labels,'available','unavailable'].includes(r.actual):boolean?typeof r.actual==='boolean':['match','mismatch'].includes(r.actual))));
+ const proof=logic&&['supported','refuted'].includes(r.expected),sem=r.kind==='roundtrip',storage=r.category==='memory';
+ for(const [field,required] of [['verification',proof],['semantic',sem],['storage',storage]]){
+  insist(checkStates.includes(r[field]));
+  insist(required?(failed?r[field]==='fail':r[field]!=='not-applicable'):r[field]==='not-applicable');
+ }
+ const passed=!failed&&r.expected===r.actual&&r.expectedDisposition===r.disposition&&(!proof||r.verification==='pass')&&(!sem||r.semantic==='pass')&&(!storage||r.storage==='pass');
+ insist(r.passed===passed&&r.wrongCertainty===(!passed&&r.disposition==='answer'));
+}
+function validateRun(run,data,environment){
+ insist(keys(run,['sha','dirty','release','bundleBytes','htmlBytes','fixtureHash','summary','categories','rows','coldStart']));
+ insist(Array.isArray(run.rows)&&run.rows.length===data.caseCount&&run.fixtureHash===data.sha256&&(run.sha===null||hex(run.sha,40))&&str(run.release,40)&&run.release.length>0&&[true,false,null].includes(run.dirty));
+ insist(int(run.bundleBytes,1,Number.MAX_SAFE_INTEGER)&&int(run.htmlBytes,1,Number.MAX_SAFE_INTEGER));
+ const cold=run.coldStart;
+ insist(keys(cold,['n','p50Ms','p95Ms','maxMs'])&&int(cold.n,1,50)&&cold.n===environment.coldSamples&&[cold.p50Ms,cold.p95Ms,cold.maxMs].every(finite)&&cold.p50Ms<=cold.p95Ms&&cold.p95Ms<=cold.maxMs);
+ const seen=new Set();for(const row of run.rows){validateRow(row);insist(!seen.has(row.id));seen.add(row.id);}
+ const summary=summarize(run.rows),categories=Object.fromEntries(evaluationCategories.map(k=>[k,summarize(run.rows.filter(r=>r.category===k))]));
+ insist(same(run.summary,summary)&&same(run.categories,categories));
+ return run;
+}
+function validateEvaluationReport(report){
+ insist(keys(report,['schemaVersion','generatedAt','targetRelease','dataset','environment','candidate','baseline','comparison','gate'])&&report.schemaVersion==='1.0');
+ insist(str(report.generatedAt,40)&&Number.isFinite(Date.parse(report.generatedAt))&&new Date(report.generatedAt).toISOString()===report.generatedAt&&str(report.targetRelease,40)&&report.targetRelease.length>0);
  const d=report.dataset,e=report.environment;
- ok(d&&str(d.version,100)&&d.split==='development-regression'&&hash(d.sha256,64)&&str(d.labeler,300)&&d.independentHumanReview==='not-performed'&&d.holdout==='not-available'&&Number.isInteger(d.caseCount)&&d.caseCount>=1&&d.caseCount<=1000);
- ok(e&&str(e.node,50)&&str(e.platform,50)&&str(e.architecture,50)&&Number.isInteger(e.warmupPasses)&&Number.isInteger(e.measuredPasses)&&Number.isInteger(e.coldSamples));
- const c=validateRun(report.candidate,d),b=report.baseline===null?null:validateRun(report.baseline,d);
- const prev=new Map(b?.rows.map(r=>[r.id,r])??[]),regressions=[],improvements=[],newWrong=[];
- if(b)for(const r of c.rows){const p=prev.get(r.id);ok(p&&p.expected===r.expected&&p.expectedDisposition===r.expectedDisposition&&p.critical===r.critical);if(p.passed&&!r.passed)regressions.push(r.id);if(!p.passed&&r.passed)improvements.push(r.id);if(!p.wrongCertainty&&r.wrongCertainty)newWrong.push(r.id);}
- const g=report.gate;ok(g&&typeof g.passed==='boolean'&&typeof g.baselineRequired==='boolean');
- const errors=c.rows.filter(r=>r.error!==null),critical=c.rows.filter(r=>r.critical&&!r.passed);
- const passed=!errors.length&&!critical.length&&!regressions.length&&!newWrong.length&&(!g.baselineRequired||Boolean(b));
- ok(g.passed===passed);
- return {report,c,b,regressions,improvements,newWrong,passed,errors:errors.length,critical:critical.length,prev};
+ insist(keys(d,['version','split','sha256','labeler','independentHumanReview','holdout','caseCount'])&&str(d.version,100)&&d.version.length>0&&d.split==='development-regression'&&hex(d.sha256,64)&&str(d.labeler,300)&&d.independentHumanReview==='not-performed'&&d.holdout==='not-available'&&int(d.caseCount,1,1000));
+ insist(keys(e,['node','platform','architecture','warmupPasses','measuredPasses','coldSamples','latencyDefinition','coldDefinition'])&&[e.node,e.platform,e.architecture].every(v=>str(v,50)&&v.length>0)&&int(e.warmupPasses,0,100)&&int(e.measuredPasses,1,100)&&int(e.coldSamples,1,50)&&str(e.latencyDefinition,500)&&str(e.coldDefinition,500));
+ const c=validateRun(report.candidate,d,e),b=report.baseline===null?null:validateRun(report.baseline,d,e);
+ const prev=new Map(b?.rows.map(r=>[r.id,r])??[]);
+ if(b)for(const r of c.rows){const p=prev.get(r.id);insist(p&&p.category===r.category&&p.kind===r.kind);}
+ const comparison=compareRuns(c,b);insist(same(report.comparison,comparison));
+ insist(record(report.gate)&&typeof report.gate.baselineRequired==='boolean');
+ const decision=gate(c,comparison,report.gate.baselineRequired);insist(same(report.gate,decision));
+ return {report,c,b,regressions:comparison.regressions,improvements:comparison.improvements,newWrong:comparison.newWrongCertainty,passed:decision.passed,errors:decision.errors.length,critical:decision.failedCritical.length,prev};
 }
+function parseEvaluationReport(raw){
+ insist(typeof raw==='string'&&raw.length<=evaluationReportMaxBytes&&new TextEncoder().encode(raw).length<=evaluationReportMaxBytes);
+ return validateEvaluationReport(JSON.parse(raw));
+}
+// A presentation adapter shared by the embedded panel and standalone viewer.
+function displaySummary(rows){
+ const s=summarize(rows),ratio=v=>({n:v.numerator,d:v.denominator});
+ return {accuracy:ratio(s.overallAccuracy),inScope:ratio(s.inScopeAccuracy),abstention:ratio(s.abstentionAccuracy),coverage:ratio(s.coverage),wrong:ratio(s.wrongCertainty),proof:ratio(s.proofValidity),semantic:ratio(s.semanticPreservation),storage:ratio(s.storageSafety),critical:ratio(s.critical),errors:s.errors,p50:s.latency.p50Ms,p95:s.latency.p95Ms};
+}
+
+const $=id=>document.getElementById(id);
+const categories=evaluationCategories,names=evaluationNames;
+let current=null,loadSerial=0;
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e;}
 const showRate=v=>v.d?`${(100*v.n/v.d).toFixed(1)}%`:'N/A';
 const showCount=v=>`${v.n}/${v.d}`;
@@ -61,7 +138,7 @@ function meta(dl,k,v){dl.append(el('dt',k),el('dd',v));}
 function value(x){return x===null?'—':String(x);}
 function render(data){
  const {report,c,b,regressions,improvements,newWrong,passed}=data;
- const cs=summarize(c.rows),bs=b?summarize(b.rows):null;
+ const cs=displaySummary(c.rows),bs=b?displaySummary(b.rows):null;
  $('gate').textContent=passed?'평가 게이트 통과 (파일 내용 기준)':'평가 게이트 실패';$('gate').className=passed?'ok':'bad';
  $('gate-detail').textContent=`치명 사례 실패 ${data.critical} · 실행 오류 ${data.errors} · 기준판 통과 사례 회귀 ${regressions.length} · 신규 잘못 확정 ${newWrong.length} · 개선 ${improvements.length}`;
  const d=$('meta');d.replaceChildren();
@@ -72,7 +149,7 @@ function render(data){
  }
  grid.append(metric('사례 지연 p50',fmtTime(cs.p50),`기준 ${fmtTime(bs?.p50??null)}`),metric('사례 지연 p95',fmtTime(cs.p95),`기준 ${fmtTime(bs?.p95??null)}`),metric('Cold start p50',fmtTime(c.coldStart.p50Ms),`${c.coldStart.n}회 · 기준 ${fmtTime(b?.coldStart.p50Ms??null)}`),metric('Cold start p95',fmtTime(c.coldStart.p95Ms),`${c.coldStart.n}회 · 기준 ${fmtTime(b?.coldStart.p95Ms??null)}`),metric('실행 오류 / 생략',`${cs.errors} / 0`,'오류는 분모에서 제외하지 않음'));
  const domains=$('domain-rows');domains.replaceChildren();
- for(const k of categories){const n=summarize(c.rows.filter(r=>r.category===k)),o=b?summarize(b.rows.filter(r=>r.category===k)):null;const tr=el('tr');for(const v of [names[k],showCount(n.accuracy),showRate(n.abstention),showCount(n.critical),fmtTime(n.p95),o?showCount(o.accuracy):'—',o?(n.accuracy.n-o.accuracy.n>=0?'+':'')+(n.accuracy.n-o.accuracy.n):'—'])tr.append(el('td',v));domains.append(tr);}
+ for(const k of categories){const n=displaySummary(c.rows.filter(r=>r.category===k)),o=b?displaySummary(b.rows.filter(r=>r.category===k)):null;const tr=el('tr');for(const v of [names[k],showCount(n.accuracy),showRate(n.abstention),showCount(n.critical),fmtTime(n.p95),o?showCount(o.accuracy):'—',o?(n.accuracy.n-o.accuracy.n>=0?'+':'')+(n.accuracy.n-o.accuracy.n):'—'])tr.append(el('td',v));domains.append(tr);}
  $('results').hidden=false;renderRows();
 }
 function renderRows(){
@@ -88,7 +165,7 @@ $('filter-category').addEventListener('change',renderRows);$('filter-result').ad
 $('report-file').addEventListener('change',async event=>{
  const serial=++loadSerial,file=event.target.files?.[0];current=null;$('results').hidden=true;$('status').textContent='';
  if(!file)return;
- try{ok(file.size<=5_000_000);const raw=await file.text();if(serial!==loadSerial)return;const data=validate(JSON.parse(raw));current=data;render(data);$('status').textContent='보고서 로드 완료. 파일 내용은 독립적으로 인증되지 않았습니다.';$('status').className='ok';}
+ try{if(file.size>evaluationReportMaxBytes)throw Error('too-large');const raw=await file.text();if(serial!==loadSerial)return;const data=parseEvaluationReport(raw);current=data;render(data);$('status').textContent='보고서 로드 완료. 파일 내용은 독립적으로 인증되지 않았습니다.';$('status').className='ok';}
  catch{if(serial!==loadSerial)return;current=null;$('results').hidden=true;$('status').textContent='지원되지 않거나 손상된 평가 보고서입니다. 5 MB 이하의 v1.0 report.json을 선택해 주세요.';$('status').className='bad';}
 });
 </script></body></html>

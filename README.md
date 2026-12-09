@@ -2,13 +2,13 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.2.0 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.2.1 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
 - GitHub Pages: ZIP 압축을 풀고 **내부 파일과 숨김 폴더(.github)**를 저장소 루트에 올린다. Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save. 실제 배포는 저장소 관리자가 수행한다. 모든 URL은 상대 경로를 사용한다.
 - Local: ZIP 전체를 압축 해제하고 `index.html`을 더블클릭한다. `index.html` 자체에 CSS와 JavaScript가 포함되어 있으므로 파일 간 스크립트 로딩이나 모듈 CORS 제한을 피하도록 설계했다. 브라우저 정책이 로컬 파일을 막는 경우 `python -m http.server 8000`을 이 디렉터리에서 실행하고 `http://localhost:8000`을 연다. `file://`에서 localStorage 유지 여부는 브라우저별로 다르다.
-- Developers: `src/`를 수정한 뒤 `npm run build`로 `dist/app.js`와 `index.html`을 재생성하고 함께 커밋한다. UI 변경은 `index.template.html`, `style.css`에서 한다. `npm run check`는 두 생성 파일이 최신인지 확인한다. Node.js는 개발/검사에만 필요하다.
+- Developers: `src/`를 수정한 뒤 `npm run build`로 `dist/app.js`, `index.html`, `benchmarks/dashboard.html`을 재생성하고 함께 커밋한다. UI 변경은 `index.template.html`, `style.css`에서 한다. `npm run check`는 세 생성 파일이 최신인지 확인한다. Node.js는 개발/검사에만 필요하다.
 - Tests: Node.js 20+에서 `npm test` and `npm run check`. 설치할 패키지 없음.
 
 상단 오른쪽 테마 메뉴에서 Light / Dark / System을 선택한다. 기본값은 System이며 저장이 허용되는 브라우저에서 선택을 유지한다.
@@ -101,10 +101,17 @@ Open **기억 실험실 / Memory Lab** or try `사건 기억: 나는 어제 도�
 
 ## Typed Knowledge & Symbolic Reasoning I (v0.1.9 candidate)
 
-Try `논리 질의: 고래 | is_a | 생물` or `논리 질의: 고래 | not is_a | 조류`. A typed, immutable public snapshot retains the original 18 classification propositions with source references. The engine distinguishes supported, refuted, unknown and conflict, and checks independently replayable proof DAGs. The **논리 추론 실험실** exposes proof premises, rules, bindings, evidence, scope, time and limits; a separate synthetic graph demonstrates explicit negative facts and conflicts without changing public knowledge or personal memory. No proof of external truth is implied. See [SYMBOLIC_REASONING.md](docs/SYMBOLIC_REASONING.md), [candidate verification](docs/PR_V019.md) and `npm run benchmark:reasoning`. This is a local candidate, not a merged release; remote browser CI and independent review remain required.
+Try `논리 질의: 고래 | is_a | 생물` or `논리 질의: 고래 | not is_a | 조류`. A typed, immutable public snapshot retains the original 18 classification propositions with source references. The engine distinguishes supported, refuted, unknown and conflict, and checks independently replayable proof DAGs. The **논리 추론 실험실** exposes proof premises, rules, bindings, evidence, scope, time and limits; a separate synthetic graph demonstrates explicit negative facts and conflicts without changing public knowledge or personal memory. No proof of external truth is implied. See [SYMBOLIC_REASONING.md](docs/SYMBOLIC_REASONING.md), [candidate verification](docs/PR_V019.md) and `npm run benchmark:reasoning`. PR #6 was merged; its original candidate verification remains a historical record.
 
 ## Compositional Reasoning / Query Planning (v0.2.0 candidate)
 
 - 사고 관측실 → **질문 계획**: validate/run/replay an inspectable typed DAG. Natural-language support is deliberately bounded; six static operators, exact rational unit calculations, four-state evidence composition and partial answers.
 - Explicit `복합 질의: {"steps":...,"outputIds":...}` supports typed plans; choose examples in the lab. Personal memory is opt-in read-only and user-reported, never a public proof.
-- [Contract and examples](docs/COMPOSITIONAL_REASONING.md) · [Verification and remaining gates](docs/PR_V020.md). Run `npm run benchmark:compositional`; previous logic and memory schemas are retained. Local Chromium navigation was blocked; do not treat the candidate as merge-ready until actual remote browser CI and independent review pass.
+- [Contract and examples](docs/COMPOSITIONAL_REASONING.md) · [Verification and remaining gates](docs/PR_V020.md). Run `npm run benchmark:compositional`; previous logic and memory schemas are retained. PR #7 and corrective PR #8 were merged on 2026-12-09. Historical local verification limitations are preserved in the original record.
+
+## Evaluation Intelligence (v0.2.1 candidate)
+
+- 사고 관측실 → **성장(Growth) → 평가 지능**: CI에서 내려받거나 CLI로 생성한 `report.json`을 직접 선택한다. 결과를 자동으로 다운로드하거나 저장하지 않는다. 미선택 상태에는 측정값을 표시하지 않는다.
+- 5개 영역, 고정 개발·회귀 사례 200개(중요 89개). 전체/지원 영역/유보 정확도, 커버리지, 잘못 확정, 증명·의미·저장 검증, 지연 p50/p95 및 기준판 비교. 날짜, SHA, 엔진 버전, 평가 범위와 작업 트리 상태를 함께 표시한다. 기존 앱 버전과 다른 보고서는 경고하며, 같은 버전도 동일 커밋을 인증하지 않는다.
+- `npm run test:evaluation`, `npm run benchmark:evaluation -- --out /tmp/report.json`. [독립 대시보드](benchmarks/dashboard.html), [평가 계약](docs/BENCHMARK.md), [v0.2.1 후보 검증](docs/PR_V021.md). CLI와 두 뷰어는 공통 보고서 계약을 사용한다.
+- 평가 서브시스템은 PR #9~11을 거쳐 PR #11에서 병합되었다. 실제 PR #12는 Growth 통합 및 일관된 v0.2.1 후보 버전을 제공하며, 원격 CI와 독립 코드 리뷰가 병합 전 게이트다. 개발용 200개 사례는 독립 평가자나 비공개 holdout으로 검증된 정확도가 아니다.

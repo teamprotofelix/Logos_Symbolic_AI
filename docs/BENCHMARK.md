@@ -1,8 +1,8 @@
 # LOGOS-01 Evaluation Intelligence & Benchmark
 
-- Target milestone: v0.2.1, actual GitHub PR #9 candidate (the original roadmap called this PR #8; actual #8 was the v0.2.0 corrective PR).
-- Source baseline verified through GitHub API: `teamprotofelix/Logos_Symbolic_AI`, `main` at `644e366541803e689a3aa10ba24f1f5083e504ce`.
-- This is a **partial, additive PR candidate**, not a verified v0.2.1 release. The application engine, registry release string, generated bundle, and embedded HTML remain v0.2.0. The viewer is a separate offline page; the Growth tab is not integrated in this candidate. Finish that integration and release bump after actual remote validation, not by editing generated artifacts manually.
+- Target milestone: v0.2.1. Actual GitHub PRs #9–11 delivered the evaluation subsystem; PR #11 merged on 2026-12-09. Actual PR #12 is the coordinated release/Growth integration candidate (the original roadmap called evaluation PR #8).
+- Fixed manifest baseline: `644e366541803e689a3aa10ba24f1f5083e504ce`. PR #12 source baseline: merged main `5aea6b66b4ac7b82f588dc5aa57effc19941861f`. The PR workflow uses the current PR base; main/manual runs retain the pinned manifest baseline.
+- PR #12 synchronizes package/registry/header/footer to v0.2.1 and integrates the report viewer into Growth. The inference rules and fixture labels are unchanged. This is still a candidate until remote CI and review complete; independent human evaluation remains pending.
 
 ## Purpose
 
@@ -44,7 +44,7 @@ npm run benchmark:evaluation -- --baseline /tmp/logos-baseline --expected-baseli
 
 `--root` may point to another compatible complete checkout. `--require-baseline` requires separate clean Git checkouts. If `--baseline` is omitted, report explicitly records `not-run`, with no invented comparison. All CLI output files should be placed outside the repository during clean comparison. Engine import or cold-start failure aborts instead of reporting fictitious metrics.
 
-Open `benchmarks/dashboard.html` directly or locally served, then explicitly choose the generated `report.json`. The viewer recomputes metrics from row-level values and baseline matching, presents SHA/version/date/dataset/environment and gate status, and provides category/failure/critical/regression filters. It does not validate the authenticity of the uploaded report itself; trust only reports from the intended CI run or a controlled local measurement. No results are pre-filled. JSON export is provided by the CLI, not by reading browser state.
+Open the app and select **Growth / 성장 → 평가 지능**, or open `benchmarks/dashboard.html` directly or locally served. Explicitly select the generated `report.json`. Both viewers use `src/evaluation/report.js`, the same summary/comparison/gate implementation as the CLI, and reject inconsistencies in row judgments, required verification checks, aggregates, comparisons and gates. Growth includes category/failure/critical/regression filters and 20 rows per page. It displays the report release versus the current app version and clears all displayed data when the file is replaced, rejected or cleared. It does not validate the authenticity of the uploaded report itself; trust only reports from the intended CI run or a controlled local measurement. No results are pre-filled. JSON export is provided by the CLI, not by reading browser state.
 
 ## Metrics and denominators
 
@@ -65,15 +65,15 @@ Each ratio contains numerator, denominator and rate (null for a zero denominator
 
 ## CI and gates
 
-`.github/workflows/evaluation.yml` adds a separate read-only GitHub Actions workflow for pull requests, pushes to `main`, and manual runs. The PR base SHA is used for PR comparisons; main/manual runs use the pinned manifest SHA. The candidate is the actual checked-out commit (including the PR merge test commit where GitHub provides one). The base is a detached worktree. The workflow runs harness tests, actual engine benchmark/comparison, then real Chromium desktop HTTP, mobile HTTP and file:// viewer tests using the actual generated report. It uploads the report/viewer artifact, even if a benchmark gate fails and generated a report. No PR write or auto-merge permission is granted.
+`.github/workflows/evaluation.yml` adds a separate read-only GitHub Actions workflow for pull requests, pushes to `main`, and manual runs. The PR base SHA is used for PR comparisons; main/manual runs use the pinned manifest SHA. The candidate is the actual checked-out commit (including the PR merge test commit where GitHub provides one). The base is a detached worktree. The workflow runs harness tests, actual engine benchmark/comparison, then real Chromium desktop HTTP, mobile HTTP and file:// tests of both the standalone viewer and integrated Growth panel using the actual generated report. The new Growth test also creates a clearly synthetic, internally consistent failed report and checks that it is shown as failed, rejects inconsistent summaries, checks XSS inertness and historical-version disclosure, and verifies no report-related persistence or requests. It uploads the report/viewer artifact, even if a benchmark gate fails and generated a report. No PR write or auto-merge permission is granted.
 
 A nonzero exit blocks a candidate when any critical case fails, any execution error is observed, any previously passed fixed case regresses, any new wrong-certainty result appears, or a mandatory comparison is absent. A failed workflow must be reviewed before merging. Noncritical baseline failures are reported rather than hidden or silently relaxed. There is no fabricated absolute accuracy target. Existing regression and application Chromium checks are additional independent required gates. Repository administrators must configure required status checks if branch protection is desired; this candidate cannot configure repository policy.
 
 ## Security
 
-The evaluator reads version-controlled fixtures only, validates schema/digest/size, imports fixed repository module paths and uses synthetic isolated adapters. It exports only case identifiers, bounded comparison labels, status flags, metrics and timing; raw engine responses, prompts, private records and raw exceptions are excluded. The report viewer has SHA-256 inline script/style CSP, `connect-src 'none'`, bounded local JSON selection, textContent-based rendering, no external dependency, no eval, no localStorage and no network fetch. Reports are not authenticated by the viewer. Running a candidate in CI executes candidate code as with the existing unit-test workflow: review untrusted code and do not grant secrets or write permissions.
+The evaluator reads version-controlled fixtures only, validates schema/digest/size, imports fixed repository module paths and uses synthetic isolated adapters. It exports only case identifiers, bounded comparison labels, status flags, metrics and timing; raw engine responses, prompts, private records and raw exceptions are excluded. Both report viewers have SHA-256 inline script/style CSP, `connect-src 'none'`, bounded local JSON selection (5 MB, at most 1,000 rows per run), textContent-based rendering, no external dependency, no eval, and no evaluation-related localStorage or network fetch. The rest of the app retains its existing explicit memory/proposal storage contract. Reports are not authenticated by the viewer. Running a candidate in CI executes candidate code as with the existing unit-test workflow: review untrusted code and do not grant secrets or write permissions.
 
-## Verification record (2026-12-09)
+## Historical subsystem verification record (2026-12-09)
 
 | Check | Observed outcome |
 |---|---|
@@ -84,5 +84,11 @@ The evaluator reads version-controlled fixtures only, validates schema/digest/si
 
 The 200 cases are fixed development and regression examples. Use the evaluation
 workflow run for the reviewed commit to verify the actual report and Chromium
-results. Growth tab integration and the coordinated v0.2.1 app release are
-separate milestones.
+results. PR #11 fixed incorrect certainty scoring and passed 21/21 harness tests. PR #12 adds the Growth integration and coordinated version bump; see [PR_V021.md](PR_V021.md) for its separate candidate verification.
+
+## Shared report contract (PR #12)
+
+- `src/evaluation/report.js`: pure, dependency-free summary, comparison, gate and strict v1.0 report validation. CLI validates the produced report before export; both viewers validate before rendering. Unknown schema versions, malformed case types, duplicate IDs, inconsistent required checks, aggregates, comparison arrays and gate fields are rejected. A genuinely failed report remains viewable as a failed report.
+- `src/ui/evaluation-panel.js`: bounded user-selected file handling, stale asynchronous load invalidation, clear, version comparison, metadata, metrics and paginated rows. No report is loaded on startup or persisted. The user must choose a real report.
+- `benchmarks/dashboard.template.html`: standalone viewer source. `npm run build` inlines the shared module into the generated dashboard and regenerates both CSP hashes. `npm run check` checks the app and standalone output for reproducibility. Do not edit generated HTML or dist manually.
+- Consistency is not authenticity: a completely fabricated but internally consistent report can still be shown. Reported SHA and dataset digest are metadata, not proof that the file was generated by CI. Use artifacts from the intended reviewed run. The fixtures and independent-review/holdout limitations remain unchanged.

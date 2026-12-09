@@ -5,6 +5,8 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
+import {latencyStats,summarize,compareRuns,gate} from '../src/evaluation/report.js';
+export {latencyStats,summarize,compareRuns,gate};
 
 export const CATEGORIES = Object.freeze(['language','generation','memory','reasoning','abstention']);
 const KINDS = Object.freeze(['morph','morph-group','conjugation','conjugation-refusal','roundtrip','plan-refusal','legacy','legacy-reject','episode','math','logic','compose','unknown','rule']);
@@ -199,51 +201,9 @@ export async function evaluateCase(c,runtime,fixture){
     disposition:observation.disposition,passed,wrongCertainty:!passed&&observation.disposition==='answer',
     verification:observation.verification,semantic:observation.semantic,storage:observation.storage,error,latencyMs:+(performance.now()-t).toFixed(4)};
 }
-export function latencyStats(samples){
-  const sorted=[...samples].filter(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0).sort((a,b)=>a-b);
-  const percentile=p=>sorted.length?+sorted[Math.max(0,Math.ceil(sorted.length*p)-1)].toFixed(4):null;
-  return {n:sorted.length,p50Ms:percentile(.5),p95Ms:percentile(.95),maxMs:sorted.length?+sorted.at(-1).toFixed(4):null};
-}
-const ratio=(numerator,denominator)=>({numerator,denominator,rate:denominator?+(numerator/denominator).toFixed(6):null});
-export function summarize(rows){
-  const count=predicate=>rows.filter(predicate).length;
-  const expectedAnswer=count(r=>r.expectedDisposition==='answer'),expectedAbstain=count(r=>r.expectedDisposition==='abstain');
-  const checks=key=>ratio(count(r=>r[key]==='pass'),count(r=>r[key]!=='not-applicable'));
-  return {total:rows.length,passed:count(r=>r.passed),failed:count(r=>!r.passed),errors:count(r=>r.error!==null),skipped:0,
-    overallAccuracy:ratio(count(r=>r.passed),rows.length),inScopeAccuracy:ratio(count(r=>r.passed&&r.expectedDisposition==='answer'),expectedAnswer),
-    abstentionAccuracy:ratio(count(r=>r.passed&&r.expectedDisposition==='abstain'),expectedAbstain),
-    coverage:ratio(count(r=>r.disposition==='answer'),rows.length),wrongCertainty:ratio(count(r=>r.wrongCertainty),rows.length),
-    proofValidity:checks('verification'),semanticPreservation:checks('semantic'),storageSafety:checks('storage'),
-    critical:ratio(count(r=>r.critical&&r.passed),count(r=>r.critical)),latency:latencyStats(rows.map(r=>r.latencyMs))};
-}
 export async function evaluateDataset(fixture,runtime){
   validateDataset(fixture);
   const rows=[];
   for(const c of fixture.cases)rows.push(await evaluateCase(c,runtime,fixture));
   return {summary:summarize(rows),categories:Object.fromEntries(CATEGORIES.map(k=>[k,summarize(rows.filter(r=>r.category===k))])),rows};
-}
-export function compareRuns(candidate,baseline){
-  if(!baseline)return {status:'not-run',regressions:[],improvements:[],newWrongCertainty:[],delta:null};
-  requireValue(candidate.fixtureHash===baseline.fixtureHash&&candidate.rows.length===baseline.rows.length,'comparison-fixture-mismatch');
-  const old=new Map(baseline.rows.map(r=>[r.id,r]));
-  requireValue(old.size===baseline.rows.length&&new Set(candidate.rows.map(r=>r.id)).size===candidate.rows.length,'comparison-duplicate-id');
-  const regressions=[],improvements=[],newWrongCertainty=[];
-  for(const row of candidate.rows){
-    const prev=old.get(row.id);requireValue(prev&&prev.expected===row.expected&&prev.expectedDisposition===row.expectedDisposition&&prev.critical===row.critical,'comparison-case-mismatch');
-    if(prev.passed&&!row.passed)regressions.push(row.id);
-    if(!prev.passed&&row.passed)improvements.push(row.id);
-    if(!prev.wrongCertainty&&row.wrongCertainty)newWrongCertainty.push(row.id);
-  }
-  return {status:'compared',regressions,improvements,newWrongCertainty,delta:{passed:candidate.summary.passed-baseline.summary.passed,wrongCertainty:candidate.summary.wrongCertainty.numerator-baseline.summary.wrongCertainty.numerator}};
-}
-export function gate(candidate,comparison,requireBaseline=false){
-  const failedCritical=candidate.rows.filter(r=>r.critical&&!r.passed).map(r=>r.id);
-  const errors=candidate.rows.filter(r=>r.error).map(r=>r.id);
-  const reasons=[];
-  if(failedCritical.length)reasons.push('critical-case-failure');
-  if(errors.length)reasons.push('case-execution-error');
-  if(comparison.regressions.length)reasons.push('baseline-passed-case-regression');
-  if(comparison.newWrongCertainty.length)reasons.push('new-wrong-certainty');
-  if(requireBaseline&&comparison.status!=='compared')reasons.push('baseline-required');
-  return {passed:reasons.length===0,reasons,failedCritical,errors,baselineRequired:requireBaseline};
 }
