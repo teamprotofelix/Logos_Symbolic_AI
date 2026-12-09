@@ -50,12 +50,20 @@ The language implementation PRs use the following sequence. The broader phases a
 | #3 · v0.1.6 | [Korean Semantic Intelligence](KOREAN_SEMANTICS.md) | Versioned clauses, predicate frames, role evidence and event status |
 | #4 · v0.1.7 | [Natural Language Generation](KOREAN_NLG.md) | Compose Korean text from the frame, with reviewed particle, tense, speech level, omission and question rules |
 | #5 | Episodic Memory & Context | Add opt-in event storage, scope, temporal anchors and referent resolution with provenance |
-| #6 onward | Symbolic Reasoning | Model candidate causal relations, hypotheses and contradictions with evidence and bounded inference |
+| #6 · v0.1.9 candidate | [Typed Knowledge & Symbolic Reasoning I](SYMBOLIC_REASONING.md) | Typed propositions, open-world proof, replay, read-only lab |
+| #7 · v0.2.0 planned | Multi-step Question Answering | Consume typed proof and memory query contracts with explicit scopes and per-step budgets |
 
 PR #4 can use resolved frame fields for realization and preserve ambiguity by asking for clarification. PR #5 needs explicit consent and separate provenance for user reports and verified facts. Before reasoning over clause links, add an independently annotated Korean evaluation set with negation, reported speech and ambiguous markers.
 
 The v0.1.7 candidate adds bounded generation and validation. Unsupported semantics remain withheld; the planned PR #5 may call the generation API without changing provenance or silently writing memory.
 
-## PR #5 / v0.1.8 candidate (Episodic Memory & Context)
+## PR #5 / v0.1.8 (Episodic Memory & Context)
 
-Implemented explicit preview and single-use approval, bounded user-reported episode records, civil-time anchors, occurrence/memo search, revision/deletion, selected backup/import, and session context with a Memory Lab. The proposed PR is not yet created, merged or deployed. Referent support is limited to explicit actor evidence and recent candidates; general resolution remains future work. See [EPISODIC_MEMORY.md](EPISODIC_MEMORY.md) and [PR_V018.md](PR_V018.md). Local Node/build verification passed; browser gate is blocked in the local environment and remains mandatory before merging. PR #6 may use the read-only memory contract while keeping user reports separate from proof/public knowledge.
+Implemented explicit preview and single-use approval, bounded user-reported episode records, civil-time anchors, occurrence/memo search, revision/deletion, selected backup/import, and session context with a Memory Lab. PR #5 merged on 2026-12-09 (main 324be7d9384fa25deaecf36cce44dbb0b7b6622e). Referent support is limited to explicit actor evidence and recent candidates; general resolution remains future work. See [EPISODIC_MEMORY.md](EPISODIC_MEMORY.md) and [PR_V018.md](PR_V018.md). The historical local candidate Node/build verification passed and its browser attempt was blocked; these historical results do not describe the later remote CI. PR #6 may use the read-only memory contract while keeping user reports separate from proof/public knowledge.
+
+
+## PR #6 / v0.1.9 candidate (Typed Knowledge & Symbolic Reasoning I)
+
+Implemented 18 legacy public propositions, 20 typed entities, five relation signatures, two fixed inference rules, independent positive/negative witnesses, scoped/time-bounded proof DAGs, replay and a read-only lab with synthetic counterexamples. No general causal inference, arbitrary rules, personal-fact promotion or multi-step executor. See [SYMBOLIC_REASONING.md](SYMBOLIC_REASONING.md) and [PR_V019.md](PR_V019.md). The local candidate remains unmerged; browser and independent review gates remain open.
+
+PR #7 may consume `prove` and `replayProof` with their snapshot, scope, point-in-time, provenance, completeness and budget fields. Consume memory through its read-only query/view API only, with explicit user-report labeling and fresh successful reads. Never use an occurrence candidate as external evidence. Carry per-step budgets, uncertainty and source references forward; withhold final certainty if any required step is unresolved, incomplete, conflicting or unverified. The planner and executor are future work.

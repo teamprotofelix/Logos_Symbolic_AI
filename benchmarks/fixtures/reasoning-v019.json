@@ -1,0 +1,1352 @@
+{
+  "version": "1.0",
+  "authorship": "Developer-authored manual seed before engine implementation; not external independent review.",
+  "cases": [
+    {
+      "id": "R001",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "포유류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.whale_mammal"
+      ],
+      "description": "고래 is_a 포유류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R002",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "척추동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.whale_mammal",
+        "p.mammal_vertebrate"
+      ],
+      "description": "고래 is_a 척추동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R003",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.whale_mammal",
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal"
+      ],
+      "description": "고래 is_a 동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R004",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.whale_mammal",
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal",
+        "p.animal_life"
+      ],
+      "description": "고래 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R005",
+      "dataset": "public",
+      "query": {
+        "subject": "돌고래",
+        "predicateId": "is_a",
+        "object": "포유류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.dolphin_mammal"
+      ],
+      "description": "돌고래 is_a 포유류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R006",
+      "dataset": "public",
+      "query": {
+        "subject": "돌고래",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.dolphin_mammal",
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal",
+        "p.animal_life"
+      ],
+      "description": "돌고래 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R007",
+      "dataset": "public",
+      "query": {
+        "subject": "사람",
+        "predicateId": "is_a",
+        "object": "포유류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.human_mammal"
+      ],
+      "description": "사람 is_a 포유류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R008",
+      "dataset": "public",
+      "query": {
+        "subject": "사람",
+        "predicateId": "is_a",
+        "object": "동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.human_mammal",
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal"
+      ],
+      "description": "사람 is_a 동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R009",
+      "dataset": "public",
+      "query": {
+        "subject": "고양이",
+        "predicateId": "is_a",
+        "object": "포유류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.cat_mammal"
+      ],
+      "description": "고양이 is_a 포유류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R010",
+      "dataset": "public",
+      "query": {
+        "subject": "고양이",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.cat_mammal",
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal",
+        "p.animal_life"
+      ],
+      "description": "고양이 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R011",
+      "dataset": "public",
+      "query": {
+        "subject": "개",
+        "predicateId": "is_a",
+        "object": "포유류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.dog_mammal"
+      ],
+      "description": "개 is_a 포유류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R012",
+      "dataset": "public",
+      "query": {
+        "subject": "개",
+        "predicateId": "is_a",
+        "object": "동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.dog_mammal",
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal"
+      ],
+      "description": "개 is_a 동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R013",
+      "dataset": "public",
+      "query": {
+        "subject": "포유류",
+        "predicateId": "is_a",
+        "object": "척추동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.mammal_vertebrate"
+      ],
+      "description": "포유류 is_a 척추동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R014",
+      "dataset": "public",
+      "query": {
+        "subject": "포유류",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal",
+        "p.animal_life"
+      ],
+      "description": "포유류 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R015",
+      "dataset": "public",
+      "query": {
+        "subject": "참새",
+        "predicateId": "is_a",
+        "object": "조류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.sparrow_bird"
+      ],
+      "description": "참새 is_a 조류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R016",
+      "dataset": "public",
+      "query": {
+        "subject": "참새",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.sparrow_bird",
+        "p.bird_vertebrate",
+        "p.vertebrate_animal",
+        "p.animal_life"
+      ],
+      "description": "참새 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R017",
+      "dataset": "public",
+      "query": {
+        "subject": "펭귄",
+        "predicateId": "is_a",
+        "object": "조류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.penguin_bird"
+      ],
+      "description": "펭귄 is_a 조류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R018",
+      "dataset": "public",
+      "query": {
+        "subject": "펭귄",
+        "predicateId": "is_a",
+        "object": "동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.penguin_bird",
+        "p.bird_vertebrate",
+        "p.vertebrate_animal"
+      ],
+      "description": "펭귄 is_a 동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R019",
+      "dataset": "public",
+      "query": {
+        "subject": "조류",
+        "predicateId": "is_a",
+        "object": "척추동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.bird_vertebrate"
+      ],
+      "description": "조류 is_a 척추동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R020",
+      "dataset": "public",
+      "query": {
+        "subject": "상어",
+        "predicateId": "is_a",
+        "object": "어류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.shark_fish"
+      ],
+      "description": "상어 is_a 어류: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R021",
+      "dataset": "public",
+      "query": {
+        "subject": "상어",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.shark_fish",
+        "p.fish_vertebrate",
+        "p.vertebrate_animal",
+        "p.animal_life"
+      ],
+      "description": "상어 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R022",
+      "dataset": "public",
+      "query": {
+        "subject": "어류",
+        "predicateId": "is_a",
+        "object": "척추동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.fish_vertebrate"
+      ],
+      "description": "어류 is_a 척추동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R023",
+      "dataset": "public",
+      "query": {
+        "subject": "척추동물",
+        "predicateId": "is_a",
+        "object": "동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.vertebrate_animal"
+      ],
+      "description": "척추동물 is_a 동물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R024",
+      "dataset": "public",
+      "query": {
+        "subject": "동물",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.animal_life"
+      ],
+      "description": "동물 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R025",
+      "dataset": "public",
+      "query": {
+        "subject": "장미",
+        "predicateId": "is_a",
+        "object": "식물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.rose_plant"
+      ],
+      "description": "장미 is_a 식물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R026",
+      "dataset": "public",
+      "query": {
+        "subject": "장미",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.rose_plant",
+        "p.plant_life"
+      ],
+      "description": "장미 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R027",
+      "dataset": "public",
+      "query": {
+        "subject": "식물",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.plant_life"
+      ],
+      "description": "식물 is_a 생물: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R028",
+      "dataset": "public",
+      "query": {
+        "subject": "정사각형",
+        "predicateId": "is_a",
+        "object": "직사각형",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.square_rectangle"
+      ],
+      "description": "정사각형 is_a 직사각형: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R029",
+      "dataset": "public",
+      "query": {
+        "subject": "정사각형",
+        "predicateId": "is_a",
+        "object": "사각형",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.square_rectangle",
+        "p.rectangle_quadrilateral"
+      ],
+      "description": "정사각형 is_a 사각형: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R030",
+      "dataset": "public",
+      "query": {
+        "subject": "정사각형",
+        "predicateId": "is_a",
+        "object": "다각형",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.square_rectangle",
+        "p.rectangle_quadrilateral",
+        "p.quadrilateral_polygon"
+      ],
+      "description": "정사각형 is_a 다각형: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R031",
+      "dataset": "public",
+      "query": {
+        "subject": "직사각형",
+        "predicateId": "is_a",
+        "object": "사각형",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.rectangle_quadrilateral"
+      ],
+      "description": "직사각형 is_a 사각형: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R032",
+      "dataset": "public",
+      "query": {
+        "subject": "사각형",
+        "predicateId": "is_a",
+        "object": "다각형",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "p.quadrilateral_polygon"
+      ],
+      "description": "사각형 is_a 다각형: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R033",
+      "dataset": "public",
+      "query": {
+        "subject": "생물",
+        "predicateId": "is_a",
+        "object": "고래",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R034",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "조류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R035",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "식물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R036",
+      "dataset": "public",
+      "query": {
+        "subject": "포유류",
+        "predicateId": "is_a",
+        "object": "고래",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R037",
+      "dataset": "public",
+      "query": {
+        "subject": "조류",
+        "predicateId": "is_a",
+        "object": "어류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R038",
+      "dataset": "public",
+      "query": {
+        "subject": "정사각형",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R039",
+      "dataset": "public",
+      "query": {
+        "subject": "장미",
+        "predicateId": "is_a",
+        "object": "동물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R040",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "고래",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R041",
+      "dataset": "public",
+      "query": {
+        "subject": "없는개체",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R042",
+      "dataset": "public",
+      "query": {
+        "subject": "개",
+        "predicateId": "is_a",
+        "object": "없는개체",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R043",
+      "dataset": "public",
+      "query": {
+        "subject": "없는개체",
+        "predicateId": "is_a",
+        "object": "없는개체",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No registered directed proof; absence/reflexivity/unknown identity is not false."
+    },
+    {
+      "id": "R044",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "negative",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "refuted",
+      "expectedPremiseIds": [
+        "p.whale_mammal",
+        "p.mammal_vertebrate",
+        "p.vertebrate_animal",
+        "p.animal_life"
+      ],
+      "description": "Explicit positive proof refutes negative query; not a new negative fact."
+    },
+    {
+      "id": "R045",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "조류",
+        "polarity": "negative",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "고래 is_a 조류: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R046",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "likes",
+        "object": "조류",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "Nonclassification relation has no registered evidence."
+    },
+    {
+      "id": "R047",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "instance_of",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "Whale is a class, not an individual."
+    },
+    {
+      "id": "R048",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "unknown_relation",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "고래 unknown_relation 생물: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R049",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "고래 is_a 생물: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R050",
+      "dataset": "public",
+      "query": {
+        "subject": "고래",
+        "predicateId": "is_a",
+        "object": "생물",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "other",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "고래 is_a 생물: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R051",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "B",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "conflict",
+      "expectedPremiseIds": [
+        "s.ab",
+        "s.not_ab"
+      ],
+      "description": "Both explicit polarities in same scope."
+    },
+    {
+      "id": "R052",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "B",
+        "polarity": "negative",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "conflict",
+      "expectedPremiseIds": [
+        "s.ab",
+        "s.not_ab"
+      ],
+      "description": "A is_a B: conflict; listed premises form a directed proof"
+    },
+    {
+      "id": "R053",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "s.ab",
+        "s.bc"
+      ],
+      "description": "Positive transitivity with contradictory premise disclosed.",
+      "conflictDependent": true
+    },
+    {
+      "id": "R054",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "C",
+        "predicateId": "is_a",
+        "object": "D",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "refuted",
+      "expectedPremiseIds": [
+        "s.not_cd"
+      ],
+      "description": "C is_a D: refuted; listed premises form a directed proof"
+    },
+    {
+      "id": "R055",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "C",
+        "predicateId": "is_a",
+        "object": "D",
+        "polarity": "negative",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "s.not_cd"
+      ],
+      "description": "C is_a D: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R056",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "D",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No negative propagation from C not D."
+    },
+    {
+      "id": "R057",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "C",
+        "predicateId": "is_a",
+        "object": "A",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "C is_a A: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R058",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "B",
+        "predicateId": "is_a",
+        "object": "A",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "s.ba"
+      ],
+      "description": "B is_a A: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R059",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "x",
+        "predicateId": "instance_of",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "s.xa",
+        "s.ab",
+        "s.bc"
+      ],
+      "description": "x instance_of C: supported; listed premises form a directed proof",
+      "conflictDependent": true
+    },
+    {
+      "id": "R060",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "x",
+        "predicateId": "is_a",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "x is_a C: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R061",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "instance_of",
+        "object": "B",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "A instance_of B: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R062",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "x",
+        "predicateId": "likes",
+        "object": "y",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "s.xy"
+      ],
+      "description": "x likes y: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R063",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "x",
+        "predicateId": "likes",
+        "object": "z",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "Likes is not transitive."
+    },
+    {
+      "id": "R064",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "y",
+        "predicateId": "likes",
+        "object": "x",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No symmetry."
+    },
+    {
+      "id": "R065",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "part_of",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No automatic part_of transitivity."
+    },
+    {
+      "id": "R066",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "D",
+        "predicateId": "is_a",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "Temporal fact requires explicit at."
+    },
+    {
+      "id": "R067",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "D",
+        "predicateId": "is_a",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": 1000
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "s.dc"
+      ],
+      "description": "D is_a C: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R068",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "D",
+        "predicateId": "is_a",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": 1999
+      },
+      "expected": "supported",
+      "expectedPremiseIds": [
+        "s.dc"
+      ],
+      "description": "D is_a C: supported; listed premises form a directed proof"
+    },
+    {
+      "id": "R069",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "D",
+        "predicateId": "is_a",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": 2000
+      },
+      "expected": "refuted",
+      "expectedPremiseIds": [
+        "s.not_dc"
+      ],
+      "description": "D is_a C: refuted; listed premises form a directed proof"
+    },
+    {
+      "id": "R070",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "D",
+        "predicateId": "is_a",
+        "object": "C",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": 3000
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "D is_a C: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R071",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "B",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "other",
+        "at": null
+      },
+      "expected": "refuted",
+      "expectedPremiseIds": [
+        "s.other_not_ab"
+      ],
+      "description": "A is_a B: refuted; listed premises form a directed proof"
+    },
+    {
+      "id": "R072",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "B",
+        "polarity": "positive",
+        "contextId": "public",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "A is_a B: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R073",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "B",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "third",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "A is_a B: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R074",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "unknown",
+        "predicateId": "is_a",
+        "object": "B",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "unknown is_a B: unknown; no admissible proof or invalid/unresolved query"
+    },
+    {
+      "id": "R075",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "ambiguous",
+        "predicateId": "is_a",
+        "object": "B",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "Ambiguous alias must not select one."
+    },
+    {
+      "id": "R076",
+      "dataset": "sandbox",
+      "query": {
+        "subject": "A",
+        "predicateId": "is_a",
+        "object": "A",
+        "polarity": "positive",
+        "contextId": "sandbox",
+        "scope": "default",
+        "at": null
+      },
+      "expected": "unknown",
+      "expectedPremiseIds": [],
+      "description": "No reflexivity rule; cycles cannot create self identity proof."
+    }
+  ]
+}
