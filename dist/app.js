@@ -2034,6 +2034,52 @@ const {normalizePlan} = __modules["nlg/sentence-plan.js"];
 function equalSet(a,b){return a.length===b.length&&a.every(v=>b.includes(v));}
 function modalSet(plan){return plan.tense==='prospective'&&!plan.modality.includes('prospective')?[...plan.modality,'prospective']:plan.modality;}
 function semanticRef(binding,perspective){if(!binding)return 'unknown';if(binding.referent==='user')return perspective.speaker;if(binding.referent==='addressee')return perspective.addressee;if(binding.referent==='logos')return 'logos';return 'third_party';}
+// In semantic schema 1.0, null denotes no explicit honorific feature, not a
+// universal assertion of non-honorific speech. Require a recognized terminal
+// predicate and speech ending before treating ordinary unmarked forms as false.
+function honorificEvidence(frame){
+ if(typeof frame.honorific==='boolean')return frame.honorific;
+ if(frame.honorific!==null||!frame.predicate?.lemma||!['resolved','ambiguous','partial'].includes(frame.analysisStatus)||!['casual','polite','formal','plain'].includes(frame.speechLevel))return null;
+ if(frame.unresolved?.some(x=>['unsupported-scope','analysis-limit','predicate-unresolved','unparsed-token','clause-scope-unresolved'].includes(x.code)))return null;
+ // The prohibition group does not consistently encode -(으)시- (e.g. 마세요).
+ if(frame.predicate.construction==='prohibition'||frame.predicate.features?.honorific===true)return null;
+ if(frame.analysisStatus!=='resolved'&&frame.alternatives?.some(x=>x.kind==='predicate'&&x.features?.honorific===true))return null;
+ return false;
+}
+// Match the marker, head AND role. An unresolved role is compatible only when
+// the analyzer expressly retained that role as a candidate; a selected other
+// role is a conflict, even if the same word and marker occur elsewhere.
+function compareFocus(expected,actual,analysisStatus,check){
+ const used=new Set(),matched=new Map();
+ const sameMarker=(f,x)=>x.lemma===f.lemma&&x.type===f.type;
+ const unresolved=x=>x.target==null||x.target==='unknown';
+ const candidates=x=>Array.isArray(x.targetCandidates)?x.targetCandidates:[];
+ const available=(f,predicate)=>actual.map((x,i)=>({x,i})).filter(({x,i})=>!used.has(i)&&sameMarker(f,x)&&predicate(x));
+ const take=(f,entry,status)=>{used.add(entry.i);matched.set(f,{actual:[entry.x],status});};
+ // Assign exact evidence first, irrespective of list order. Every observed
+ // marker may satisfy at most one planned marker (the plan limit is two).
+ for(const f of expected){const hit=available(f,x=>x.target===f.target)[0];if(hit)take(f,hit,'match');}
+ const pending=expected.filter(f=>!matched.has(f));
+ // Prefer the most constrained candidate set to avoid consuming the only
+ // possible binding for another focus. With <=2 planned markers this suffices.
+ pending.sort((a,b)=>available(a,x=>unresolved(x)&&candidates(x).includes(a.target)).length-available(b,x=>unresolved(x)&&candidates(x).includes(b.target)).length);
+ for(const f of pending){const hit=available(f,x=>unresolved(x)&&candidates(x).includes(f.target))[0];if(hit)take(f,hit,'compatible');}
+ for(const f of pending){
+  if(matched.has(f))continue;
+  const unknown=available(f,x=>unresolved(x)&&!candidates(x).length)[0];
+  if(unknown){take(f,unknown,'unverified');continue;}
+  const incompatible=available(f,()=>true)[0];
+  if(incompatible){take(f,incompatible,'conflict');continue;}
+  // An observed different marker/head contradicts the plan. If nothing was
+  // recognized, distinguish missing evidence from a resolved missing marker.
+  const other=actual.map((x,i)=>({x,i})).find(({i})=>!used.has(i));
+  if(other){take(f,other,'conflict');continue;}
+  matched.set(f,{actual:[],status:analysisStatus==='resolved'?'conflict':'unverified'});
+ }
+ for(const f of expected){const m=matched.get(f);check('focus:'+f.target,f,m.actual,m.status);}
+ const extra=actual.filter((_,i)=>!used.has(i));
+ if(extra.length)check('unexpected-focus',expected,extra,'conflict');
+}
 function compareGeneration(plan,frame){
  const checks=[];
  function check(field,expected,actual,status){checks.push({field,expected,actual,status});}
@@ -2048,6 +2094,8 @@ function compareGeneration(plan,frame){
  scalar('tense',p.tense,frame.tense);
  scalar('temporalRelation',p.temporalRelation,frame.temporalRelation);
  scalar('polarity',p.polarity,frame.polarity);
+ scalar('speechLevel',p.speechLevel,frame.speechLevel);
+ scalar('honorific',p.honorific,honorificEvidence(frame));
  const expectedModal=modalSet(p),actualModal=frame.modality??[];
  const predicateCompatible=pred===p.predicate.lemma||frame.alternatives?.some(x=>x.kind==='predicate'&&x.lemma===p.predicate.lemma);
  check('modality',expectedModal,actualModal,pred&&frame.analysisStatus==='resolved'?equalSet(expectedModal,actualModal)?'match':'conflict':predicateCompatible&&equalSet(expectedModal,actualModal)?'match':'unverified');
@@ -2073,9 +2121,7 @@ function compareGeneration(plan,frame){
   const found=(frame.roles?.[role]??[]).filter(b=>!frame.subject||!Array.isArray(b.tokenRange)||b.tokenRange.join(':')!==frame.subject.tokenRange?.join(':'));
   if(found.length&&!expectedRoles.some(a=>a.role===role||(role==='theme'&&a.role==='object'))&&p.requestedRole!==role)check('unexpected-role:'+role,null,found.map(b=>b.lemma),'conflict');
  }
- const focus=frame.focus??[];
- for(const f of p.focus){const matching=focus.filter(x=>x.lemma===f.lemma&&x.type===f.type);check('focus:'+f.target,f,matching,matching.some(x=>x.target===f.target)?'match':matching.length?'compatible':pred&&frame.analysisStatus==='resolved'?'conflict':'unverified');}
- if(focus.length>p.focus.length)check('unexpected-focus',p.focus,focus,'conflict');
+ compareFocus(p.focus,frame.focus??[],frame.analysisStatus,check);
  if(p.requestedRole){const roles=frame.query?.roles??frame.query?.requestedRoles??(frame.query?.role?[frame.query.role]:[]);check('questionRole',p.requestedRole,roles,roles.includes?.(p.requestedRole)?'match':roles.length?'conflict':'unverified');}
  if(frame.clauses?.length)check('clauseScope','single',frame.clauses.length,'conflict');
  if(p.eventStatus!=='example')scalar('eventStatus',p.eventStatus,frame.eventStatus,'undetermined');
@@ -2177,8 +2223,14 @@ function generateCompound(input){
     const status=actual==null||actual==='unknown'?'unverified':expected===actual?'match':'conflict';checks.push({field,expected,actual:actual??null,status});if(status==='conflict')conflict=true;if(status==='unverified')unknown=true;
    }
    if(input.relation==='condition'&&f.epistemicStatus!=='conditional')conflict=true;
-   for(const [expected,actual] of [[p,c],[q,d]]){
-    const checked=compareGeneration(expected,actual);for(const item of checked.checks.filter(x=>/^(role:|focus:|subject|unexpected-role:)/.test(x.field))){checks.push(item);if(item.status==='conflict')conflict=true;if(item.status==='unverified')unknown=true;}
+   for(const [expected,actual,terminal] of [[p,c,false],[q,d,true]]){
+    const checked=compareGeneration(expected,actual);
+    for(const item of checked.checks.filter(x=>/^(role:|focus:|subject|unexpected-role:|unexpected-focus$)/.test(x.field)||(terminal&&['speechLevel','honorific'].includes(x.field))||(!terminal&&x.field==='honorific'&&typeof actual.honorific==='boolean'))){
+     // Only the matrix clause carries the requested speech ending. A linked
+     // clause may have explicit honorific evidence but no independent speech level.
+     const field=item.field==='speechLevel'?'secondSpeechLevel':item.field==='honorific'?(terminal?'secondHonorific':'firstHonorific'):item.field;
+     checks.push({...item,field});if(item.status==='conflict')conflict=true;if(item.status==='unverified')unknown=true;
+    }
    }
   }
   validation={status:conflict?'conflict':unknown?'unverified':'compatible',checks,reason:conflict?'compound-core-conflict':'limited-clause-check'};
@@ -2432,7 +2484,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":120};
+const buildMetrics={"testCount":132};
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],

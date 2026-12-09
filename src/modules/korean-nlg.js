@@ -40,8 +40,14 @@ export function generateCompound(input){
     const status=actual==null||actual==='unknown'?'unverified':expected===actual?'match':'conflict';checks.push({field,expected,actual:actual??null,status});if(status==='conflict')conflict=true;if(status==='unverified')unknown=true;
    }
    if(input.relation==='condition'&&f.epistemicStatus!=='conditional')conflict=true;
-   for(const [expected,actual] of [[p,c],[q,d]]){
-    const checked=compareGeneration(expected,actual);for(const item of checked.checks.filter(x=>/^(role:|focus:|subject|unexpected-role:)/.test(x.field))){checks.push(item);if(item.status==='conflict')conflict=true;if(item.status==='unverified')unknown=true;}
+   for(const [expected,actual,terminal] of [[p,c,false],[q,d,true]]){
+    const checked=compareGeneration(expected,actual);
+    for(const item of checked.checks.filter(x=>/^(role:|focus:|subject|unexpected-role:|unexpected-focus$)/.test(x.field)||(terminal&&['speechLevel','honorific'].includes(x.field))||(!terminal&&x.field==='honorific'&&typeof actual.honorific==='boolean'))){
+     // Only the matrix clause carries the requested speech ending. A linked
+     // clause may have explicit honorific evidence but no independent speech level.
+     const field=item.field==='speechLevel'?'secondSpeechLevel':item.field==='honorific'?(terminal?'secondHonorific':'firstHonorific'):item.field;
+     checks.push({...item,field});if(item.status==='conflict')conflict=true;if(item.status==='unverified')unknown=true;
+    }
    }
   }
   validation={status:conflict?'conflict':unknown?'unverified':'compatible',checks,reason:conflict?'compound-core-conflict':'limited-clause-check'};
