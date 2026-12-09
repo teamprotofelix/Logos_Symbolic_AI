@@ -149,3 +149,20 @@ export function morphologyDialogue(input,a){
  const meaning={desire:'바람',negative:'부정 표현',progress:'진행 중인 활동',ability:'가능하다는 말씀',inability:'어렵다는 말씀',past:'지나간 일'};
  return result(`‘${t.slice(1).map(x=>x.surface).join(' ')}’라고 말씀하셨군요. ${follow[id]}`,'morphology.'+id,['명시적 1인칭 주어',`목적어 후보: ${objects[0].lemma}`,`기본형: ${lemma}`,`문장 유형: ${meaning[id]}`],{module:'morphology',confidence:'rule',morphology:a});
 }
+
+// Forward realization shares the existing analyzed stems and particle chain allowlist.
+// This API does not change the reverse index or its candidate counts.
+export const generationMorphology=Object.freeze({
+ final:ending,tail,
+ vowels:lemma=>vowelForms(lemma,lemma.slice(0,-1)),
+ irregular:lemma=>Object.hasOwn(irregular,lemma)?irregular[lemma]:null,
+ regular:lemma=>regularFinal.has(lemma),
+ pos:lemma=>vocabularyLookup(lemma)?.pos??null,
+ particleOK,
+ chainOK(base,chain){
+  if(!Array.isArray(chain)||!compatibleChain(chain.map(surface=>({surface}))))return false;
+  let word=base;
+  for(const p of chain){if(!particles.some(row=>row[0]===p)||!particleOK(word,p))return false;word+=p;}
+  return true;
+ }
+});

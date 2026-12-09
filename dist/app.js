@@ -466,7 +466,7 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.1.6';
+const release='0.1.7';
 const modules=[
  {id:'memory',name:'Local memory',description:'브라우저 기억 저장·조회',version:'1.0.0',source:'src/modules/dialogue.js',run:memoryRule},
  {id:'smalltalk',name:'Everyday conversation',description:'일상 인사·안부·감정 표현과 짧은 문맥 응답',version:'1.0.0',source:'src/modules/smalltalk.js',run:(input,ctx)=>koreanConversationRule(input,ctx,true)||foundationsRule(input,ctx,true)||smalltalkRule(input,ctx)},
@@ -478,6 +478,7 @@ const modules=[
  {id:'vocabulary',name:'Korean vocabulary 5K',description:'5,000개 표제어·품사·등급·제한적 조사 분석',version:'1.0.0',source:'src/modules/korean-vocabulary.js'},
  {id:'morphology',name:'Korean morphology',description:'기본형·조사·어미·시제·보조 용언 분석 후보',version:'1.0.1',source:'src/modules/korean-morphology.js'},
  {id:'semantics',name:'Korean semantic intelligence',description:'술어 프레임·문장 성분·의미 역할·진술 상태',version:'1.0.0',source:'src/modules/korean-semantics.js'},
+ {id:'nlg',name:'Korean natural language generation',description:'생성 계획·조사·활용·대화 전략·재분석 검증',version:'1.0.0',source:'src/modules/korean-nlg.js'},
  {id:'knowledge',name:'Knowledge archive',description:'검토된 개념과 연관 지식',version:'1.0.0',source:'src/modules/knowledge.js'}
 ];
 const entries=knowledge;
@@ -638,7 +639,24 @@ function morphologyDialogue(input,a){
  const meaning={desire:'바람',negative:'부정 표현',progress:'진행 중인 활동',ability:'가능하다는 말씀',inability:'어렵다는 말씀',past:'지나간 일'};
  return result(`‘${t.slice(1).map(x=>x.surface).join(' ')}’라고 말씀하셨군요. ${follow[id]}`,'morphology.'+id,['명시적 1인칭 주어',`목적어 후보: ${objects[0].lemma}`,`기본형: ${lemma}`,`문장 유형: ${meaning[id]}`],{module:'morphology',confidence:'rule',morphology:a});
 }
-return {particleOK, morphologyToken, analyzeMorphology, morphologyStats, morphologyLines, morphologyTarget, morphologyRule, morphologyDialogue};
+
+// Forward realization shares the existing analyzed stems and particle chain allowlist.
+// This API does not change the reverse index or its candidate counts.
+const generationMorphology=Object.freeze({
+ final:ending,tail,
+ vowels:lemma=>vowelForms(lemma,lemma.slice(0,-1)),
+ irregular:lemma=>Object.hasOwn(irregular,lemma)?irregular[lemma]:null,
+ regular:lemma=>regularFinal.has(lemma),
+ pos:lemma=>vocabularyLookup(lemma)?.pos??null,
+ particleOK,
+ chainOK(base,chain){
+  if(!Array.isArray(chain)||!compatibleChain(chain.map(surface=>({surface}))))return false;
+  let word=base;
+  for(const p of chain){if(!particles.some(row=>row[0]===p)||!particleOK(word,p))return false;word+=p;}
+  return true;
+ }
+});
+return {particleOK, morphologyToken, analyzeMorphology, morphologyStats, morphologyLines, morphologyTarget, morphologyRule, morphologyDialogue, generationMorphology};
 })();
 
 // data/korean-predicate-frames.js
@@ -1605,6 +1623,666 @@ function semanticDialogue(input, frame) {
 return {semanticTarget, analyzeSemantics, semanticStats, semanticLines, semanticRule, semanticDialogue};
 })();
 
+// data/korean-generation-rules.js
+__modules["data/korean-generation-rules.js"] = (() => {
+
+// Explicit, conservative generation inventory. The analysis vocabulary is not a generation whitelist.
+const generationLemmas=Object.freeze(('먹다 마시다 읽다 사다 만들다 배우다 가르치다 쓰다 공부하다 요리하다 청소하다 씻다 입다 벗다 열다 닫다 자르다 그리다 부르다 켜다 끄다 고치다 정리하다 놓다 넣다 잡다 찾다 준비하다 설명하다 말하다 묻다 대답하다 걸다 자다 일어나다 웃다 울다 쉬다 놀다 운동하다 일하다 기다리다 앉다 서다 달리다 뛰다 가다 오다 출발하다 도착하다 떠나다 돌아가다 돌아오다 이동하다 이사하다 들어가다 나오다 나가다 건너다 걷다 주다 건네다 제공하다 전달하다 선물하다 보내다 받다 얻다 빌리다 듣다 좋아하다 싫어하다 느끼다 알다 모르다 생각하다 이해하다 행복하다 피곤하다 슬프다 기쁘다 아프다 배고프다 무섭다 즐겁다 좋다 나쁘다 크다 작다 많다 적다 춥다 덥다 있다 없다 아니다 이다 만나다 보다 하다 돕다 짓다 살다 되다 하얗다 그렇다 빨갛다 싶다 않다 말다').split(' '));
+const generationSpeechLevels=Object.freeze(['casual','polite','formal','plain']);
+const generationPurposes=Object.freeze(['statement','question','command','acknowledgement']);
+const generationRoles=Object.freeze(['agent','experiencer','theme','participant','mover','provider','recipient','time','location','source','destination','instrument','companion','manner','reason','quantity','path','subject','topic','object']);
+const generationModals=Object.freeze(['desire','progress','ability','inability','obligation','prohibition','prospective']);
+const generationRules=Object.freeze({
+ 'nlg.plan.frame':'Frame adapter preserves source, scope and epistemic state',
+ 'nlg.plan.order':'Subject, time, source, destination, location, participant, object, manner, predicate',
+ 'nlg.plan.perspective':'Speaker-relative pronouns; no invented referents',
+ 'nlg.plan.focus':'Clause-local focus remains attached to its target',
+ 'nlg.plan.question':'WH binding replacement or a narrower theme question',
+ 'nlg.plan.scope':'Unsupported and uncertain scope is withheld',
+ 'nlg.particle.topic':'은/는', 'nlg.particle.subject':'이/가', 'nlg.particle.object':'을/를',
+ 'nlg.particle.companion':'과/와', 'nlg.particle.direction':'으로/로; ㄹ exception',
+ 'nlg.particle.location':'에/에서', 'nlg.particle.source':'에서/에게서',
+ 'nlg.particle.recipient':'에게/께', 'nlg.particle.focus':'만/도 and checked chain',
+ 'nlg.particle.pronoun':'내가/제가/네가', 'nlg.particle.zero':'time, quantity, manner',
+ 'nlg.particle.honorific':'께서', 'nlg.particle.copula':'이에요/예요',
+ 'nlg.verb.vowels':'Reviewed 아/어 candidate from shared morphology',
+ 'nlg.verb.irregular':'Reviewed shared exception or regular-final classification',
+ 'nlg.verb.present':'Speech-level-specific present ending', 'nlg.verb.past':'았/었 and ending',
+ 'nlg.verb.future':'(으)ㄹ + prospective construction', 'nlg.verb.honorific':'(으)시 and ㄹ deletion',
+ 'nlg.verb.question':'Interrogative ending', 'nlg.verb.ack':'Recognition ending 군요',
+ 'nlg.verb.copula':'Nominal predicate', 'nlg.verb.negative':'지 않다',
+ 'nlg.verb.desire':'고 싶다', 'nlg.verb.progress':'고 있다', 'nlg.verb.ability':'(으)ㄹ 수 있다/없다',
+ 'nlg.verb.obligation':'아/어야 하다', 'nlg.verb.prohibition':'지 말다',
+ 'nlg.verb.connective':'Restricted clause connective', 'nlg.validate.roundtrip':'Independent reanalysis of generated surface',
+ 'nlg.dialogue.clarify':'Bounded clarification of unresolved reading',
+ 'nlg.dialogue.unknown':'No unsupported knowledge claim'
+});
+return {generationLemmas, generationSpeechLevels, generationPurposes, generationRoles, generationModals, generationRules};
+})();
+
+// data/korean-dialogue-strategies.js
+__modules["data/korean-dialogue-strategies.js"] = (() => {
+
+const dialogueStrategies=Object.freeze({
+ acknowledge:'Recognize an explicitly reported event without asserting independent verification',
+ state_response:'Recognize a reported state, without inventing emotion or cause',
+ ask_detail:'Request a missing role or a narrower description of a known theme',
+ clarify:'Ask about a genuinely unresolved predicate or lexical sense',
+ plan_followup:'Preserve a reported future, desire or ability as non-actual',
+ knowledge:'Use only a supplied curated knowledge result from the existing retrieval engine',
+ unknown:'Abstain when no supported generation plan exists'
+});
+return {dialogueStrategies};
+})();
+
+// nlg/sentence-plan.js
+__modules["nlg/sentence-plan.js"] = (() => {
+const {generationLemmas, generationSpeechLevels, generationPurposes, generationRoles, generationModals} = __modules["data/korean-generation-rules.js"];
+const maxArguments=12;
+const badKeys=new Set(['__proto__','constructor','prototype']);
+const referents=['user','logos','addressee','third_party','unknown'];
+const relations=['past','future','unknown','present'];
+const ten=['present','past','prospective','unknown'];
+const epistemic=['user_report','query','directive','conditional','undetermined','example','curated'];
+const events=['reported','negated','hypothetical','queried','requested','proposed','undetermined','desire','ability','inability','progress','obligation','prohibition','prospective','intention','example'];
+const bareRoles=new Set(['time','quantity','manner','reason']);
+function generationFailure(code,details=[]){return {ok:false,text:'',plan:null,rules:[],steps:[],omitted:[],validation:{status:'unverified',checks:[],reason:code},unsupported:[code,...details]};}
+function fail(code){throw new Error(code);}
+function plain(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);}
+function safeTree(v,depth=0,budget={count:0}){
+ if(++budget.count>600||depth>8)fail('plan-size-limit');
+ if(v===undefined||v===null||typeof v==='boolean')return;
+ if(typeof v==='string'){if(v.length>1200)fail('field-size-limit');return;}
+ if(typeof v==='number'){if(!Number.isFinite(v))fail('invalid-number');return;}
+ if(Array.isArray(v)){if(v.length>32)fail('array-limit');for(const x of v)safeTree(x,depth+1,budget);return;}
+ if(!plain(v))fail('invalid-object');
+ for(const [k,d] of Object.entries(Object.getOwnPropertyDescriptors(v))){if(badKeys.has(k)||!('value'in d))fail('unsafe-field');safeTree(d.value,depth+1,budget);}
+}
+function pick(v,allowed,code){if(!allowed.includes(v))fail(code);return v;}
+function word(v,spaces=false){if(typeof v!=='string'||!(spaces?/^[가-힣]+(?: [가-힣]+){0,4}$/:/^[가-힣]+$/).test(v)||v.length>60)fail('unsupported-lexical-surface');return v.normalize('NFC');}
+function optionalWord(v,spaces=false){return v===undefined||v===null||v===''?null:word(v,spaces);}
+function bool(v,def=false){if(v===undefined)return def;if(typeof v!=='boolean')fail('invalid-boolean');return v;}
+const particleByRole={subject:['이','가','께서','은','는'],topic:['은','는'],object:['을','를'],theme:['을','를','은','는'],path:['을','를'],location:['에','에서'],source:['에서','에게서','한테서'],destination:['에','로','으로','까지'],provider:['에게서','에게','한테서','한테'],recipient:['에게','께','한테'],instrument:['으로','로'],companion:['과','와'],time:['에'],agent:['이','가','은','는','께서'],mover:['이','가','은','는','께서'],experiencer:['이','가','은','는','께서'],participant:['이','가','은','는','께서']};
+function checkedParticle(p,role){if(p===undefined||p===null||p==='')return null;if(!particleByRole[role]?.includes(p))fail('invalid-role-particle');return p;}
+function normalizePlan(input){
+ try{
+  safeTree(input);if(!plain(input)||!plain(input.predicate))fail('invalid-plan');
+  const fields=['schemaVersion','purpose','perspective','subject','predicate','arguments','time','tense','temporalRelation','temporalEvidence','polarity','modality','speechLevel','honorific','focus','epistemicStatus','eventStatus','provenance','requestedRole','detailQuestion'];
+  if(Object.keys(input).some(k=>!fields.includes(k)))fail('unknown-plan-field-or-scope');
+  if(input.schemaVersion!==undefined&&input.schemaVersion!=='1.0')fail('unsupported-schema');
+  const purpose=pick(input.purpose??'statement',generationPurposes,'unsupported-purpose');
+  const speechLevel=pick(input.speechLevel??'polite',generationSpeechLevels,'unsupported-speech-level');
+  const perspective=input.perspective??{speaker:'user',addressee:'logos'};
+  if(!plain(perspective))fail('invalid-perspective');
+  const speaker=pick(perspective.speaker,['user','logos'],'invalid-speaker');
+  const addressee=pick(perspective.addressee??(speaker==='user'?'logos':'user'),['user','logos'],'invalid-addressee');if(speaker===addressee)fail('same-speaker-addressee');
+  let subject=null;
+  if(input.subject!=null){if(!plain(input.subject))fail('invalid-subject');const referent=pick(input.subject.referent??'unknown',referents,'invalid-referent');const omit=bool(input.subject.omit);subject={lemma:optionalWord(input.subject.lemma,true),referent,omit,particle:checkedParticle(input.subject.particle,'subject')};if(!subject.lemma&&!omit&&!['user','logos','addressee'].includes(referent))fail('unresolved-subject');}
+  const lemma=word(input.predicate.lemma);if(!generationLemmas.includes(lemma))fail('unsupported-predicate');
+  const complement=optionalWord(input.predicate.complement,true);
+  if(complement&&!['이다','아니다'].includes(lemma))fail('unexpected-complement');
+  if(lemma==='이다'&&!complement)fail('missing-copula-complement');
+  const sense=input.predicate.sense??null;if(sense!==null&&!(lemma==='묻다'&&['ask','bury'].includes(sense)))fail('invalid-predicate-sense');
+  const args=input.arguments??[];if(!Array.isArray(args)||args.length>maxArguments)fail('argument-limit');
+  const arguments_=args.map(a=>{if(!plain(a))fail('invalid-argument');const role=pick(a.role,generationRoles,'invalid-role');if(['subject','topic','agent','mover','experiencer','participant'].includes(role))fail('subject-must-use-subject-field');return {role,lemma:word(a.lemma,bareRoles.has(role)||role==='theme'||role==='object'),particle:checkedParticle(a.particle,role)};});
+  if(new Set(arguments_.map(a=>a.role)).size!==arguments_.length)fail('multiple-role-bindings-unresolved');
+  const time=input.time??{};if(!plain(time))fail('invalid-time');
+  const temporalRelation=pick(input.temporalRelation??time.relation??'unknown',relations,'temporal-conflict-or-unsupported');
+  const timeExpression=optionalWord(time.expression,true);
+  if(timeExpression&&arguments_.some(a=>a.role==='time'))fail('duplicate-time');
+  const tense=pick(input.tense??'present',ten,'unsupported-tense');
+  const polarity=pick(input.polarity??'positive',['positive','negative'],'unsupported-polarity');
+  const rawModality=input.modality??[];const modality=purpose==='command'&&polarity==='negative'&&Array.isArray(rawModality)&&rawModality.length===0?['prohibition']:rawModality;if(!Array.isArray(modality)||modality.length>1)fail('nested-modality-unresolved');for(const m of modality)pick(m,generationModals,'unsupported-modality');
+  const honorific=bool(input.honorific);
+  if(honorific&&subject?.referent===speaker)fail('self-honorific');
+  const rawFocus=input.focus??[];if(!Array.isArray(rawFocus)||rawFocus.length>2)fail('focus-limit');
+  const focus=rawFocus.map(f=>{if(!plain(f))fail('invalid-focus');return {type:pick(f.type,['exclusive','additive'],'invalid-focus-type'),target:pick(f.target,generationRoles,'focus-target-unresolved'),lemma:word(f.lemma,true)};});
+  if(new Set(focus.map(f=>f.target+'|'+f.lemma)).size!==focus.length)fail('stacked-focus-unresolved');
+  if(focus.length&&polarity==='negative')fail('negative-focus-scope-unresolved');
+  if(polarity==='negative'&&modality.length&&!['inability','prohibition','prospective'].includes(modality[0]))fail('negative-modal-scope-unresolved');
+  if(polarity==='positive'&&['inability','prohibition'].includes(modality[0]))fail('modal-polarity-conflict');
+  if(tense==='prospective'&&modality.length&&!['prospective'].includes(modality[0]))fail('nested-future-modality-unresolved');
+  if(modality[0]==='prospective'&&tense!=='prospective')fail('prospective-tense-mismatch');
+  if((temporalRelation==='future'&&tense==='past')||(temporalRelation==='past'&&tense==='prospective'))fail('temporal-conflict');
+  const temporalWords=[timeExpression,...arguments_.filter(a=>a.role==='time').map(a=>a.lemma)].filter(Boolean).map(s=>s.split(' ')[0]);
+  const hasFuture=temporalWords.some(s=>['내일','모레','다음'].includes(s)),hasPast=temporalWords.some(s=>['어제','그제','방금','아까','지난'].includes(s));
+  if((hasFuture&&(hasPast||tense==='past'||temporalRelation==='past'))||(hasPast&&(tense==='prospective'||temporalRelation==='future')))fail('temporal-conflict');
+  const effectiveTime=temporalRelation==='unknown'?(hasFuture||tense==='prospective'?'future':hasPast||tense==='past'?'past':'unknown'):temporalRelation;
+  const epistemicStatus=pick(input.epistemicStatus??input.provenance??(purpose==='question'?'query':purpose==='command'?'directive':'example'),epistemic,'unsupported-provenance');
+  const eventStatus=pick(input.eventStatus??(purpose==='question'?'queried':purpose==='command'?(modality[0]==='prohibition'?'prohibition':'requested'):modality[0]??(effectiveTime==='future'?'prospective':polarity==='negative'?'negated':'example')),events,'unsupported-event-status');
+  if(['conditional','undetermined'].includes(epistemicStatus)||eventStatus==='hypothetical'||eventStatus==='undetermined')fail('unresolved-event-scope');
+  if(purpose==='acknowledgement'&&(epistemicStatus!=='user_report'||!subject||subject.referent!=='user'||speaker!=='logos'||!subject.omit))fail('ack-requires-user-report');
+  if(purpose==='statement'&&['query','directive'].includes(epistemicStatus))fail('speech-act-conflict');
+  if(purpose==='statement'&&['queried','requested','proposed','prohibition'].includes(eventStatus))fail('speech-act-conflict');
+  if(purpose==='question'&&['conditional','directive'].includes(epistemicStatus))fail('question-scope-conflict');
+  if(purpose==='command'&&(tense==='past'||tense==='prospective'||modality.some(m=>m!=='prohibition')))fail('command-scope-conflict');
+  if(modality[0]==='prohibition'&&purpose!=='command')fail('prohibition-requires-command');
+  if(['desire','ability','inability','progress','obligation','prohibition'].includes(eventStatus)&&eventStatus!==modality[0])fail('event-modality-conflict');
+  if(eventStatus==='prospective'&&effectiveTime!=='future')fail('event-time-conflict');
+  if(purpose==='question'&&eventStatus!=='queried')fail('question-event-conflict');
+  if(purpose==='command'&&!['requested','prohibition'].includes(eventStatus))fail('command-event-conflict');
+  if(['reported','negated'].includes(eventStatus)&&(modality.length||effectiveTime==='future'))fail('event-modality-conflict');
+  if(eventStatus==='reported'&&polarity==='negative'||eventStatus==='negated'&&polarity==='positive')fail('event-polarity-conflict');
+  if(lemma==='아니다'&&polarity!=='negative')fail('negative-copula-polarity');
+  if(lemma==='이다'&&polarity==='negative')fail('use-negative-copula');
+  const provenance=pick(input.provenance??epistemicStatus,epistemic,'unsupported-provenance');
+  const requestedRole=input.requestedRole??null;if(requestedRole!==null&&purpose!=='question')fail('wh-requires-question');if(requestedRole!==null)pick(requestedRole,generationRoles,'unsupported-wh-role');
+  const detailQuestion=bool(input.detailQuestion);
+  if(detailQuestion&&requestedRole!=='theme')fail('unsupported-detail-question');
+  return {ok:true,plan:{schemaVersion:'1.0',purpose,perspective:{speaker,addressee},subject,predicate:{lemma,complement,sense},arguments:arguments_,time:{expression:timeExpression,relation:effectiveTime},tense,temporalRelation:effectiveTime,polarity,modality:[...modality],speechLevel,honorific,focus,epistemicStatus,eventStatus,provenance,requestedRole,detailQuestion,temporalEvidence:Array.isArray(input.temporalEvidence)?input.temporalEvidence.map(e=>({text:typeof e?.text==='string'?e.text.slice(0,120):'',relation:typeof e?.relation==='string'?e.relation:'unknown',source:typeof e?.source==='string'?e.source:'unknown'})):[]}};
+ }catch(e){return generationFailure(e.message);}
+}
+function sameSpan(a,b){return Array.isArray(a?.tokenRange)&&Array.isArray(b?.tokenRange)&&a.tokenRange[0]===b.tokenRange[0]&&a.tokenRange[1]===b.tokenRange[1];}
+function inferParticle(b,role){const raw=typeof b.text==='string'?b.text:'';const suffix=raw.startsWith(b.lemma)?raw.slice(b.lemma.length):'';return (particleByRole[role]??[]).find(p=>suffix===p||suffix===p+'만'||suffix===p+'도')??null;}
+function planUtterance(frame,options={}){
+ if(!plain(frame)||!frame.predicate?.lemma||frame.truncated||frame.clauses?.length)return generationFailure('frame-or-clause-scope-unresolved');
+ const issues=Array.isArray(frame.unresolved)?frame.unresolved:[];
+ // An omitted actor can be kept omitted. All other unresolved core meanings are withheld.
+ if(!['resolved','partial'].includes(frame.analysisStatus)||issues.some(i=>i.code!=='subject-unresolved'))return generationFailure('frame-meaning-unresolved',issues.map(i=>i.code).slice(0,8));
+ if(frame.temporalRelation==='conflict'||!['statement','question','command'].includes(frame.sentenceType))return generationFailure('frame-speech-or-time-unresolved');
+ if(frame.query?.type==='wh')return generationFailure('source-wh-scope-unresolved');
+ const ack=options.purpose==='acknowledgement';
+ if(ack&&(frame.epistemicStatus!=='user_report'||frame.subject?.referent!=='user'||frame.sentenceType!=='statement'))return generationFailure('ack-perspective-unresolved');
+ if(frame.subject&&frame.subject.referent==='user'&&frame.honorific===true&&!ack)return generationFailure('self-honorific-source-unresolved');
+ if(frame.topic&&frame.subject&&!sameSpan(frame.topic,frame.subject))return generationFailure('independent-topic-unresolved');
+ if(frame.topic&&!frame.subject)return generationFailure('topic-role-unresolved');
+ const subject=frame.subject?{lemma:frame.subject.lemma,referent:frame.subject.referent??'third_party',omit:ack||false,particle:frame.topic?'는':null}:null;
+ const roles=frame.roles??{},args=[],seen=new Set();
+ for(const [role,bindings] of Object.entries(roles)){
+  if(!Array.isArray(bindings))return generationFailure('invalid-frame-role');
+  for(const b of bindings){if(sameSpan(b,frame.subject))continue;if(!b?.lemma||!b.tokenRange)return generationFailure('unresolved-binding');const key=b.tokenRange.join(':');if(seen.has(key))return generationFailure('competing-role-binding');seen.add(key);args.push({role,lemma:b.lemma,particle:inferParticle(b,role)});}
+ }
+ for(const obj of frame.components?.object??[])if(!seen.has(obj.tokenRange?.join(':')))return generationFailure('unmapped-object');
+ const focus=(frame.focus??[]).map(f=>({type:f.type,target:f.target,lemma:f.lemma}));
+ const plan={schemaVersion:'1.0',purpose:ack?'acknowledgement':frame.sentenceType,perspective:ack?{speaker:'logos',addressee:'user'}:{speaker:'user',addressee:'logos'},subject,predicate:{lemma:frame.predicate.lemma,complement:frame.predicate.complement??null},arguments:args,tense:frame.tense,temporalRelation:frame.temporalRelation,temporalEvidence:frame.temporalEvidence??[],polarity:frame.polarity,modality:frame.modality??[],speechLevel:options.speechLevel??(generationSpeechLevels.includes(frame.speechLevel)?frame.speechLevel:'polite'),honorific:ack?true:frame.honorific===true,focus,epistemicStatus:frame.epistemicStatus,eventStatus:frame.eventStatus};
+ // Honorific acknowledgement uses polite style; never silently turn a question into a fact.
+ if(ack)plan.speechLevel='polite';
+ return normalizePlan(plan);
+}
+return {generationFailure, normalizePlan, planUtterance};
+})();
+
+// nlg/realization.js
+__modules["nlg/realization.js"] = (() => {
+const {generationFailure, normalizePlan} = __modules["nlg/sentence-plan.js"];
+const roleOrder=['time','source','destination','location','provider','recipient','companion','instrument','path','object','theme','quantity','manner','reason'];
+const allowedParticles=new Set(['은','는','이','가','을','를','과','와','로','으로','에','에서','에게','께','에게서','한테','한테서','까지','께서','만','도','의','부터']);
+const allowedOverrides={subject:['이','가','께서','은','는'],topic:['은','는'],object:['을','를'],theme:['을','를','은','는'],path:['을','를'],companion:['과','와'],direction:['로','으로'],destination:['로','으로','에','까지'],instrument:['로','으로'],location:['에','에서'],source:['에서','에게서','한테서'],provider:['에게서','에게','한테서','한테'],recipient:['에게','께','한테'],time:['에']};
+const whWords={theme:'무엇',object:'무엇',path:'어디',time:'언제',location:'어디',source:'어디',destination:'어디',provider:'누구',recipient:'누구',instrument:'무엇',companion:'누구',manner:'어떻게',reason:'왜',quantity:'몇'};
+function reject(code){throw new Error(code);}
+function step(steps,rule,input,output,detail=''){steps.push({rule,input,output,detail});return output;}
+function createRealizer(morphology,profiles){
+ const M=morphology;
+ const allomorph=(word,a,b)=>{const f=M.final(word);if(f<0)reject('particle-final-unresolved');return f?a:b;};
+ function selectParticle(noun,role,options={}){
+  try{
+   if(typeof noun!=='string'||noun.length>60||!/^[가-힣]+(?: [가-힣]+){0,4}$/.test(noun))reject('particle-final-unresolved');
+   let p='',id='zero';
+   switch(role){
+    case 'topic':p=allomorph(noun,'은','는');id='topic';break;
+    case 'subject':p=options.honorific?'께서':allomorph(noun,'이','가');id=options.honorific?'honorific':'subject';break;
+    case 'object':case 'theme':case 'path':p=allomorph(noun,'을','를');id='object';break;
+    case 'companion':p=allomorph(noun,'과','와');id='companion';break;
+    case 'direction':case 'destination':case 'instrument':p=[0,8].includes(M.final(noun))?'로':'으로';id='direction';break;
+    case 'location':p=options.stative?'에':'에서';id='location';break;
+    case 'source':p='에서';id='source';break;
+    case 'provider':p='에게서';id='source';break;
+    case 'recipient':p='에게';id='recipient';break;
+    case 'copula':p=allomorph(noun,'이에요','예요');id='copula';break;
+    case 'time':case 'quantity':case 'manner':case 'reason':break;
+    default:reject('unsupported-particle-role');
+   }
+   if(options.particle!=null){if(!allowedOverrides[role]?.includes(options.particle))reject('invalid-role-particle');p=options.particle;}
+   if(p&&role!=='copula'&&!M.particleOK(noun,p))reject('invalid-particle-allomorph');
+   const focus=options.focus??null;
+   if(focus!==null&&!['exclusive','additive'].includes(focus))reject('unsupported-focus');
+   let chain=p?[p]:[];
+   if(focus){const marker=focus==='exclusive'?'만':'도';if(['은','는','이','가','을','를'].includes(p))chain=[marker];else chain=[...chain,marker];id='focus';}
+   if(options.chain!==undefined){if(!Array.isArray(options.chain)||options.chain.length<1||options.chain.length>2||options.chain.some(x=>!allowedParticles.has(x))||focus)reject('invalid-particle-chain');chain=[...options.chain];if(chain[0]!==p&&!(chain[0]==='만'&&['object','theme','subject','topic'].includes(role)))reject('invalid-role-particle');if(chain[0]==='만'&&chain.length===2&&!(role==='subject'&&chain[1]==='이'||role==='topic'&&chain[1]==='은'||['object','theme'].includes(role)&&chain[1]==='을'))reject('invalid-role-particle');id='focus';}
+   if(chain.length>1&&!M.chainOK(noun,chain))reject('invalid-particle-chain');
+   if(chain.length===1&&role!=='copula'&&!M.particleOK(noun,chain[0]))reject('invalid-particle-allomorph');
+   const pronoun=chain.length===1&&chain[0]==='가'?({나:'내가',저:'제가',너:'네가',누구:'누가'}[noun]):null;
+   const text=pronoun??noun+chain.join('');
+   return {ok:true,text,particle:chain.join(''),rule:'nlg.particle.'+(pronoun?'pronoun':id),chain};
+  }catch(e){return {ok:false,text:'',reason:e.message};}
+ }
+ function stemData(lemma,sense){
+  const pos=M.pos(lemma);const s=lemma.slice(0,-1),f=M.final(s);
+  if(!['동사','형용사','보조 용언'].includes(pos)||f<0||!lemma.endsWith('다'))reject('predicate-not-in-morphology');
+  const vowels=M.vowels(lemma);const irregular=M.irregular(lemma),regular=M.regular(lemma);
+  if(lemma==='묻다'&&!['ask','bury'].includes(sense))reject('predicate-sense-unresolved');
+  const a=lemma==='묻다'&&sense==='bury'?vowels.find(v=>v!=='물어'):vowels[0];
+  if(!a||M.final(a)!==0)reject('vowel-form-unreviewed');
+  const useIrregular=!!irregular&&!(lemma==='묻다'&&sense==='bury');
+  let u,l,drop=f===8?M.tail(s,0):s;
+  if(f===0||f===8){u=drop;l=f===8?s:M.tail(s,8);}
+  else if(useIrregular&&f===7){const d=M.tail(s,8);u=d+'으';l=d+'을';}
+  else if(useIrregular&&f===17&&(a.endsWith('워')||a.endsWith('와'))){u=a.slice(0,-1)+'우';l=M.tail(u,8);}
+  else if(useIrregular&&f===19){const d=M.tail(s,0);u=d+'으';l=d+'을';}
+  else if(useIrregular&&f===27){u=M.tail(s,0);l=M.tail(u,8);}
+  else if(![7,17,19,27].includes(f)||regular){u=s+'으';l=s+'을';}
+  else reject('consonant-stem-unreviewed');
+  return {lemma,s,f,drop,a,past:M.tail(a,20),u,l,pos,irregular:useIrregular};
+ }
+ function inflect(lemma,features,steps){
+  const {speechLevel:speech,tense,purpose,honorific,sense}=features;
+  const d=stemData(lemma,sense);const action=d.pos==='동사'||d.pos==='보조 용언'&&!['있다','싶다','않다'].includes(lemma);
+  if(d.irregular)step(steps,'nlg.verb.irregular',lemma,d.a,'Reviewed shared irregular dictionary');
+  step(steps,'nlg.verb.vowels',lemma,d.a,'First reviewed vowel form; ambiguous 묻다 requires sense');
+  const h=d.u+'시';const hf=honorific?h:d.s;const past=honorific?d.u+'셨':d.past;
+  if(honorific)step(steps,'nlg.verb.honorific',d.s,h);
+  if(purpose==='command'){
+   if(!action||tense==='past'||tense==='prospective')reject('unsupported-command');
+   const form=speech==='formal'?d.u+'십시오':speech==='polite'?d.u+'세요':speech==='plain'?(lemma==='가다'?'가라':lemma==='오다'?'와라':d.a+'라'):d.a;
+   return step(steps,'nlg.verb.present',lemma,form,'Directive, not assertion');
+  }
+  if(tense==='prospective'){
+   const l=honorific?d.u+'실':d.l;
+   const end=purpose==='acknowledgement'?' 예정이군요':purpose==='question'?(speech==='formal'?' 것입니까':speech==='casual'?' 거니':speech==='plain'?' 것인가':' 건가요'):(speech==='formal'?' 것입니다':speech==='casual'?' 거야':speech==='plain'?' 것이다':' 거예요');
+   return step(steps,'nlg.verb.future',lemma,l+end);
+  }
+  if(purpose==='acknowledgement'){
+   const end=tense==='past'?past+'군요':honorific?h+(action?'는군요':'군요'):(action?d.drop+'는군요':d.s+'군요');
+   return step(steps,'nlg.verb.ack',lemma,end,'Reported perspective, not independently verified');
+  }
+  if(tense==='past'){
+   const end=purpose==='question'?({formal:'습니까',polite:'나요',casual:'니',plain:'느냐'}[speech]):({formal:'습니다',polite:'어요',casual:'어',plain:'다'}[speech]);
+   return step(steps,'nlg.verb.past',lemma,past+end);
+  }
+  if(purpose==='question'){
+   const drop=honorific?h:d.drop;
+   const out=speech==='formal'?(M.final(drop)===0?M.tail(drop,17)+'니까':drop+'습니까'):speech==='polite'?(action?drop+'나요':honorific?h+'나요':d.a+'요'):speech==='casual'?drop+'니':drop+(action?'느냐':'냐');
+   return step(steps,'nlg.verb.question',lemma,out);
+  }
+  const drop=honorific?h:d.drop;
+  let out;
+  if(speech==='formal')out=M.final(drop)===0?M.tail(drop,17)+'니다':drop+'습니다';
+  else if(speech==='polite')out=honorific?d.u+'세요':lemma==='아니다'?'아니에요':d.a+'요';
+  else if(speech==='casual')out=honorific?d.u+'셔':d.a;
+  else if(speech==='plain')out=action?(M.final(drop)===0?M.tail(drop,4)+'다':drop+'는다'):hf+'다';
+  return step(steps,'nlg.verb.present',lemma,out);
+ }
+ function copula(p,steps){
+  const n=p.predicate.complement;
+  if(p.modality.length||p.purpose==='command'||p.honorific||p.tense==='prospective')reject('copula-combination-unreviewed');
+  if(p.predicate.lemma==='아니다'){
+   const prefix=n?selectParticle(n,'subject'):null;
+   if(prefix&&!prefix.ok)reject(prefix.reason);
+   const speech=p.speechLevel,q=p.purpose==='question';
+   const form=p.tense==='past'?(q?({formal:'아니었습니까',polite:'아니었나요',casual:'아니었니',plain:'아니었느냐'}[speech]):({formal:'아니었습니다',polite:'아니었어요',casual:'아니었어',plain:'아니었다'}[speech])):q?({formal:'아닙니까',polite:'아닌가요',casual:'아니니',plain:'아닌가'}[speech]):({formal:'아닙니다',polite:'아니에요',casual:'아니야',plain:'아니다'}[speech]);
+   return step(steps,'nlg.verb.copula',n??'아니다',(prefix?prefix.text+' ':'')+form);
+  }
+  const f=M.final(n),s=p.speechLevel,q=p.purpose==='question';if(f<0)reject('copula-final-unresolved');
+  let end;
+  if(p.purpose==='acknowledgement')end=p.tense==='past'?(f?'이었군요':'였군요'):'이군요';
+  else if(p.tense==='past')end=(f?'이었':'였')+(q?({formal:'습니까',polite:'나요',casual:'니',plain:'느냐'}[s]):({formal:'습니다',polite:'어요',casual:'어',plain:'다'}[s]));
+  else end=q?({formal:'입니까',polite:'인가요',casual:'이니',plain:'인가'}[s]):({formal:'입니다',polite:f?'이에요':'예요',casual:f?'이야':'야',plain:'이다'}[s]);
+  return step(steps,'nlg.verb.copula',n,n+end);
+ }
+ function predicate(p,steps){
+  const lemma=p.predicate.lemma;
+  if(['이다','아니다'].includes(lemma))return copula(p,steps);
+  const modal=p.modality[0],d=stemData(lemma,p.predicate.sense);
+  if(modal==='prohibition'||p.purpose==='command'&&p.polarity==='negative'){
+   if(d.pos==='형용사')reject('adjective-directive-unreviewed');
+   return step(steps,'nlg.verb.prohibition',lemma,d.s+'지 '+({casual:'마',polite:'마세요',formal:'마십시오',plain:'마라'}[p.speechLevel]));
+  }
+  if(p.polarity==='negative'&&modal!=='inability')return step(steps,'nlg.verb.negative',lemma,d.s+'지 '+inflect('않다',p,steps));
+  if(modal==='desire'||modal==='progress'){
+   if(d.pos==='형용사')reject('state-modal-unreviewed');
+   return step(steps,'nlg.verb.'+modal,lemma,d.s+'고 '+inflect(modal==='desire'?'싶다':p.honorific?'계시다':'있다',modal==='progress'&&p.honorific?{...p,honorific:false}:p,steps));
+  }
+  if(modal==='ability'||modal==='inability'){
+   if(d.pos==='형용사')reject('state-modal-unreviewed');
+   return step(steps,'nlg.verb.ability',lemma,d.l+' 수 '+inflect(modal==='ability'?'있다':'없다',p,steps));
+  }
+  if(modal==='obligation')return step(steps,'nlg.verb.obligation',lemma,d.a+'야 '+inflect('하다',p,steps));
+  return inflect(lemma,{...p,sense:p.predicate.sense},steps);
+ }
+ function connective(p,relation,steps){
+  if(!['sequence','contrast','condition','cause_or_sequence'].includes(relation)||p.honorific||p.modality.length||p.polarity!=='positive'||p.tense==='prospective'||['이다','아니다'].includes(p.predicate.lemma))reject('clause-connective-unreviewed');
+  const d=stemData(p.predicate.lemma,p.predicate.sense);let text;
+  if(relation==='condition'){if(p.tense==='past')reject('past-condition-unreviewed');text=(d.f===8?d.s:d.u)+'면';}
+  else if(relation==='cause_or_sequence'){if(p.tense==='past')reject('causal-tense-unreviewed');text=d.a+'서';}
+  else text=(p.tense==='past'?d.past:d.s)+(relation==='sequence'?'고':'지만');
+  return step(steps,'nlg.verb.connective',p.predicate.lemma,text,relation);
+ }
+ function realize(input,connection=null){
+  const normalized=normalizePlan(input);if(!normalized.ok)return normalized;const p=normalized.plan;
+  const steps=[],omitted=[];try{
+   const profile=profiles.get(p.predicate.lemma);const parts=[];const usedFocus=new Set();
+   const focusFor=(role,lemma)=>{const i=p.focus.findIndex(f=>f.target===role&&f.lemma===lemma);if(i<0)return null;if(usedFocus.has(i))reject('focus-target-multiple');usedFocus.add(i);return p.focus[i].type;};
+   const wh=p.requestedRole;let whUsed=false;
+   function add(noun,role,original,opts={}){
+    const focus=focusFor(role,original??noun);
+    const particle=opts.particle;
+    if(role==='destination'&&p.predicate.lemma==='도착하다'&&!particle)opts.particle='에';
+    const q=selectParticle(noun,role,{...opts,focus});if(!q.ok)reject(q.reason);
+    let text=q.text;if(role==='companion')text+=' 함께';
+    parts.push(step(steps,q.rule,noun,text,role));
+   }
+   if(p.subject){
+    const s=p.subject;
+    const ref=s.referent==='addressee'?p.perspective.addressee:s.referent;
+    let noun=s.lemma;
+    if(ref===p.perspective.speaker)noun=['formal','polite'].includes(p.speechLevel)?'저':'나';
+    else if(ref===p.perspective.addressee){if(!s.omit&&(p.perspective.speaker==='logos'||['formal','polite'].includes(p.speechLevel)))reject('address-form-unresolved');if(!s.omit)noun='너';}
+    else if(!s.omit&&['나','저','너','당신'].includes(noun))reject('pronoun-referent-unresolved');
+    if(s.omit){if(p.focus.some(f=>f.lemma===s.lemma&&['subject','topic',profile?.subjectRole].includes(f.target)))reject('focused-subject-omission');omitted.push({role:'subject',referent:s.referent,reason:'explicit-plan-omission'});}
+    else{
+     if(!noun)reject('unresolved-subject');
+     if(wh&&(wh==='subject'||wh===profile?.subjectRole)){noun='누구';whUsed=true;}
+     const topic=!!s.particle&&['은','는'].includes(s.particle);
+     const focusRole=p.focus.some(f=>f.target===profile?.subjectRole&&f.lemma===s.lemma)?profile.subjectRole:topic?'topic':'subject';
+     const focus=focusFor(focusRole,s.lemma);
+     const q=selectParticle(noun,topic?'topic':'subject',{honorific:p.honorific&&ref!==p.perspective.speaker,focus});if(!q.ok)reject(q.reason);
+     parts.push(step(steps,q.rule,noun,q.text,'subject'));
+    }
+   }else{omitted.push({role:'subject',referent:'unknown',reason:'no-source-binding'});if(wh&&(wh==='subject'||wh===profile?.subjectRole)){add('누구','subject',null);whUsed=true;}}
+   const args=[...p.arguments];if(p.time.expression)args.push({role:'time',lemma:p.time.expression,particle:null});
+   if(wh&&!whUsed){
+    const existing=args.filter(a=>a.role===wh);
+    if(existing.length>1)reject('question-target-multiple');
+    if(p.focus.some(f=>f.target===wh))reject('question-focus-scope-unresolved');
+    if(existing.length){if(!p.detailQuestion||wh!=='theme')reject('role-already-known');existing[0]={...existing[0]};const i=args.findIndex(a=>a.role===wh);args[i]={...args[i],lemma:'어떤 '+args[i].lemma};whUsed=true;}
+    else{if(!whWords[wh]||wh==='quantity')reject('unsupported-wh-role');args.push({role:wh,lemma:whWords[wh],particle:null});whUsed=true;}
+   }
+   if(wh&&!whUsed)reject('question-role-unresolved');
+   for(const a of args.sort((a,b)=>roleOrder.indexOf(a.role)-roleOrder.indexOf(b.role))){
+    if(!roleOrder.includes(a.role))reject('argument-role-unreviewed');
+    if(['theme','object'].includes(a.role)&&profile&&!profile.objectRole)reject('predicate-object-role-mismatch');
+    if(['source','destination','path'].includes(a.role)&&profile?.type!=='motion')reject('predicate-motion-role-mismatch');
+    if(a.role==='recipient'&&profile?.type!=='transfer'||a.role==='provider'&&profile?.type!=='receipt')reject('predicate-transfer-role-mismatch');
+    if(a.role==='instrument'&&profile&&!profile.instruments&&profile.type!=='motion')reject('predicate-instrument-role-mismatch');
+    if(a.role==='reason'&&a.lemma!=='왜')reject('reason-attachment-unreviewed');
+    if(a.role==='quantity'&&!args.some(x=>['theme','object','path'].includes(x.role)))reject('quantity-target-unresolved');
+    if(a.role==='quantity'){
+     const idx=parts.length-1;
+     if(idx<0)reject('quantity-target-unresolved');
+     const targets=args.filter(x=>['theme','object','path'].includes(x.role));if(targets.length!==1)reject('quantity-target-unresolved');const target=targets[0];
+     const last=parts[idx];
+     // Quantity follows the noun; move its object particle onto the counter phrase.
+     const q=selectParticle(target.lemma,'object');if(!q.ok||last!==q.text||p.focus.some(f=>f.target===target.role))reject('quantity-attachment-unreviewed');
+     const count=selectParticle(a.lemma,'object');if(!count.ok)reject(count.reason);
+     parts[idx]=step(steps,'nlg.plan.order',last,target.lemma+' '+count.text,'quantity modifies object');continue;
+    }
+    const stative=['있다','없다'].includes(p.predicate.lemma);
+    add(a.lemma,a.role,a.lemma,{particle:a.particle,stative});
+   }
+   if(usedFocus.size!==p.focus.length)reject('focus-target-unresolved');
+   parts.push(connection?connective(p,connection,steps):predicate(p,steps));
+   const text=parts.join(' ')+(connection?'':p.purpose==='question'?'?':'.');if(text.length>600)reject('output-limit');
+   return {ok:true,text,plan:p,rules:[...new Set(['nlg.plan.order','nlg.plan.perspective',...steps.map(s=>s.rule),...(p.focus.length?['nlg.plan.focus']:[])])],steps,omitted,validation:{status:'unverified',checks:[],reason:'roundtrip-not-run'},unsupported:[]};
+  }catch(e){return {...generationFailure(e.message),plan:p,steps,omitted};}
+ }
+ function generateConjugation(lemma,features={}){
+  const normalized=normalizePlan({predicate:{lemma,sense:features.sense,complement:features.complement},purpose:features.purpose??'statement',tense:features.tense??'present',speechLevel:features.speechLevel??'polite',polarity:features.polarity??'positive',modality:features.modality??[],honorific:features.honorific??false,epistemicStatus:features.purpose==='acknowledgement'?'user_report':undefined});
+  if(!normalized.ok)return normalized;
+  const p=normalized.plan,steps=[];
+  try{const text=predicate(p,steps);return {ok:true,text,plan:p,steps,rules:[...new Set(steps.map(x=>x.rule))],omitted:[],validation:{status:'unverified',checks:[],reason:'conjugation-only'},unsupported:[]};}catch(e){return generationFailure(e.message);}
+ }
+ return Object.freeze({selectParticle,generateConjugation,realize});
+}
+return {createRealizer};
+})();
+
+// nlg/validation.js
+__modules["nlg/validation.js"] = (() => {
+const {normalizePlan} = __modules["nlg/sentence-plan.js"];
+// The analyzer and realizer share morphology, so agreement is bounded compatibility, not external fact verification.
+
+function equalSet(a,b){return a.length===b.length&&a.every(v=>b.includes(v));}
+function modalSet(plan){return plan.tense==='prospective'&&!plan.modality.includes('prospective')?[...plan.modality,'prospective']:plan.modality;}
+function semanticRef(binding,perspective){if(!binding)return 'unknown';if(binding.referent==='user')return perspective.speaker;if(binding.referent==='addressee')return perspective.addressee;if(binding.referent==='logos')return 'logos';return 'third_party';}
+// In semantic schema 1.0, null denotes no explicit honorific feature, not a
+// universal assertion of non-honorific speech. Require a recognized terminal
+// predicate and speech ending before treating ordinary unmarked forms as false.
+function honorificEvidence(frame){
+ if(typeof frame.honorific==='boolean')return frame.honorific;
+ if(frame.honorific!==null||!frame.predicate?.lemma||!['resolved','ambiguous','partial'].includes(frame.analysisStatus)||!['casual','polite','formal','plain'].includes(frame.speechLevel))return null;
+ if(frame.unresolved?.some(x=>['unsupported-scope','analysis-limit','predicate-unresolved','unparsed-token','clause-scope-unresolved'].includes(x.code)))return null;
+ // The prohibition group does not consistently encode -(으)시- (e.g. 마세요).
+ if(frame.predicate.construction==='prohibition'||frame.predicate.features?.honorific===true)return null;
+ if(frame.analysisStatus!=='resolved'&&frame.alternatives?.some(x=>x.kind==='predicate'&&x.features?.honorific===true))return null;
+ return false;
+}
+// Match the marker, head AND role. An unresolved role is compatible only when
+// the analyzer expressly retained that role as a candidate; a selected other
+// role is a conflict, even if the same word and marker occur elsewhere.
+function compareFocus(expected,actual,analysisStatus,check){
+ const used=new Set(),matched=new Map();
+ const sameMarker=(f,x)=>x.lemma===f.lemma&&x.type===f.type;
+ const unresolved=x=>x.target==null||x.target==='unknown';
+ const candidates=x=>Array.isArray(x.targetCandidates)?x.targetCandidates:[];
+ const available=(f,predicate)=>actual.map((x,i)=>({x,i})).filter(({x,i})=>!used.has(i)&&sameMarker(f,x)&&predicate(x));
+ const take=(f,entry,status)=>{used.add(entry.i);matched.set(f,{actual:[entry.x],status});};
+ // Assign exact evidence first, irrespective of list order. Every observed
+ // marker may satisfy at most one planned marker (the plan limit is two).
+ for(const f of expected){const hit=available(f,x=>x.target===f.target)[0];if(hit)take(f,hit,'match');}
+ const pending=expected.filter(f=>!matched.has(f));
+ // Prefer the most constrained candidate set to avoid consuming the only
+ // possible binding for another focus. With <=2 planned markers this suffices.
+ pending.sort((a,b)=>available(a,x=>unresolved(x)&&candidates(x).includes(a.target)).length-available(b,x=>unresolved(x)&&candidates(x).includes(b.target)).length);
+ for(const f of pending){const hit=available(f,x=>unresolved(x)&&candidates(x).includes(f.target))[0];if(hit)take(f,hit,'compatible');}
+ for(const f of pending){
+  if(matched.has(f))continue;
+  const unknown=available(f,x=>unresolved(x)&&!candidates(x).length)[0];
+  if(unknown){take(f,unknown,'unverified');continue;}
+  const incompatible=available(f,()=>true)[0];
+  if(incompatible){take(f,incompatible,'conflict');continue;}
+  // An observed different marker/head contradicts the plan. If nothing was
+  // recognized, distinguish missing evidence from a resolved missing marker.
+  const other=actual.map((x,i)=>({x,i})).find(({i})=>!used.has(i));
+  if(other){take(f,other,'conflict');continue;}
+  matched.set(f,{actual:[],status:analysisStatus==='resolved'?'conflict':'unverified'});
+ }
+ for(const f of expected){const m=matched.get(f);check('focus:'+f.target,f,m.actual,m.status);}
+ const extra=actual.filter((_,i)=>!used.has(i));
+ if(extra.length)check('unexpected-focus',expected,extra,'conflict');
+}
+function compareGeneration(plan,frame){
+ const checks=[];
+ function check(field,expected,actual,status){checks.push({field,expected,actual,status});}
+ function scalar(field,expected,actual,unknown='unknown'){if(expected===unknown||expected==null){check(field,expected,actual,'unverified');return;}check(field,expected,actual,actual==null||actual===unknown?'unverified':expected===actual?'match':'conflict');}
+ const normalized=normalizePlan(plan);if(!normalized.ok)return {status:'unverified',checks,reason:'invalid-plan'};const p=normalized.plan;
+ if(!frame||frame.truncated)return {status:'unverified',checks,reason:'analysis-unavailable-or-truncated'};
+ const pred=frame.predicate?.lemma;
+ if(pred===p.predicate.lemma)check('predicate',p.predicate.lemma,pred,'match');
+ else if(frame.analysisStatus!=='resolved'&&frame.alternatives?.some(x=>x.kind==='predicate'&&x.lemma===p.predicate.lemma))check('predicate',p.predicate.lemma,pred??null,'compatible');
+ else check('predicate',p.predicate.lemma,pred??null,pred?'conflict':'unverified');
+ if(p.predicate.complement)scalar('complement',p.predicate.complement,frame.predicate?.complement);
+ scalar('tense',p.tense,frame.tense);
+ scalar('temporalRelation',p.temporalRelation,frame.temporalRelation);
+ scalar('polarity',p.polarity,frame.polarity);
+ scalar('speechLevel',p.speechLevel,frame.speechLevel);
+ scalar('honorific',p.honorific,honorificEvidence(frame));
+ const expectedModal=modalSet(p),actualModal=frame.modality??[];
+ const predicateCompatible=pred===p.predicate.lemma||frame.alternatives?.some(x=>x.kind==='predicate'&&x.lemma===p.predicate.lemma);
+ check('modality',expectedModal,actualModal,pred&&frame.analysisStatus==='resolved'?equalSet(expectedModal,actualModal)?'match':'conflict':predicateCompatible&&equalSet(expectedModal,actualModal)?'match':'unverified');
+ const type=p.purpose==='acknowledgement'?'statement':p.purpose;
+ if(frame.sentenceType===type)check('sentenceType',type,frame.sentenceType,'match');
+ else if(frame.alternatives?.some(x=>x.kind==='speech-act'&&x.candidates?.some(c=>c.sentenceType===type)))check('sentenceType',type,frame.sentenceType,'compatible');
+ else scalar('sentenceType',type,frame.sentenceType);
+ if(p.subject?.omit){check('subject',p.subject.referent,frame.subject?.lemma??null,frame.subject?'conflict':'compatible');}
+ else if(!p.subject){check('subject','omitted',frame.subject?.lemma??null,frame.subject?'conflict':'match');}
+ else{
+  const actual=semanticRef(frame.subject,p.perspective),expected=p.subject.referent==='addressee'?p.perspective.addressee:p.subject.referent;
+  if(expected!=='unknown')scalar('subjectReferent',expected,actual);
+  if(['unknown','third_party'].includes(expected))scalar('subjectLemma',p.subject.lemma,frame.subject?.lemma);
+ }
+ const expectedRoles=[...p.arguments];if(p.time.expression)expectedRoles.push({role:'time',lemma:p.time.expression});
+ for(const a of expectedRoles){
+  if(p.requestedRole===a.role)continue;
+  const list=(frame.roles?.[a.role]??(a.role==='object'?frame.components?.object:[])??[]).map(x=>x.lemma);
+  check('role:'+a.role,a.lemma,list,list.includes(a.lemma)?list.length===1?'match':'compatible':list.length?'conflict':'unverified');
+ }
+ // A newly bound core object or participant must not be silently accepted as a match.
+ for(const role of ['theme','path','source','destination','location','instrument','provider','recipient','companion','time','quantity','manner','reason']){
+  const found=(frame.roles?.[role]??[]).filter(b=>!frame.subject||!Array.isArray(b.tokenRange)||b.tokenRange.join(':')!==frame.subject.tokenRange?.join(':'));
+  if(found.length&&!expectedRoles.some(a=>a.role===role||(role==='theme'&&a.role==='object'))&&p.requestedRole!==role)check('unexpected-role:'+role,null,found.map(b=>b.lemma),'conflict');
+ }
+ compareFocus(p.focus,frame.focus??[],frame.analysisStatus,check);
+ if(p.requestedRole){const roles=frame.query?.roles??frame.query?.requestedRoles??(frame.query?.role?[frame.query.role]:[]);check('questionRole',p.requestedRole,roles,roles.includes?.(p.requestedRole)?'match':roles.length?'conflict':'unverified');}
+ if(frame.clauses?.length)check('clauseScope','single',frame.clauses.length,'conflict');
+ if(p.eventStatus!=='example')scalar('eventStatus',p.eventStatus,frame.eventStatus,'undetermined');
+ if(p.purpose==='acknowledgement')check('provenance',p.provenance,frame.epistemicStatus,'compatible');
+ if(frame.analysisStatus!=='resolved')check('analysisStatus','resolved',frame.analysisStatus,frame.analysisStatus==='ambiguous'&&checks.some(x=>x.status==='compatible')?'compatible':'unverified');
+ const status=checks.some(x=>x.status==='conflict')?'conflict':checks.some(x=>x.status==='unverified')?'unverified':checks.some(x=>x.status==='compatible')?'compatible':'verified';
+ return {status,checks,reason:status==='conflict'?'core-meaning-conflict':status==='unverified'?'analysis-coverage-limit':status==='compatible'?'compatible-with-limited-analysis':'supported-fields-match',analysisStatus:frame.analysisStatus};
+}
+function validateGeneration(plan,text,analyze){
+ if(typeof text!=='string'||!text||text.length>600||typeof analyze!=='function')return {status:'unverified',checks:[],reason:'validation-input-unavailable'};
+ try{return compareGeneration(plan,analyze(text));}catch{return {status:'unverified',checks:[],reason:'reanalysis-failed'};}
+}
+return {compareGeneration, validateGeneration};
+})();
+
+// nlg/dialogue-plan.js
+__modules["nlg/dialogue-plan.js"] = (() => {
+const {generationFailure, normalizePlan, planUtterance} = __modules["nlg/sentence-plan.js"];
+const {dialogueStrategies} = __modules["data/korean-dialogue-strategies.js"];
+function planQuestion(plan,requestedRole,options={}){
+ const normalized=normalizePlan(plan);if(!normalized.ok)return normalized;
+ const p=normalized.plan;
+ if(p.purpose==='command'||p.modality.includes('prohibition'))return generationFailure('question-source-directive-unreviewed');
+ if(p.subject?.referent==='user'&&p.perspective.speaker==='user'&&options.asLogos){p.perspective={speaker:'logos',addressee:'user'};p.subject={...p.subject,omit:true};p.honorific=true;}
+ return normalizePlan({...p,purpose:'question',requestedRole,detailQuestion:options.detail===true,epistemicStatus:'query',provenance:p.provenance,eventStatus:'queried'});
+}
+function planDialogue(frame,context={}){
+ if(!frame||frame.truncated||frame.clauses?.length)return {strategy:'unknown',sentences:[],reason:'scope-unavailable'};
+ if(frame.epistemicStatus==='query'&&context.curatedAnswer&&typeof context.curatedAnswer.text==='string'&&context.curatedAnswer.confidence==='curated')return {strategy:'knowledge',sentences:[],reason:'existing-retrieval-owns-response'};
+ const issues=frame.unresolved??[];
+ // No inferred word sense; only ask when a bounded ambiguity is actually recorded.
+ if(issues.length&&issues.every(x=>['predicate-candidates','subject-unresolved','lexical-sense','nominal-candidates','role-candidates'].includes(x.code))){
+  const candidates=[...new Set((frame.alternatives??[]).filter(a=>a.kind==='predicate'&&typeof a.lemma==='string'&&/^[가-힣]+다$/.test(a.lemma)).map(a=>a.lemma))].slice(0,3);
+  if(!frame.predicate&&candidates.length>=2&&issues.some(x=>x.code==='predicate-candidates'))return {strategy:'clarify',sentences:[],clarification:{kind:'predicate',candidates},reason:'predicate-candidates'};
+  if(frame.predicate&&frame.subject?.referent==='user'&&issues.some(x=>x.code==='lexical-sense'))return {strategy:'clarify',sentences:[],clarification:{kind:'lexical'},reason:'lexical-sense'};
+ }
+ const ack=planUtterance(frame,{purpose:'acknowledgement'});if(!ack.ok)return {strategy:'unknown',sentences:[],reason:ack.unsupported.join(', ')};
+ const p=ack.plan,nonActual=['desire','ability','inability','prospective','obligation','progress'].includes(p.eventStatus);
+ const sentences=[p];
+ const theme=p.arguments.find(a=>a.role==='theme');
+ let strategy=nonActual?'plan_followup':frame.predicate?.type==='state'?'state_response':'acknowledge';
+ if(theme&&['책','글','음식','물건','선물','과일','사진','영화','음악','노래'].includes(theme.lemma)&&p.polarity==='positive'&&!p.focus.some(f=>f.target==='theme')&&!p.modality.includes('ability')){
+  const question=planQuestion(p,'theme',{detail:true});if(question.ok){sentences.push(question.plan);if(!nonActual)strategy='ask_detail';}
+ }else if(nonActual&&p.eventStatus==='desire'&&p.polarity==='positive'){
+  const question=planQuestion(p,null);if(question.ok)sentences.push(question.plan);
+ }
+ return {strategy,sentences,reason:dialogueStrategies[strategy]};
+}
+function clarificationText(dialogue){
+ if(dialogue.strategy!=='clarify')return '';
+ const c=dialogue.clarification;
+ if(c?.kind==='predicate')return '술어 후보가 '+c.candidates.map(x=>'‘'+x+'’').join(', ')+'입니다. 어떤 뜻으로 말씀하셨나요?';
+ return '말씀하신 단어에 여러 의미가 있을 수 있어요. 어떤 의미인지 조금 더 구체적으로 알려주시겠어요?';
+}
+return {planQuestion, planDialogue, clarificationText};
+})();
+
+// modules/korean-nlg.js
+__modules["modules/korean-nlg.js"] = (() => {
+const {result} = __modules["core/text.js"];
+const {generationMorphology, analyzeMorphology} = __modules["modules/korean-morphology.js"];
+const {analyzeSemantics} = __modules["modules/korean-semantics.js"];
+const {predicateFrames} = __modules["data/korean-predicate-frames.js"];
+const {generationLemmas, generationRules, generationPurposes, generationSpeechLevels} = __modules["data/korean-generation-rules.js"];
+const {dialogueStrategies} = __modules["data/korean-dialogue-strategies.js"];
+const {normalizePlan, planUtterance: planFrame, generationFailure} = __modules["nlg/sentence-plan.js"];
+const {createRealizer} = __modules["nlg/realization.js"];
+const {compareGeneration, validateGeneration: validateSurface} = __modules["nlg/validation.js"];
+const {planDialogue: planConversation, planQuestion, clarificationText} = __modules["nlg/dialogue-plan.js"];
+const realizer=createRealizer(generationMorphology,predicateFrames);
+const analyze=text=>analyzeSemantics(text,analyzeMorphology(text));
+function planUtterance(frame,options){return planFrame(frame,options);}
+function generateConjugation(lemma,features){return realizer.generateConjugation(lemma,features);}
+function selectParticle(noun,role,options){return realizer.selectParticle(noun,role,options);}
+function validateGeneration(plan,text){return validateSurface(plan,text,analyze);}
+function generateSentence(plan){
+ const out=realizer.realize(plan);if(!out.ok)return out;
+ const validation=validateGeneration(out.plan,out.text);
+ return {...out,ok:validation.status!=='conflict',text:validation.status==='conflict'?'':out.text,validation,rules:[...out.rules,'nlg.validate.roundtrip'],unsupported:validation.status==='conflict'?['core-meaning-conflict']:[]};
+}
+function generateQuestion(plan,requestedRole,options){const p=planQuestion(plan,requestedRole,options);return p.ok?generateSentence(p.plan):p;}
+function planDialogue(frame,context){return planConversation(frame,context);}
+function generateCompound(input){
+ // Explicit example-only, at most two independently specified clauses. No automatic scope inference.
+ if(!input||!['sequence','contrast','condition','cause_or_sequence'].includes(input.relation))return generationFailure('unsupported-clause-relation');
+ const a=normalizePlan(input.first),b=normalizePlan(input.second);if(!a.ok)return a;if(!b.ok)return b;
+ const p=a.plan,q=b.plan;
+ if(p.purpose!=='statement'||q.purpose!=='statement'||p.epistemicStatus!=='example'||q.epistemicStatus!=='example'||p.focus.length||q.focus.length||p.modality.length||p.honorific||q.honorific||p.polarity!=='positive'||p.temporalRelation==='future'||p.perspective.speaker!==q.perspective.speaker)return generationFailure('compound-scope-unreviewed');
+ // A condition is never rendered as an independently asserted statement.
+ if(input.relation==='condition'&&p.tense==='past')return generationFailure('past-condition-unreviewed');
+ const left=realizer.realize(p,input.relation),right=realizer.realize(q);if(!left.ok)return left;if(!right.ok)return right;
+ const text=left.text+' '+right.text;if(text.length>600)return generationFailure('output-limit');
+ let validation={status:'unverified',checks:[],reason:'compound-analysis-limit'};
+ try{
+  const f=analyze(text),checks=[];let conflict=false,unknown=f.clauses?.length!==2;
+  if(f.clauses?.length===2){
+   const [c,d]=f.clauses;
+   for(const [expected,actual,field] of [[input.relation,c.relation,'relation'],[p.predicate.lemma,c.predicate?.lemma,'firstPredicate'],[q.predicate.lemma,d.predicate?.lemma,'secondPredicate'],[p.polarity,c.polarity,'firstPolarity'],[q.polarity,d.polarity,'secondPolarity']]){
+    const status=actual==null||actual==='unknown'?'unverified':expected===actual?'match':'conflict';checks.push({field,expected,actual:actual??null,status});if(status==='conflict')conflict=true;if(status==='unverified')unknown=true;
+   }
+   if(input.relation==='condition'&&f.epistemicStatus!=='conditional')conflict=true;
+   for(const [expected,actual,terminal] of [[p,c,false],[q,d,true]]){
+    const checked=compareGeneration(expected,actual);
+    for(const item of checked.checks.filter(x=>/^(role:|focus:|subject|unexpected-role:|unexpected-focus$)/.test(x.field)||(terminal&&['speechLevel','honorific'].includes(x.field))||(!terminal&&x.field==='honorific'&&typeof actual.honorific==='boolean'))){
+     // Only the matrix clause carries the requested speech ending. A linked
+     // clause may have explicit honorific evidence but no independent speech level.
+     const field=item.field==='speechLevel'?'secondSpeechLevel':item.field==='honorific'?(terminal?'secondHonorific':'firstHonorific'):item.field;
+     checks.push({...item,field});if(item.status==='conflict')conflict=true;if(item.status==='unverified')unknown=true;
+    }
+   }
+  }
+  validation={status:conflict?'conflict':unknown?'unverified':'compatible',checks,reason:conflict?'compound-core-conflict':'limited-clause-check'};
+ }catch{}
+ const plan={schemaVersion:'1.0',kind:'compound',relation:input.relation,clauses:[p,q].map(x=>input.relation==='condition'?{...x,epistemicStatus:'conditional',eventStatus:'hypothetical'}:x)};
+ return {ok:validation.status!=='conflict',text:validation.status==='conflict'?'':text,plan,rules:[...new Set([...left.rules,...right.rules,'nlg.validate.roundtrip'])],steps:[...left.steps,...right.steps],omitted:[...left.omitted,...right.omitted],validation,unsupported:validation.status==='conflict'?['compound-core-conflict']:[]};
+}
+function generationSupportedLemmas(){return generationLemmas.filter(lemma=>generateConjugation(lemma,lemma==='묻다'?{sense:'ask'}:lemma==='이다'?{complement:'학생'}:lemma==='아니다'?{polarity:'negative'}:{}).ok);}
+function generationStats(){const rules=Object.keys(generationRules);return {lemmas:generationSupportedLemmas().length,frameLemmas:generationSupportedLemmas().filter(l=>predicateFrames.has(l)).length,rules:rules.length,particleRules:rules.filter(x=>x.startsWith('nlg.particle.')).length,conjugationRules:rules.filter(x=>x.startsWith('nlg.verb.')).length,purposes:generationPurposes.length,speechLevels:generationSpeechLevels.length,strategies:Object.keys(dialogueStrategies).length};}
+function display(out){return out.ok?out.text+'\n\n생성 검증: '+out.validation.status:'문장을 생성하지 않았습니다. ('+(out.unsupported.join(', ')||out.validation.reason)+')';}
+function nlgResult(out,sourceFrame=null){return result(display(out),'nlg.generate',out.rules.length?out.rules:out.unsupported,{module:'nlg',confidence:out.ok?'rule':'unknown',generation:{...out,sourceFrame},...(!out.ok?{unknown:true}:{})});}
+function nlgTarget(input){const s=String(input);const m=s.match(/^\s*(문장\s*재구성|말투\s*변환)\s*[:：]\s*([\s\S]*)$/);if(!m)return null;return /^말투/.test(m[1])?m[2].split('|').slice(1).join('|').trim():m[2].trim();}
+function nlgRule(input){
+ const m=String(input).match(/^\s*(문장\s*생성|활용\s*생성|문장\s*재구성|말투\s*변환)\s*[:：]\s*([\s\S]*)$/);if(!m)return null;
+ try{
+  const type=m[1].replace(/\s/g,''),body=m[2].trim();
+  if(!body||body.length>1200)return nlgResult(generationFailure('invalid-generation-command'));
+  if(type==='문장생성'){
+   if(body.startsWith('{')){if(body.length>1000)return nlgResult(generationFailure('plan-size-limit'));let plan;try{plan=JSON.parse(body);}catch{return nlgResult(generationFailure('invalid-plan-json'));}return nlgResult(plan?.kind==='compound'?generateCompound(plan):generateSentence(plan));}
+   return nlgResult(generateSentence({predicate:{lemma:body},speechLevel:'polite',tense:'present',polarity:'positive'}));
+  }
+  if(type==='활용생성'){
+   const items=[];for(const tense of ['present','past','prospective'])for(const speechLevel of ['casual','polite','formal','plain']){
+    const out=generateConjugation(body,{tense,speechLevel});items.push({tense,speechLevel,...out});
+   }
+   const supported=items.filter(x=>x.ok);if(!supported.length)return nlgResult(items[0]??generationFailure('unsupported-predicate'));
+   return result(supported.map(x=>x.tense+' / '+x.speechLevel+' · '+x.text).join('\n')+'\n\n활용 후보: 문장 의미 재분석은 하지 않았습니다.','nlg.conjugate',[...new Set(supported.flatMap(x=>x.rules))],{module:'nlg',confidence:'rule',generation:{ok:true,text:supported.map(x=>x.text).join(' / '),items,validation:{status:'unverified',checks:[],reason:'conjugation-only'},rules:[...new Set(supported.flatMap(x=>x.rules))],unsupported:items.filter(x=>!x.ok).flatMap(x=>x.unsupported)}});
+  }
+  let text=body,speechLevel;
+  if(type==='말투변환'){
+   const parts=body.split('|');if(parts.length!==2)return nlgResult(generationFailure('style-command-format'));
+   speechLevel=({'존댓말':'polite','해요체':'polite','격식체':'formal','하십시오체':'formal','반말':'casual','해체':'casual','문어체':'plain','해라체':'plain'})[parts[0].trim()];if(!speechLevel)return nlgResult(generationFailure('unsupported-speech-level'));text=parts[1].trim();
+  }
+  const frame=analyze(text),plan=planFrame(frame,{speechLevel});const r=nlgResult(plan.ok?generateSentence(plan.plan):plan,frame);r.semantics=frame;return r;
+ }catch{return nlgResult(generationFailure('generation-command-error'));}
+}
+function nlgDialogue(input,frame,context){
+ try{
+  if(!frame||frame.source!==String(input).normalize('NFC')||/[:：]/.test(input))return null;
+  const dialogue=planConversation(frame,context);
+  if(dialogue.strategy==='clarify')return result(clarificationText(dialogue),'nlg.clarify',['nlg.dialogue.clarify',dialogue.reason],{module:'nlg',confidence:'rule',generation:{ok:true,text:clarificationText(dialogue),strategy:dialogue.strategy,sourceFrame:frame,plans:[],rules:['nlg.dialogue.clarify'],validation:{status:'unverified',checks:[],reason:'clarification-not-fact'},unsupported:[]}});
+  if(!dialogue.sentences.length)return null;
+  const outcomes=dialogue.sentences.slice(0,2).map(generateSentence);
+  if(!outcomes[0]?.ok)return null;
+  const safe=outcomes.filter(x=>x.ok);const text=safe.map(x=>x.text).join(' ');
+  const statuses=safe.map(x=>x.validation.status),status=statuses.includes('unverified')?'unverified':statuses.includes('compatible')?'compatible':'verified';
+  return result(text,'nlg.dialogue',[dialogue.reason,...new Set(safe.flatMap(x=>x.rules))],{module:'nlg',confidence:'rule',generation:{ok:true,text,strategy:dialogue.strategy,sourceFrame:frame,plans:dialogue.sentences,items:outcomes,rules:[...new Set(safe.flatMap(x=>x.rules))],validation:{status,checks:safe.flatMap(x=>x.validation.checks),reason:'bounded-dialogue-roundtrip'},unsupported:outcomes.filter(x=>!x.ok).flatMap(x=>x.unsupported)}});
+ }catch{return null;}
+}
+return {planUtterance, generateConjugation, selectParticle, validateGeneration, generateSentence, generateQuestion, planDialogue, generateCompound, generationSupportedLemmas, generationStats, nlgTarget, nlgRule, nlgDialogue};
+})();
+
 // core/engine.js
 __modules["core/engine.js"] = (() => {
 const {modules, entries} = __modules["modules/registry.js"];
@@ -1612,6 +2290,7 @@ const {normalize, compact, result} = __modules["core/text.js"];
 const {analyzeMorphology, morphologyRule, morphologyDialogue, morphologyTarget} = __modules["modules/korean-morphology.js"];
 const {analyzeSemantics, semanticTarget, semanticRule, semanticDialogue} = __modules["modules/korean-semantics.js"];
 const {vocabularyRule} = __modules["modules/korean-vocabulary.js"];
+const {nlgRule, nlgTarget, nlgDialogue} = __modules["modules/korean-nlg.js"];
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
@@ -1619,17 +2298,17 @@ class Engine{
  constructor(memory={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};}
  respond(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
- let r=morphologyRule(input);
+ let r=nlgRule(input)||morphologyRule(input);
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}
  if(target===null&&!r)for(const mod of modules){if(!mod.run)continue;try{r=mod.run(input,this.ctx);if(r)break;}catch{r=result('모듈 처리 중 오류가 발생했습니다. 현재 질문의 응답을 확정하지 않습니다.','core.module-error',[mod.id],{module:mod.id,confidence:'unknown'});break;}}
  if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic){const e=entries.find(x=>x.id===this.ctx.topic);if(e){const related=e.related.map(id=>entries.find(x=>x.id===id)).filter(Boolean);r=result(related.length?related.map(x=>`${x.title}: ${x.answer}`).join('\n\n'):'등록된 관련 개념이 아직 없습니다.','knowledge.related',[`이전 주제: ${e.id}`,...related.map(x=>`관계: ${e.id} → ${x.id}`)],{module:'knowledge',confidence:'curated',topic:e.id,related:related.map(x=>x.title)});}}
  if(target===null&&!r){const m=matchKnowledge(input);if(m)r=knowledgeResult(m.e,'knowledge.lookup',[`별칭 일치: ${m.alias}`,`지식 ID: ${m.e.id}`,`분야: ${m.e.category}`]);}
  if(target===null&&!r)r=vocabularyRule(input);
- const analysisInput=target??morphologyTarget(input)??input;
+ const analysisInput=target??morphologyTarget(input)??nlgTarget(input)??input;
  const morphology=r?.morphology||analyzeMorphology(analysisInput);
  let semantics=null;
  try {
-  semantics=analyzeSemantics(analysisInput,morphology);
+  semantics=r?.semantics||analyzeSemantics(analysisInput,morphology);
   if(target!==null)r=semanticRule(semantics);
  } catch {
   if(target!==null)r=result('이 문장의 의미 분석을 완료하지 못했습니다.','semantics.unavailable',
@@ -1637,6 +2316,7 @@ class Engine{
  }
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
+ if(!r&&semantics)r=nlgDialogue(input,semantics,this.ctx);
  if(!r)r=result('현재 등록된 코드와 지식만으로 이 질문에 정확히 답할 수 없습니다.\n\n질문을 핵심 개념 하나로 줄이거나 학습 제안을 남겨 주세요. 확인되지 않은 답을 생성하지 않습니다.','core.unknown',['대화·기억·계산·논리 규칙 검사','지식 별칭 일치 없음','미지원 질문으로 분류'],{module:'core',confidence:'unknown',unknown:true,proposal:input});
  r.morphology=morphology;
  r.semantics=semantics;
@@ -1686,6 +2366,71 @@ function initTheme(select,root,read,save,media){let mode=read('theme','system');
 return {themeModes, resolveTheme, initTheme};
 })();
 
+// ui/nlg-lab.js
+__modules["ui/nlg-lab.js"] = (() => {
+const {generateSentence, generationSupportedLemmas, generationStats} = __modules["modules/korean-nlg.js"];
+function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;}
+function field(parent,title,input){const label=el('label',undefined,'nlg-field');input.setAttribute('aria-label',title);label.append(el('span',title),input);parent.append(label);return input;}
+function select(rows,selected){const x=el('select');for(const [value,label] of rows){const o=el('option',label);o.value=value;x.append(o);}if(selected!==undefined)x.value=selected;return x;}
+function input(value,placeholder=''){const x=el('input');x.type='text';x.value=value;x.maxLength=60;x.placeholder=placeholder;return x;}
+function details(parent,title){const d=el('details',undefined,'nlg-section');d.append(el('summary',title,'subhead'));parent.append(d);return d;}
+function button(text){const b=el('button',text,'widebtn');b.type='button';return b;}
+function jsonPanel(parent,toast,title){const d=details(parent,title);const area=el('textarea');area.readOnly=true;area.rows=8;area.spellcheck=false;area.setAttribute('aria-label',title);const copy=button('JSON 복사');copy.addEventListener('click',async()=>{if(!area.value)return;try{await navigator.clipboard.writeText(area.value);toast('생성 JSON을 복사했습니다.');}catch{area.focus();area.select();toast('선택된 JSON을 복사해 주세요.');}});d.append(area,copy);return {set(value){area.value=value?JSON.stringify(value,null,2):'';d.hidden=!value;if(!value)d.open=false;}};}
+function renderOutcome(target,output,planPanel){
+ target.replaceChildren();if(!output){target.append(el('li','입력을 기다리는 중'));planPanel.set(null);return;}
+ target.append(el('li','생성 상태: '+(output.ok?'성공':'유보')));
+ if(output.strategy)target.append(el('li','대화 전략: '+output.strategy));
+ if(output.text)target.append(el('li','생성 문장: '+output.text));
+ if(output.plan?.purpose)target.append(el('li','발화 목적: '+output.plan.purpose+' / 말투: '+output.plan.speechLevel+' / 높임: '+output.plan.honorific));
+ if(output.plan?.modality?.length)target.append(el('li','양태: '+output.plan.modality.join(', ')));
+ target.append(el('li','재분석 검증: '+(output.validation?.status??'unverified')+' · '+(output.validation?.reason??'')));
+ for(const item of output.items??[output]){
+  for(const s of (item.steps??[]).slice(0,32))target.append(el('li',s.rule+' · '+s.input+' → '+s.output+(s.detail?' · '+s.detail:'')));
+  for(const omit of item.omitted??[])target.append(el('li','생략: '+omit.role+' · '+omit.referent+' · '+omit.reason));
+ }
+ if(output.rules?.length)target.append(el('li','규칙 ID: '+output.rules.join(', ')));
+ if(output.unsupported?.length)target.append(el('li','미지원: '+output.unsupported.join(', ')));
+ for(const c of (output.validation?.checks??[]).slice(0,30))target.append(el('li',c.field+' · '+c.status+' · '+JSON.stringify(c.expected)+' / '+JSON.stringify(c.actual)));
+ planPanel.set(output);
+}
+function initNlgUI(traceRoot,growthRoot,toast){
+ const trace=details(traceRoot,'NATURAL LANGUAGE GENERATION / 자연어 생성');trace.open=true;
+ const traceList=el('ul',undefined,'trace-list');trace.append(traceList);const traceJSON=jsonPanel(trace,toast,'생성 계획 및 검증 JSON');renderOutcome(traceList,null,traceJSON);
+ const lab=details(traceRoot,'NLG LABORATORY / 생성 실험실');
+ lab.append(el('p','실험실 문장은 예문이며 사용자 경험이나 기억으로 저장되지 않습니다. 미지원 조합은 생성하지 않거나 재분석 미검증으로 표시합니다.','micro'));
+ const form=el('div',undefined,'nlg-grid');lab.append(form);
+ const words=generationSupportedLemmas();const predicates=select(words.map(x=>[x,x]),'읽다');
+ const search=field(form,'술어 검색',input('','예: 읽다'));
+ search.addEventListener('input',()=>{const current=predicates.value;predicates.replaceChildren();for(const lemma of words.filter(x=>x.includes(search.value.trim())).slice(0,words.length)){const o=el('option',lemma);o.value=lemma;predicates.append(o);}if([...predicates.options].some(x=>x.value===current))predicates.value=current;});
+ field(form,'술어 기본형',predicates);
+ const subject=field(form,'주어 (빈칸: 생략)',input('나','예: 나, 선생님'));
+ const theme=field(form,'목적어 / 명사 서술어',input('책','예: 책, 학생'));
+ const when=field(form,'시간',input('어제','예: 어제, 내일'));
+ const location=field(form,'장소',input('도서관','예: 도서관'));
+ const role=field(form,'장소 역할',select([['location','행동 장소'],['source','출발점'],['destination','도착점']],'location'));
+ const tense=field(form,'문법적 시제',select([['present','현재'],['past','과거'],['prospective','미래 예정'],['unknown','무표지']],'past'));
+ const polarity=field(form,'긍정 / 부정',select([['positive','긍정'],['negative','부정']],'positive'));
+ const modal=field(form,'양태',select([['','없음'],['desire','희망'],['progress','진행'],['ability','가능'],['inability','불가능'],['obligation','의무'],['prohibition','금지'],['prospective','예정']],'') );
+ const speech=field(form,'말투',select([['polite','해요체'],['formal','하십시오체'],['casual','해체'],['plain','해라체']],'polite'));
+ const purpose=field(form,'문장 유형',select([['statement','서술'],['question','질문'],['command','명령']],'statement'));
+ const honorific=field(form,'주체 높임',select([['false','아니오'],['true','예']],'false'));
+ const focus=field(form,'목적어 초점',select([['','없음'],['exclusive','만'],['additive','도']],'') );
+ const sense=field(form,'묻다 의미 (다른 술어는 자동)',select([['','미확정'],['ask','질문하다'],['bury','땅에 묻다']],'') );
+ const run=button('문장 생성');lab.append(run);
+ const resultList=el('ul',undefined,'trace-list');lab.append(resultList);const labJSON=jsonPanel(lab,toast,'실험실 생성 계획 JSON');renderOutcome(resultList,null,labJSON);
+ run.addEventListener('click',()=>{
+  const who=subject.value.trim(),obj=theme.value.trim(),loc=location.value.trim(),lemma=predicates.value;
+  const isCopula=['이다','아니다'].includes(lemma);const args=[];if(obj&&!isCopula)args.push({role:'theme',lemma:obj});if(loc)args.push({role:role.value,lemma:loc});
+  const referent=['나','저'].includes(who)?'user':who==='로고스'?'logos':['너','당신'].includes(who)?'addressee':'third_party';
+  const p={predicate:{lemma,complement:isCopula?obj:null,sense:lemma==='묻다'?(sense.value||null):null},subject:who?{lemma:who,referent,particle:['나','저'].includes(who)?'는':null}:null,arguments:args,time:{expression:when.value.trim()||null},tense:tense.value,polarity:polarity.value,modality:modal.value?[modal.value]:[],speechLevel:speech.value,purpose:purpose.value,honorific:honorific.value==='true',focus:focus.value&&obj&&!isCopula?[{type:focus.value,target:'theme',lemma:obj}]:[]};
+  const output=generateSentence(p);renderOutcome(resultList,output,labJSON);lab.open=true;
+ });
+ const stats=generationStats();for(const [label,count] of [['생성 지원 용언 (대표 활용 가능)',stats.lemmas],['술어 프레임 중 생성 지원',stats.frameLemmas],['생성 규칙 등록',stats.rules],['조사 생성 규칙',stats.particleRules],['활용 규칙',stats.conjugationRules],['발화 목적',stats.purposes],['지원 말투',stats.speechLevels],['대화 전략 등록',stats.strategies]])growthRoot.append(el('li',label+' · '+count.toLocaleString('ko-KR')+'개'));
+ return {render(output){renderOutcome(traceList,output,traceJSON);},reset(){renderOutcome(traceList,null,traceJSON);renderOutcome(resultList,null,labJSON);}};
+}
+return {initNlgUI};
+})();
+
 // app.js
 __modules["app.js"] = (() => {
 const {Engine} = __modules["core/engine.js"];
@@ -1695,6 +2440,8 @@ const {morphologyLines, morphologyStats} = __modules["modules/korean-morphology.
 const {semanticLines, semanticStats} = __modules["modules/korean-semantics.js"];
 const {initRobot} = __modules["ui/robot.js"];
 const {initTheme} = __modules["ui/theme.js"];
+const {initNlgUI} = __modules["ui/nlg-lab.js"];
+let nlgUi=null;
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const prefix='logos01.v1.';let storageOK=true;function read(key,fallback){try{const d=localStorage.getItem(prefix+key);return d?JSON.parse(d):fallback;}catch{storageOK=false;return fallback;}}function save(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}catch{storageOK=false;return false;}}
 initTheme($('themeMode'),document.documentElement,read,save,window.matchMedia('(prefers-color-scheme: dark)'));
@@ -1723,21 +2470,21 @@ $('copySemantics').addEventListener('click',async()=>{
   toast('선택한 JSON을 기기의 복사 기능으로 복사할 수 있습니다.');
  }
 });
-function trace(r){renderSemantics(r?.semantics);const area=$('morphList');area.replaceChildren();const lines=r?.morphology?morphologyLines(r.morphology):[];for(const line of lines)area.append(el('li','',line));if(!lines.length)area.append(el('li','','분석 후보 없음')); const labels={derived:'DERIVED',curated:'CURATED',rule:'RULE MATCH',unknown:'UNKNOWN'};$('traceStatus').textContent=r?labels[r.confidence]||'RESULT':'READY';$('ruleId').textContent=r?.rule||'—';$('sourceId').textContent=r?(modules.find(m=>m.id===r.module)?.source||'src/core/engine.js'):'—';$('traceList').replaceChildren();for(const s of r?(r.trace.length?r.trace:['등록된 대화 규칙']):['입력을 기다리는 중'])$('traceList').append(el('li','',s));}
+function trace(r){nlgUi?.render(r?.generation);renderSemantics(r?.semantics);const area=$('morphList');area.replaceChildren();const lines=r?.morphology?morphologyLines(r.morphology):[];for(const line of lines)area.append(el('li','',line));if(!lines.length)area.append(el('li','','분석 후보 없음')); const labels={derived:'DERIVED',curated:'CURATED',rule:'RULE MATCH',unknown:'UNKNOWN'};$('traceStatus').textContent=r?labels[r.confidence]||'RESULT':'READY';$('ruleId').textContent=r?.rule||'—';$('sourceId').textContent=r?(modules.find(m=>m.id===r.module)?.source||'src/core/engine.js'):'—';$('traceList').replaceChildren();for(const s of r?(r.trace.length?r.trace:['등록된 대화 규칙']):['입력을 기다리는 중'])$('traceList').append(el('li','',s));}
 function renderKnowledge(q=''){const root=$('knowledgeList');root.replaceChildren();for(const e of entries.filter(e=>[e.title,...e.aliases,e.category].some(v=>v.toLowerCase().includes(q.toLowerCase())))){const b=el('button','',e.title);b.addEventListener('click',()=>submit(e.aliases[0]));root.append(b);}if(!root.children.length)root.append(el('p','micro','검색 결과 없음'));}for(const m of modules){const e=el('div','module-card');e.append(el('strong','',m.name),el('small','',`${m.description} · v${m.version}`),el('code','',m.source));$('moduleList').append(e);}renderKnowledge();$('searchKnowledge').addEventListener('input',e=>renderKnowledge(e.target.value));
 function renderVocabulary(q=''){const root=$('vocabList');root.replaceChildren();if(!q.trim()){root.append(el('p','micro','단어를 입력하여 검색하세요.'));return;}const rows=vocabularySearch(q,30);for(const e of rows){const b=el('button','',`${e.word} · ${e.pos} · ${e.level}`);b.addEventListener('click',()=>submit('단어: '+e.word));root.append(b);}if(!rows.length)root.append(el('p','micro','일치하는 표제어 없음'));}renderVocabulary();$('searchVocab').addEventListener('input',e=>renderVocabulary(e.target.value));
 function updateProposals(){const root=$('proposalList');root.replaceChildren();$('proposalCount').textContent=proposals.length;if(!proposals.length)root.append(el('p','micro','아직 저장된 제안이 없습니다.'));for(const p of [...proposals].reverse()){const e=el('div','proposal');e.append(el('div','',p.question));const b=el('button','','삭제');b.addEventListener('click',()=>{proposals=proposals.filter(x=>x.id!==p.id);const ok=save('proposals',proposals);updateProposals();if(!ok)toast('저장소 오류 · 세션에서만 삭제');});e.append(b);root.append(e);}}
 function addProposal(q){if(proposals.some(p=>p.question===q)){toast('이미 저장된 학습 제안입니다.');showTab('growth');return;}if(proposals.length>=100){toast('제안 100개 한도에 도달했습니다.');return;}proposals.push({id:globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`,question:q,createdAt:new Date().toISOString(),release,status:'proposed'});const ok=save('proposals',proposals);updateProposals();updateMemory();showTab('growth');toast(ok?'학습 제안 로컬 저장 완료':'저장소 오류 · 이번 세션에만 보관');}
 function appendMessage(role,text,r){welcome.remove();const msg=el('article','msg '+role),meta=el('div','msg-meta');if(role==='ai')meta.append(el('span','msg-icon','◈'));meta.append(el('span','',role==='ai'?'LOGOS-01 / '+(r?.confidence||'rule').toUpperCase():'YOU'));msg.append(meta,el('div','bubble',text));if(r){const tools=el('div','msg-tools');const b=el('button','','추론 근거');b.addEventListener('click',()=>{trace(r);showTab('trace');});tools.append(b);for(const title of r.related||[]){const c=el('button','',title+' ↗');c.addEventListener('click',()=>submit(entries.find(e=>e.title===title)?.aliases[0]||title));tools.append(c);}if(r.unknown&&r.proposal){const c=el('button','','+ 학습 제안 저장');c.addEventListener('click',()=>addProposal(r.proposal));tools.append(c);}msg.append(tools);}$('messages').append(msg);$('messages').scrollTop=$('messages').scrollHeight;}
 function submit(raw){const input=String(raw).trim();if(!input||input.length>1200||working)return;working=true;const ticket=++generation;$('question').value='';appendMessage('user',input);chat.push({role:'user',text:input});setState('thinking','PROCESSING · 규칙 선택');$('chatForm').querySelector('button').disabled=true;setTimeout(()=>{if(ticket!==generation)return;const r=engine.respond(input);const ok=save('memory',engine.ctx.memory);if(r.rule==='memory.set'&&!ok)r.text+='\n저장소에 접근할 수 없어 현재 세션에서만 기억합니다.';appendMessage('ai',r.text,r);chat.push({role:'assistant',...r});trace(r);showTab('trace');updateMemory();setState(r.unknown?'unknown':'speaking',r.unknown?'KNOWLEDGE GAP · 학습 필요':'RESPONSE READY · 응답 완료');stateTimer=setTimeout(()=>setState('idle','STANDBY · 입력 대기'),2300);working=false;$('chatForm').querySelector('button').disabled=false;$('question').focus({preventScroll:true});},180);}
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine=new Engine(engine.ctx.memory);chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine=new Engine(engine.ctx.memory);chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
 function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}$('exportChat').addEventListener('click',()=>download('logos-conversation.json',{schema:1,release,messages:chat}));$('exportProposals').addEventListener('click',()=>download('logos-learning-proposals.json',{schema:1,release,proposals}));$('clearMemory').addEventListener('click',()=>{if(!confirm('이 브라우저의 LOGOS 기억을 모두 지울까요?'))return;engine.ctx.memory=Object.create(null);const ok=save('memory',{});updateMemory();toast(ok?'로컬 기억 초기화 완료':'세션 기억 초기화 · 저장소 접근 오류');});$('clearProposals').addEventListener('click',()=>{if(!confirm('저장된 학습 제안을 모두 지울까요?'))return;proposals=[];const ok=save('proposals',[]);updateProposals();toast(ok?'학습 제안 초기화 완료':'세션 제안 초기화 · 저장소 접근 오류');});$('resetRobot').addEventListener('click',()=>robot.reset());$('motion').addEventListener('click',()=>{const on=robot.toggle();$('motion').textContent=on?'Ⅱ':'▶';$('motion').setAttribute('aria-pressed',String(on));});$('info').addEventListener('click',()=>$('about').showModal());$('closeInfo').addEventListener('click',()=>$('about').close());updateMemory();updateProposals();
 
 const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleString('ko-KR')}개 용언 기본형 · ${ms.surfaces.toLocaleString('ko-KR')}개 활용 표면형 후보`;
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":88};
+const buildMetrics={"testCount":132};
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],
@@ -1747,6 +2494,8 @@ const languageMetrics=[
 for (const [label,count] of languageMetrics) {
  if (count!==null) $('languageStats').append(el('li','',`${label} · ${count.toLocaleString('ko-KR')}개`));
 }
+
+nlgUi=initNlgUI($('trace'),$('languageStats'),toast);
 return {};
 })();
 })();
