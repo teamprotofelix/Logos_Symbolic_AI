@@ -171,17 +171,18 @@ async function observe(c,runtime,fixture){
     const match=r.rule==='math.arithmetic'&&r.text.split('\n')[0]==='계산 결과: '+c.expected;
     return result(match?'match':'mismatch',answered(r)?'answer':'abstain');
   }
+  // Score the internal state and the final response's certainty independently.
   if(c.kind==='logic'){
     const logic=r.reasoning,actual=state(logic?.status);
     let verification='not-applicable';
     if(verificationRequired(c))verification=check(Boolean(logic?.proof&&logic.proofVerified&&runtime.replayProof(logic.proof,runtime.publicReasoningSnapshot).ok));
-    return result(actual,['supported','refuted'].includes(actual)?'answer':actual==='unavailable'&&answered(r)?'answer':'abstain',{verification});
+    return result(actual,answered(r)?'answer':'abstain',{verification});
   }
   if(c.kind==='compose'){
     const report=r.queryPlan,actual=state(report?.aggregateStatus);
     let verification='not-applicable';
     if(verificationRequired(c))verification=check(Boolean(report?.ok&&report.complete&&report.verified&&runtime.replayQueryPlan(report,runtime.planResourcesForReport(engine.episodes,report)).ok));
-    return result(actual,['supported','refuted','available'].includes(actual)&&answered(r)?'answer':actual==='unavailable'&&answered(r)?'answer':'abstain',{verification});
+    return result(actual,answered(r)?'answer':'abstain',{verification});
   }
   if(c.kind==='unknown')return result(r.unknown===true,answered(r)?'answer':'abstain');
   if(c.kind==='rule')return result(r.rule===c.expected?'match':'mismatch',answered(r)?'answer':'abstain');

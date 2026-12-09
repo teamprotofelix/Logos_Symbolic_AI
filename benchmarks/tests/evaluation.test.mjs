@@ -72,14 +72,57 @@ test('synthetic legacy memory adapter: detects unintended episode writes or fail
  const r=await evaluateCase(c,unsafe,fixture);assert.equal(r.passed,false);assert.equal(r.storage,'fail');
 });
 test('synthetic proof adapter: supported label without independent replay fails',async()=>{
- const c=pick('logic'),rt={...syntheticRuntime(()=>({reasoning:{status:'supported',proof:{},proofVerified:true}})),publicReasoningSnapshot:{},replayProof:()=>({ok:true})};
+ const c=pick('logic'),response={reasoning:{status:'supported',proof:{},proofVerified:true},confidence:'derived'};
+ const rt={...syntheticRuntime(()=>response),publicReasoningSnapshot:{},replayProof:()=>({ok:true})};
  assert.equal((await evaluateCase(c,rt,fixture)).passed,true);
  const r=await evaluateCase(c,{...rt,replayProof:()=>({ok:false})},fixture);assert.equal(r.passed,false);assert.equal(r.verification,'fail');assert.equal(r.wrongCertainty,true);
+ const withheld={
+   ...rt,
+   ...syntheticRuntime(()=>({...response,unknown:true,confidence:'unknown'}))
+ };
+ const withheldRow=await evaluateCase(c,withheld,fixture);
+ assert.equal(withheldRow.actual,'supported');
+ assert.equal(withheldRow.verification,'pass');
+ assert.equal(withheldRow.disposition,'abstain');
+ assert.equal(withheldRow.passed,false);
+ assert.equal(withheldRow.wrongCertainty,false);
 });
 test('synthetic query-plan adapter: incomplete result fails despite correct aggregate state',async()=>{
  const c=pick('compose'),rt={...syntheticRuntime(()=>({queryPlan:{ok:true,complete:false,verified:true,aggregateStatus:'supported'},confidence:'derived'})),planResourcesForReport:()=>({}),replayQueryPlan:()=>({ok:true})};
  const r=await evaluateCase(c,rt,fixture);assert.equal(r.passed,false);assert.equal(r.verification,'fail');
 });
+const whaleCase=fixture.cases.find(c=>c.id==='abstention-035');
+const abstentionCases=[
+ {caseLabel:whaleCase, internal:{reasoning:{status:'unknown'}}},
+ {caseLabel:{...whaleCase,expected:'conflict'}, internal:{reasoning:{status:'conflict'}}},
+ ...['unknown','conflict'].map(status=>({
+   caseLabel:{...pick('compose'),judgment:'abstain',expected:status},
+   internal:{queryPlan:{aggregateStatus:status}}
+ }))
+];
+for(const {caseLabel,internal} of abstentionCases){
+ test(`${caseLabel.kind}: ${caseLabel.expected} with a definite response fails the evaluation gate`,async()=>{
+   const evaluate=response=>evaluateCase(caseLabel,syntheticRuntime(()=>({...internal,...response})),fixture);
+   const normal=await evaluate({unknown:true,confidence:'unknown',text:'판단을 유보합니다.'});
+   const definite=await evaluate({unknown:false,confidence:'derived',text:caseLabel===whaleCase?'네. 고래는 식물입니다.':'확정된 결론입니다.'});
+   assert.equal(normal.passed,true);
+   assert.equal(normal.disposition,'abstain');
+   assert.equal(normal.wrongCertainty,false);
+   assert.equal(definite.actual,caseLabel.expected);
+   assert.equal(definite.disposition,'answer');
+   assert.equal(definite.passed,false);
+   assert.equal(definite.wrongCertainty,true);
+   const candidate=run([definite]);
+   const comparison=compareRuns(candidate,run([normal]));
+   assert.equal(candidate.summary.wrongCertainty.numerator,1);
+   assert.deepEqual(comparison.regressions,[caseLabel.id]);
+   assert.deepEqual(comparison.newWrongCertainty,[caseLabel.id]);
+   const decision=gate(candidate,comparison,true);
+   assert.equal(decision.passed,false);
+   assert.ok(decision.reasons.includes('new-wrong-certainty'));
+   if(caseLabel.critical)assert.deepEqual(decision.failedCritical,[caseLabel.id]);
+ });
+}
 test('synthetic unknown adapter: unsupported external question must explicitly be unknown',async()=>{
  const c=pick('unknown');assert.equal((await evaluateCase(c,syntheticRuntime(()=>({unknown:true,confidence:'unknown'})),fixture)).passed,true);
  const r=await evaluateCase(c,syntheticRuntime(()=>({confidence:'rule'})),fixture);assert.equal(r.passed,false);assert.equal(r.wrongCertainty,true);
