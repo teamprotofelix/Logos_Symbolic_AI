@@ -1,6 +1,6 @@
 import {generateSentence,generationSupportedLemmas,generationStats} from '../modules/korean-nlg.js';
 function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;}
-function field(parent,title,input){const label=el('label',undefined,'nlg-field');label.append(el('span',title),input);parent.append(label);return input;}
+function field(parent,title,input){const label=el('label',undefined,'nlg-field');input.setAttribute('aria-label',title);label.append(el('span',title),input);parent.append(label);return input;}
 function select(rows,selected){const x=el('select');for(const [value,label] of rows){const o=el('option',label);o.value=value;x.append(o);}if(selected!==undefined)x.value=selected;return x;}
 function input(value,placeholder=''){const x=el('input');x.type='text';x.value=value;x.maxLength=60;x.placeholder=placeholder;return x;}
 function details(parent,title){const d=el('details',undefined,'nlg-section');d.append(el('summary',title,'subhead'));parent.append(d);return d;}
