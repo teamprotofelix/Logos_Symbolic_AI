@@ -2,6 +2,7 @@ import {Engine} from './core/engine.js';
 import {entries,modules,relations,release} from './modules/registry.js';
 import {vocabularyCount,vocabularySearch,vocabularyDefinitionCount} from './modules/korean-vocabulary.js';
 import {morphologyLines,morphologyStats} from './modules/korean-morphology.js';
+import {semanticLines,semanticStats} from './modules/korean-semantics.js';
 import {initRobot} from './ui/robot.js';
 import {initTheme} from './ui/theme.js';
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -11,7 +12,28 @@ let raw=read('memory',{}),safe=Object.create(null);if(raw&&typeof raw==='object'
 let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe),chat=[],working=false,generation=0,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length;$('relationCount').textContent=relations.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`; 
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
 function showTab(n){for(const x of ['trace','modules','growth']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth'])$('tab-'+x).addEventListener('click',()=>showTab(x));
-function trace(r){const area=$('morphList');area.replaceChildren();const lines=r?.morphology?morphologyLines(r.morphology):[];for(const line of lines)area.append(el('li','',line));if(!lines.length)area.append(el('li','','분석 후보 없음')); const labels={derived:'DERIVED',curated:'CURATED',rule:'RULE MATCH',unknown:'UNKNOWN'};$('traceStatus').textContent=r?labels[r.confidence]||'RESULT':'READY';$('ruleId').textContent=r?.rule||'—';$('sourceId').textContent=r?(modules.find(m=>m.id===r.module)?.source||'src/core/engine.js'):'—';$('traceList').replaceChildren();for(const s of r?(r.trace.length?r.trace:['등록된 대화 규칙']):['입력을 기다리는 중'])$('traceList').append(el('li','',s));}
+function renderSemantics(frame) {
+ const list=$('semanticList');
+ list.replaceChildren();
+ for (const line of frame ? semanticLines(frame) : ['입력을 기다리는 중']) list.append(el('li','',line));
+ const panel=$('semanticJsonPanel');
+ panel.hidden=!frame;
+ if (!frame) panel.open=false;
+ $('semanticJson').value=frame ? JSON.stringify(frame,null,2) : '';
+}
+$('copySemantics').addEventListener('click',async()=>{
+ const field=$('semanticJson');
+ if (!field.value) return;
+ try {
+  await navigator.clipboard.writeText(field.value);
+  toast('의미 프레임 JSON을 복사했습니다.');
+ } catch {
+  field.focus();
+  field.select();
+  toast('선택한 JSON을 기기의 복사 기능으로 복사할 수 있습니다.');
+ }
+});
+function trace(r){renderSemantics(r?.semantics);const area=$('morphList');area.replaceChildren();const lines=r?.morphology?morphologyLines(r.morphology):[];for(const line of lines)area.append(el('li','',line));if(!lines.length)area.append(el('li','','분석 후보 없음')); const labels={derived:'DERIVED',curated:'CURATED',rule:'RULE MATCH',unknown:'UNKNOWN'};$('traceStatus').textContent=r?labels[r.confidence]||'RESULT':'READY';$('ruleId').textContent=r?.rule||'—';$('sourceId').textContent=r?(modules.find(m=>m.id===r.module)?.source||'src/core/engine.js'):'—';$('traceList').replaceChildren();for(const s of r?(r.trace.length?r.trace:['등록된 대화 규칙']):['입력을 기다리는 중'])$('traceList').append(el('li','',s));}
 function renderKnowledge(q=''){const root=$('knowledgeList');root.replaceChildren();for(const e of entries.filter(e=>[e.title,...e.aliases,e.category].some(v=>v.toLowerCase().includes(q.toLowerCase())))){const b=el('button','',e.title);b.addEventListener('click',()=>submit(e.aliases[0]));root.append(b);}if(!root.children.length)root.append(el('p','micro','검색 결과 없음'));}for(const m of modules){const e=el('div','module-card');e.append(el('strong','',m.name),el('small','',`${m.description} · v${m.version}`),el('code','',m.source));$('moduleList').append(e);}renderKnowledge();$('searchKnowledge').addEventListener('input',e=>renderKnowledge(e.target.value));
 function renderVocabulary(q=''){const root=$('vocabList');root.replaceChildren();if(!q.trim()){root.append(el('p','micro','단어를 입력하여 검색하세요.'));return;}const rows=vocabularySearch(q,30);for(const e of rows){const b=el('button','',`${e.word} · ${e.pos} · ${e.level}`);b.addEventListener('click',()=>submit('단어: '+e.word));root.append(b);}if(!rows.length)root.append(el('p','micro','일치하는 표제어 없음'));}renderVocabulary();$('searchVocab').addEventListener('input',e=>renderVocabulary(e.target.value));
 function updateProposals(){const root=$('proposalList');root.replaceChildren();$('proposalCount').textContent=proposals.length;if(!proposals.length)root.append(el('p','micro','아직 저장된 제안이 없습니다.'));for(const p of [...proposals].reverse()){const e=el('div','proposal');e.append(el('div','',p.question));const b=el('button','','삭제');b.addEventListener('click',()=>{proposals=proposals.filter(x=>x.id!==p.id);const ok=save('proposals',proposals);updateProposals();if(!ok)toast('저장소 오류 · 세션에서만 삭제');});e.append(b);root.append(e);}}
@@ -23,3 +45,15 @@ function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{
 
 const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleString('ko-KR')}개 용언 기본형 · ${ms.surfaces.toLocaleString('ko-KR')}개 활용 표면형 후보`;
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
+
+const semanticMetrics=semanticStats();
+const buildMetrics=/* BUILD_TEST_METRICS */ {testCount:null};
+const languageMetrics=[
+ ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
+ ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],
+ ['의미 분석 규칙',semanticMetrics.rules],['지원 문장 유형',semanticMetrics.sentenceTypes],
+ ['자동 테스트',buildMetrics.testCount]
+];
+for (const [label,count] of languageMetrics) {
+ if (count!==null) $('languageStats').append(el('li','',`${label} · ${count.toLocaleString('ko-KR')}개`));
+}

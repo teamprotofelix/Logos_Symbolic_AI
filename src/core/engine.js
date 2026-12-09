@@ -1,6 +1,7 @@
 import {modules,entries} from '../modules/registry.js';
 import {normalize,compact,result} from './text.js';
-import {analyzeMorphology,morphologyRule,morphologyDialogue} from '../modules/korean-morphology.js';
+import {analyzeMorphology,morphologyRule,morphologyDialogue,morphologyTarget} from '../modules/korean-morphology.js';
+import {analyzeSemantics,semanticTarget,semanticRule,semanticDialogue} from '../modules/korean-semantics.js';
 import {vocabularyRule} from '../modules/korean-vocabulary.js';
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 export function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
@@ -8,16 +9,28 @@ function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`
 export class Engine{
  constructor(memory={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};}
  respond(raw){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
+ const target=semanticTarget(input);
  let r=morphologyRule(input);
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}
- if(!r)for(const mod of modules){if(!mod.run)continue;try{r=mod.run(input,this.ctx);if(r)break;}catch{r=result('모듈 처리 중 오류가 발생했습니다. 현재 질문의 응답을 확정하지 않습니다.','core.module-error',[mod.id],{module:mod.id,confidence:'unknown'});break;}}
- if(!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic){const e=entries.find(x=>x.id===this.ctx.topic);if(e){const related=e.related.map(id=>entries.find(x=>x.id===id)).filter(Boolean);r=result(related.length?related.map(x=>`${x.title}: ${x.answer}`).join('\n\n'):'등록된 관련 개념이 아직 없습니다.','knowledge.related',[`이전 주제: ${e.id}`,...related.map(x=>`관계: ${e.id} → ${x.id}`)],{module:'knowledge',confidence:'curated',topic:e.id,related:related.map(x=>x.title)});}}
- if(!r){const m=matchKnowledge(input);if(m)r=knowledgeResult(m.e,'knowledge.lookup',[`별칭 일치: ${m.alias}`,`지식 ID: ${m.e.id}`,`분야: ${m.e.category}`]);}
- if(!r)r=vocabularyRule(input);
- const morphology=r?.morphology||analyzeMorphology(input);
+ if(target===null&&!r)for(const mod of modules){if(!mod.run)continue;try{r=mod.run(input,this.ctx);if(r)break;}catch{r=result('모듈 처리 중 오류가 발생했습니다. 현재 질문의 응답을 확정하지 않습니다.','core.module-error',[mod.id],{module:mod.id,confidence:'unknown'});break;}}
+ if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic){const e=entries.find(x=>x.id===this.ctx.topic);if(e){const related=e.related.map(id=>entries.find(x=>x.id===id)).filter(Boolean);r=result(related.length?related.map(x=>`${x.title}: ${x.answer}`).join('\n\n'):'등록된 관련 개념이 아직 없습니다.','knowledge.related',[`이전 주제: ${e.id}`,...related.map(x=>`관계: ${e.id} → ${x.id}`)],{module:'knowledge',confidence:'curated',topic:e.id,related:related.map(x=>x.title)});}}
+ if(target===null&&!r){const m=matchKnowledge(input);if(m)r=knowledgeResult(m.e,'knowledge.lookup',[`별칭 일치: ${m.alias}`,`지식 ID: ${m.e.id}`,`분야: ${m.e.category}`]);}
+ if(target===null&&!r)r=vocabularyRule(input);
+ const analysisInput=target??morphologyTarget(input)??input;
+ const morphology=r?.morphology||analyzeMorphology(analysisInput);
+ let semantics=null;
+ try {
+  semantics=analyzeSemantics(analysisInput,morphology);
+  if(target!==null)r=semanticRule(semantics);
+ } catch {
+  if(target!==null)r=result('이 문장의 의미 분석을 완료하지 못했습니다.','semantics.unavailable',
+   ['의미 분석 결과 유보'],{module:'semantics',confidence:'unknown'});
+ }
  if(!r)r=morphologyDialogue(input,morphology);
+ if(!r&&semantics)r=semanticDialogue(input,semantics);
  if(!r)r=result('현재 등록된 코드와 지식만으로 이 질문에 정확히 답할 수 없습니다.\n\n질문을 핵심 개념 하나로 줄이거나 학습 제안을 남겨 주세요. 확인되지 않은 답을 생성하지 않습니다.','core.unknown',['대화·기억·계산·논리 규칙 검사','지식 별칭 일치 없음','미지원 질문으로 분류'],{module:'core',confidence:'unknown',unknown:true,proposal:input});
  r.morphology=morphology;
+ r.semantics=semantics;
  if(r.topic)this.ctx.topic=r.topic;if(r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;
  }
 }

@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.1.5** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.1.6** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -78,3 +78,9 @@ See [roadmap](docs/ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [lice
 ## Korean morphology (v0.1.5)
 
 Dictionary-backed candidate analysis of particles, conjugations and auxiliary constructions. Try `형태소 분석: 학교에서 친구를 만났어요`, `문법 분석: 먹지 않았어` or `나는 책을 읽고 싶어`. The inspector displays candidates for ordinary chat inputs too. See [morphology documentation](docs/KOREAN_MORPHOLOGY.md) for limitations.
+
+## Korean semantic intelligence (v0.1.6)
+
+Try `의미 분석: 나는 서울에서 부산으로 갔어.`, `문장 분석: 나는 친구에게 책을 줬어.` or `문장 구조: 누구에게 줬니?`. The **사고 관측실** shows grammatical components, frame-specific roles, ambiguity, and the applied rules. Open **의미 프레임 JSON** to inspect or copy the result. Normal conversation also supplies this result alongside morphology.
+
+The release starts with 129 predicate frames and preserves the distinction between a user's report, a question, a directive, and a conditional. It retains relative time in the input and leaves omitted participants and unsupported readings unresolved. See [schema, rules and contribution guide](docs/KOREAN_SEMANTICS.md) and [PR verification](docs/PR_V016.md).

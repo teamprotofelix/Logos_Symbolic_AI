@@ -1,11 +1,11 @@
 {
   "name": "logos-01",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node scripts/build.mjs --check && node --check dist/app.js && node --check src/app.js && node --check src/ui/robot.js",
+    "check": "node scripts/build.mjs --check && node --check dist/app.js && node --check src/app.js && node --check src/ui/robot.js && node --check src/modules/korean-semantics.js",
     "build": "node scripts/build.mjs"
   },
   "engines": {

@@ -31,7 +31,7 @@ function vowelForms(word,stem){
  return [...new Set(out)];
 }
 const particles=[['에게서','출처'],['한테서','출처'],['으로부터','출처'],['에서','장소/출발'],['에게','대상'],['한테','대상'],['께','대상'],['까지','범위'],['부터','시작'],['으로','방향/수단'],['처럼','비교'],['보다','비교'],['하고','연결'],['이랑','연결'],['랑','연결'],['이라도','선택'],['라도','선택'],['만','한정'],['도','포함'],['은','화제'],['는','화제'],['이','주격'],['가','주격'],['께서','주격'],['을','목적격'],['를','목적격'],['에','장소/시간'],['로','방향/수단'],['와','연결'],['과','연결'],['의','관형격']].sort((a,b)=>b[0].length-a[0].length);
-function particleOK(base,p){const f=ending(base);if(f<0)return false;if(['은','이','을','과','이랑','이라도'].includes(p))return f!==0;if(['는','가','를','와','랑','라도'].includes(p))return f===0;if(p==='으로')return f!==0&&f!==8;if(p==='로')return f===0||f===8;return true;}
+export function particleOK(base,p){const f=ending(base);if(f<0)return false;if(['은','이','을','과','이랑','이라도'].includes(p))return f!==0;if(['는','가','를','와','랑','라도'].includes(p))return f===0;if(p==='으로')return f!==0&&f!==8;if(p==='로')return f===0||f===8;return true;}
 // Conservative allowlist of two-particle sequences (not a complete Korean grammar).
 // Subject/object/topic and final additive markers cannot precede arbitrary markers.
 const topicAdditive=['은','는','도','만'];
@@ -131,7 +131,8 @@ export function morphologyStats(){build();return {lemmas:lemmaCount,surfaces:ind
 const featureLabels={past:'과거',present:'현재',prospective:'미래/예정',intention:'의지/추측',polite:'해요체',casual:'해체/반말',formal:'격식체',plain:'해라체',question:'의문',proposal:'청유',command:'명령',conditional:'조건','cause/sequence':'이유/순서'};
 function featureText(f){return [...new Set(Object.entries(f).map(([k,v])=>k==='honorific'?'주체 높임':k==='contracted'?'축약':featureLabels[v]||v))].join(' · ');}
 export function morphologyLines(a){const lines=a.tokens.map(t=>t.candidates.length?`${t.surface} → ${t.candidates.slice(0,6).map(c=>`${c.lemma} (${c.pos})${c.parts.length>1?' ['+c.parts.join(' + ')+']':''}${featureText(c.features)?' · '+featureText(c.features):''}`).join(' / ')}${t.candidates.length>6?' / 외 '+(t.candidates.length-6)+'개':''}${t.status==='ambiguous'?' [중의적 후보]':''}`:`${t.surface} → ${t.status==='punctuation'?'문장 부호':'미분석'}`);for(const g of a.groups)lines.push(`${a.tokens.slice(g.start,g.end+1).map(t=>t.surface).join(' ')} → ${g.lemma} · ${g.label}${featureText(g.features)?' · '+featureText(g.features):''} [구문 후보]`);if(a.truncated)lines.push('입력 분석 범위 제한 적용');return lines;}
-export function morphologyRule(input){const m=String(input).match(/^\s*(?:형태소\s*분석|문법\s*분석|어미\s*분석)\s*[:：]\s*([\s\S]+)$/);if(!m)return null;const a=analyzeMorphology(m[1]);return result('형태소 분석 후보 (문맥에 따라 달라질 수 있습니다)\n\n'+(morphologyLines(a).join('\n')||'분석할 어절이 없습니다.'),'morphology.analyze',['5K 표제어 및 활용 규칙 조회','조사·어미·보조 용언 후보 표시','중의성은 확정하지 않음'],{module:'morphology',confidence:'rule',morphology:a});}
+export function morphologyTarget(input){return String(input).match(/^\s*(?:형태소\s*분석|문법\s*분석|어미\s*분석)\s*[:：]\s*([\s\S]+)$/)?.[1]??null;}
+export function morphologyRule(input){const target=morphologyTarget(input);if(target===null)return null;const a=analyzeMorphology(target);return result('형태소 분석 후보 (문맥에 따라 달라질 수 있습니다)\n\n'+(morphologyLines(a).join('\n')||'분석할 어절이 없습니다.'),'morphology.analyze',['5K 표제어 및 활용 규칙 조회','조사·어미·보조 용언 후보 표시','중의성은 확정하지 않음'],{module:'morphology',confidence:'rule',morphology:a});}
 // Narrow, explicit first-person clauses only. Never execute a user request or infer facts from a candidate alone.
 export function morphologyDialogue(input,a){
  if(a.question||/[,.!。！…;:\n]/.test(input.replace(/[.。]$/, ''))||a.truncated)return null;
