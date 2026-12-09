@@ -19,9 +19,10 @@ export class Engine{
  respondLegacy(raw,metadata={}){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);
- // Explicit linguistic analysis remains first; a compound query cannot fall
- // through to a partial legacy match or an automatically saved proposal.
- if(target===null&&!r&&!/^학습\s*제안\s*[:：]/.test(input)){
+ // A question in a memory command is data. Keep the legacy parser responsible
+ // for validating the command and handling its payload.
+ const legacyMemoryCommand=/^(?:기억(?:\s*조회)?\s*[:：]|내\s*이름은\s+)/u.test(input);
+ if(target===null&&!r&&!legacyMemoryCommand&&!/^학습\s*제안\s*[:：]/.test(input)){
   const prior=this.ctx.lastResult?.queryPlan;
   if(prior&&isCompositeFollowup(input)){r=compositionalFollowup(this.episodes,prior);if(r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;}
   r=compositionalRule(input,this.episodes,metadata);if(r){this.ctx.lastResult=r;this.ctx.topic=null;return r;}

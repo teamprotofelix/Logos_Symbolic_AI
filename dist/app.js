@@ -3200,9 +3200,10 @@ class Engine{
  respondLegacy(raw,metadata={}){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);
- // Explicit linguistic analysis remains first; a compound query cannot fall
- // through to a partial legacy match or an automatically saved proposal.
- if(target===null&&!r&&!/^학습\s*제안\s*[:：]/.test(input)){
+ // A question in a memory command is data. Keep the legacy parser responsible
+ // for validating the command and handling its payload.
+ const legacyMemoryCommand=/^(?:기억(?:\s*조회)?\s*[:：]|내\s*이름은\s+)/u.test(input);
+ if(target===null&&!r&&!legacyMemoryCommand&&!/^학습\s*제안\s*[:：]/.test(input)){
   const prior=this.ctx.lastResult?.queryPlan;
   if(prior&&isCompositeFollowup(input)){r=compositionalFollowup(this.episodes,prior);if(r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;}
   r=compositionalRule(input,this.episodes,metadata);if(r){this.ctx.lastResult=r;this.ctx.topic=null;return r;}
@@ -3531,7 +3532,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":212};
+const buildMetrics={"testCount":213};
 const languageMetrics=[
  ['한국어 표제어',vocabularyCount],['용언 기본형',ms.lemmas],['활용 표면형 후보',ms.surfaces],
  ['의미 역할 유형',semanticMetrics.roles],['술어 프레임',semanticMetrics.frames],

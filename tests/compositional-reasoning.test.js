@@ -7,6 +7,28 @@ import {replayQueryPlan} from '../src/reasoning/plan-verification.js';
 import {makePlanFingerprint} from '../src/reasoning/plan-schema.js';
 import {createSessionAdapter} from '../src/memory/adapter.js';
 const classification='고래와 참새는 둘 다 척추동물인가?';
+test('legacy memory treats compound questions in keys and values as data',()=>{
+ const engine=makeEngine();
+ assert.equal(engine.respond('기억: 질문='+classification).rule,'memory.set');
+ assert.equal(engine.respond('기억 조회: 질문').text,'질문: '+classification);
+ assert.equal(engine.respond('기억： '+classification+'=메모').rule,'memory.set');
+ const lookup=engine.respond('기억조회： '+classification);
+ assert.equal(lookup.rule,'memory.get');
+ assert.equal(lookup.text,classification+': 메모');
+ assert.equal(engine.respond('내 이름은 '+classification).rule,'memory.set');
+ assert.equal(engine.ctx.memory['이름'],classification);
+
+ const memory={...engine.ctx.memory};
+ for(const malformed of ['기억: '+classification,'기억: ='+classification,'기억: constructor='+classification]){
+  const result=engine.respond(malformed);
+  assert.equal(result.rule,'core.unknown');
+  assert.deepEqual({...engine.ctx.memory},memory);
+ }
+ const standalone=engine.respond(classification);
+ assert.equal(standalone.rule,'composition.complete');
+ assert.equal(standalone.queryPlan.aggregateStatus,'supported');
+ assert.deepEqual({...engine.ctx.memory},memory);
+});
 const copy=structuredClone;
 function resignReport(r){r.fingerprint=makePlanFingerprint(reportPayload(r));return r;}
 function resignPlan(p){const {fingerprint,...payload}=p;p.fingerprint=makePlanFingerprint(payload);return p;}

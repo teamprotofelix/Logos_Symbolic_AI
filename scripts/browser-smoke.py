@@ -374,8 +374,14 @@ def compositional_gate(page, passed, ask, label):
             return page.evaluate("""() => Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])""")
         except Exception:
             return None
+    question = '고래와 참새는 둘 다 척추동물인가?'
+    assert '저장' in ask('기억: 질문=' + question)
+    assert '질문: ' + question in ask('기억 조회: 질문')
+    assert '저장' in ask('기억： ' + question + '=메모')
+    assert question + ': 메모' in ask('기억조회： ' + question)
+    passed('composition: legacy key/value memory preserves compound text')
     before = storage_bytes()
-    assert 'supported' in ask('고래와 참새는 둘 다 척추동물인가?')
+    assert 'supported' in ask(question)
     expect(page.locator('#queryPlanTraceOutput')).to_contain_text('compose/and')
     assert 'verified' in ask('왜?')
     page.locator('#tab-plan').click()
