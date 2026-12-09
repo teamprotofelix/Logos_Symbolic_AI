@@ -6,6 +6,8 @@ import json
 import re
 import threading
 import time
+import traceback
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -477,6 +479,9 @@ def compositional_gate(page, passed, ask, label):
 
 def knowledge_gate(page, passed, ask):
     # Actual report/proof and source rendering, isolated from personal storage.
+    fixture = ROOT / 'benchmarks' / 'fixtures' / 'knowledge-v022.json'
+    reference_date = json.loads(fixture.read_text(encoding='utf-8'))['referenceDate']
+    page.clock.set_fixed_time(datetime.fromisoformat(f'{reference_date}T12:00:00+00:00'))
     storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
     before = page.evaluate(storage)
     assert '정렬된 배열' in ask('지식팩: 이진 탐색')
@@ -486,7 +491,9 @@ def knowledge_gate(page, passed, ask):
     assert 'supported' in ask('지식 논리: 미터 | instance_of | SI 단위')
     expect(page.locator('#packTraceOutput')).to_contain_text('재실행 verified')
     expect(page.locator('#packTraceOutput .knowledge-source')).to_have_count(2)
-    assert 'unknown' in ask('지식 논리: 와트 | instance_of | SI 기본 단위')
+    answer = ask('지식 논리: 와트 | instance_of | SI 기본 단위')
+    assert '지식이 부족' in answer, answer
+    expect(page.locator('#packTraceOutput strong')).to_have_text('unknown · 재실행 유보')
     expect(page.locator('#packTraceOutput .knowledge-source')).to_have_count(0)
     page.locator('#tab-knowledgePack').click()
     expect(page.locator('#knowledgePack')).to_be_visible()
@@ -692,8 +699,8 @@ def main():
                     assert not external, external
                     passed('new chat reset, memory persistence where supported, growth, no JS/CSP errors or external requests')
                     case['passed'] = True
-                except Exception as exc:
-                    case['error'] = str(exc)
+                except Exception:
+                    case['error'] = traceback.format_exc()
                     try:
                         page.screenshot(path=str(out / (label + '-failure.png')), full_page=True, timeout=3000)
                     except Exception:
