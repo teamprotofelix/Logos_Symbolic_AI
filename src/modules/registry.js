@@ -6,8 +6,9 @@ import {smalltalkRule} from './smalltalk.js';
 import {koreanConversationRule} from './korean-conversation.js';
 import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-export const release='0.2.2';
+export const release='0.2.3';
 export const modules=[
+ {id:'context',name:'Dialogue context',description:'세션 문맥·역할 참조·확인 요청·정정·대화 목표',version:'1.0.0',source:'src/context/dialogue.js'},
  {id:'episodes',name:'Episodic memory',description:'명시적 동의·사건 회상·시간 앵커',version:'1.0.0',source:'src/modules/episodic-memory.js'},
  {id:'memory',name:'Local memory',description:'브라우저 기억 저장·조회',version:'1.0.0',source:'src/modules/dialogue.js',run:memoryRule},
  {id:'smalltalk',name:'Everyday conversation',description:'일상 인사·안부·감정 표현과 짧은 문맥 응답',version:'1.0.0',source:'src/modules/smalltalk.js',run:(input,ctx)=>koreanConversationRule(input,ctx,true)||foundationsRule(input,ctx,true)||smalltalkRule(input,ctx)},

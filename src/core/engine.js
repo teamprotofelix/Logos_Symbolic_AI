@@ -13,10 +13,15 @@ export function matchKnowledge(input){const q=compact(input);const stripped=q.re
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
 export class Engine{
  constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;}
- async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return r;}
- respond(raw,metadata={}){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();return this.respondLegacy(raw);}
- if(isEpisodeCommand(input)){const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
- this.episodes.invalidate();const r=this.respondLegacy(raw,metadata);this.ctx.dialogueState.track(r.module==='composition'?'[복합 질의]':input,r,turnId);return r;}
+ contextView(){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}return this.ctx.dialogueState.conversation.view();}
+ async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return r;}
+ respond(raw,metadata={}){const state=this.ctx.dialogueState;if(state.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();state.conversation.clearThread('invalid-input');return this.respondLegacy(raw);}
+ if(isEpisodeCommand(input)){state.conversation.clearThread('memory-command');const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
+ this.episodes.invalidate();
+ // Explicit memory/analysis/knowledge commands retain their original dispatch.
+ const contextual=state.conversation.handle(input,turnId);
+ if(contextual){if(contextual.rule==='context.reset'){state.removeReferences();this.ctx.topic=null;this.ctx.lastResult=null;}else{this.ctx.lastResult=contextual;this.ctx.topic=null;state.track('[문맥 명령]',contextual,turnId);}return contextual;}
+ let r=this.respondLegacy(raw,metadata);r=state.conversation.observe(input,r,turnId,metadata,this.episodes.zone());state.track(r.module==='composition'?'[복합 질의]':input,r,turnId);if(r.contextEvidence&&r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;}
  respondLegacy(raw,metadata={}){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);

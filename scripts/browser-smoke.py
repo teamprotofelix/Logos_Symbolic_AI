@@ -527,6 +527,78 @@ def knowledge_gate(page, passed, ask):
     expect(page.locator('#packSearch')).to_have_value('')
     passed('knowledge: source cards, exact search, typed replay and unknown, pack exclusion, storage isolation and reset')
 
+def context_gate(page, passed, ask):
+    # Only the live session inspector, never a persistent memory record.
+    page.locator('#newChat').click()
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before = page.evaluate(storage)
+    ask('나는 어제 도서관에서 책을 읽었어.')
+    page.locator('#tab-context').click()
+    expect(page.locator('#contextStatus')).to_contain_text('확인 요청')
+    expect(page.locator('#contextPending')).to_contain_text('book-detail')
+    assert '과학책' in ask('과학책')
+    expect(page.locator('#contextReports')).to_contain_text('책 → 과학책')
+    assert '도서관' in ask('거기는 어디야?')
+    assert '학교' in ask('아니, 학교였어')
+    expect(page.locator('#contextReports')).to_contain_text('도서관 → 학교')
+    assert '학교' in ask('거기는 어디야?')
+    # P1: a new role or failed reference must revoke the old place selection.
+    page.locator('#newChat').click()
+    ask('나는 어제 도서관에서 책을 읽었어.')
+    assert '도서관' in ask('거기는 어디야?')
+    ask('그 책은 뭐야?')
+    expect(page.locator('#contextPending')).to_contain_text('book-detail')
+    assert '정정할 장소를 하나로 확인' in ask('아니, 과학책이었어.')
+    expect(page.locator('#contextReports')).to_contain_text('장소: 도서관')
+    expect(page.locator('#contextReports')).not_to_contain_text('장소: 과학책')
+    expect(page.locator('#contextPending')).to_contain_text('book-detail')
+    assert '과학책' in ask('과학책')
+    expect(page.locator('#contextReports')).to_contain_text('책 → 과학책')
+    assert '도서관' in ask('거기는 어디야?')
+    assert '근거를 찾지 못했습니다' in ask('그 사람은 누구야?')
+    assert '정정할 장소를 하나로 확인' in ask('아니, 친구였어')
+    expect(page.locator('#contextReports')).to_contain_text('장소: 도서관')
+    expect(page.locator('#contextReports')).not_to_contain_text('장소: 친구')
+    assert '14' in ask('2+3*4')
+    assert '근거를 찾지 못했습니다' in ask('거기는 어디야?')
+    ask('나는 서울에서 부산으로 갔어.')
+    assert '참조 후보가 여러 개' in ask('거기는 어디야?')
+    expect(page.locator('#contextPending button')).to_have_count(2)
+    n=page.locator('.msg.ai').count()
+    page.locator('#contextPending button').filter(has_text='부산').click()
+    expect(page.locator('.msg.ai')).to_have_count(n+1)
+    expect(page.locator('.msg.ai .bubble').last).to_contain_text('부산')
+    expect(page.locator('#contextPending')).to_contain_text('진행 중인 확인 요청 없음')
+    # A renewed ambiguous request is not permission to correct an earlier choice.
+    assert '참조 후보가 여러 개' in ask('거기는 어디야?')
+    assert '정정할 장소를 하나로 확인' in ask('아니, 대전이었어')
+    expect(page.locator('#contextPending button')).to_have_count(2)
+    expect(page.locator('#contextReports')).to_contain_text('목적지: 부산')
+    expect(page.locator('#contextReports')).not_to_contain_text('목적지: 대전')
+    assert '정정할 장소를 하나로 확인' in ask('문맥 정정: 장소 | 대전')
+    expect(page.locator('#contextPending button')).to_have_count(2)
+    n=page.locator('.msg.ai').count()
+    page.locator('#contextPending button').filter(has_text='부산').click()
+    expect(page.locator('.msg.ai')).to_have_count(n+1)
+    expect(page.locator('#contextPending')).to_contain_text('진행 중인 확인 요청 없음')
+    assert '대전' in ask('아니, 대전이었어')
+    expect(page.locator('#contextReports')).to_contain_text('출발지: 서울')
+    expect(page.locator('#contextReports')).to_contain_text('부산 → 대전')
+    passed('context P1: role transition, failed reference and renewed ambiguity cannot mutate stale selection; re-selection permits correction')
+    ask('대화 목표: <img src=x onerror=evil()>')
+    expect(page.locator('#contextGoal')).to_contain_text('<img src=x')
+    assert page.locator('#contextGoal img').count()==0
+    assert page.evaluate('typeof window.evil')=='undefined'
+    assert page.evaluate(storage)==before, 'context actions mutated storage'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'context panel horizontal overflow'
+    page.locator('#newChat').click()
+    page.locator('#tab-context').click()
+    expect(page.locator('#contextReports')).to_contain_text('참조 발언 없음')
+    expect(page.locator('#contextGoal')).to_contain_text('설정된 목표 없음')
+    expect(page.locator('#contextPending')).to_contain_text('진행 중인 확인 요청 없음')
+    assert page.evaluate(storage)==before, 'new chat changed explicit storage'
+    passed('context: detail link, role selection, correction, cancellation on topic change, inert goals, storage isolation and reset')
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--artifacts', type=Path, default=ROOT.parent / 'logos-browser-smoke-results')
@@ -694,6 +766,7 @@ def main():
                     reasoning_gate(page,passed,ask)
                     compositional_gate(page,passed,ask,label)
                     knowledge_gate(page,passed,ask)
+                    context_gate(page,passed,ask)
                     page.screenshot(
                         path=str(out / (label + '-reasoning.png')),
                         full_page=True,
