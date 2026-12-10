@@ -889,7 +889,7 @@ export function semanticDialogue(input, frame) {
  const report=frame.source.slice(subject.end).trim().replace(/[.。]+$/,'');
  if (!report) return null;
  const followUp=frame.eventStatus==='desire'?' 어떤 계획을 세우고 계세요?' :
-  frame.eventStatus==='reported' && frame.predicate.lemma==='읽다' ? ' 어떤 글을 읽으셨나요?' : '';
+  frame.eventStatus==='reported' && frame.predicate.lemma==='읽다' && (frame.roles?.theme??[]).some(t=>['책','글'].includes(t.lemma)) ? ' 어떤 글을 읽으셨나요?' : '';
  return result(`말씀하신 내용은 “${report}”군요.${followUp}`,'semantics.dialogue',
   frame.appliedRules,{module:'semantics',confidence:'rule'});
 }

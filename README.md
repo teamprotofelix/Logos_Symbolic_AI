@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.2.2 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.2.3 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -120,3 +120,7 @@ Try `논리 질의: 고래 | is_a | 생물` or `논리 질의: 고래 | not is_a
 ## Evidence-grounded Knowledge Packs (v0.2.2 candidate)
 
 Open the inspector **지식팩** tab or try `지식팩: 미터`, `지식 검색: 이진`, `지식 논리: 이진 탐색 | is_a | 알고리즘 분류`. Three static packs contain 100 original concept descriptions and 93 separately typed statements, with NIST/NASA source cards, access dates, review periods, rights metadata, and proof replay. Legacy public reasoning and personal memory stay isolated. No live web search or independently authenticated facts are implied; ambiguous, expired and unsupported inputs are withheld. [Knowledge pack contract](docs/KNOWLEDGE_PACKS.md) · [candidate verification](docs/PR_V022.md). `npm run benchmark:knowledge` runs a separate 40-case development regression suite; actual Chromium CI remains required before merge.
+
+## Dialogue State & Context Intelligence (v0.2.3 candidate)
+
+Try `나는 어제 도서관에서 책을 읽었어.` then `과학책`, `그 책은 뭐야?`, `거기는 어디야?`. Open the **문맥** inspector for source turns, role-compatible candidates, time anchors, two-minute clarification requests and session corrections. Ambiguous references require selection; the session context and explicitly stated goals are separate from approved memory and public proofs. See [context contract](docs/CONTEXT_INTELLIGENCE.md) and [candidate verification](docs/PR_V023.md). `npm run benchmark:context` runs 30 fixed developer-authored dialogues.

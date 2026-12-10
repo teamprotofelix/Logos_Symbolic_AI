@@ -1,0 +1,596 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "context-v023-1",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "referenceInstant": "2026-12-09T14:59:00.000Z",
+  "timeZone": "Asia/Seoul",
+  "scenarios": [
+    {
+      "id": "detail-natural",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어.",
+          "pending": "detail"
+        },
+        {
+          "input": "과학책",
+          "rule": "context.detail-linked",
+          "contains": "과학책"
+        },
+        {
+          "input": "그 책은 뭐야?",
+          "rule": "context.resolved",
+          "contains": "과학책",
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "detail-explicit",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어.",
+          "pending": "detail"
+        },
+        {
+          "input": "문맥 답변: @pending | 역사책",
+          "rule": "context.detail-linked",
+          "contains": "역사책"
+        },
+        {
+          "input": "그 책은 뭐야?",
+          "rule": "context.resolved",
+          "contains": "역사책"
+        }
+      ]
+    },
+    {
+      "id": "location-correction",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.resolved",
+          "contains": "도서관"
+        },
+        {
+          "input": "아니, 학교였어",
+          "rule": "context.corrected",
+          "contains": "학교"
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.resolved",
+          "contains": "학교"
+        }
+      ]
+    },
+    {
+      "id": "location-selection",
+      "turns": [
+        {
+          "input": "나는 서울에서 부산으로 갔어."
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.clarify",
+          "contains": "서울",
+          "pending": "reference"
+        },
+        {
+          "input": "문맥 선택: @pending | 2",
+          "rule": "context.selected",
+          "contains": "부산",
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "invalid-selection",
+      "turns": [
+        {
+          "input": "나는 서울에서 부산으로 갔어."
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.clarify"
+        },
+        {
+          "input": "문맥 선택: @pending | 9",
+          "rule": "context.invalid-choice",
+          "pending": "reference"
+        },
+        {
+          "input": "문맥 선택: @pending | 1",
+          "rule": "context.selected",
+          "contains": "서울"
+        }
+      ]
+    },
+    {
+      "id": "same-name-distinct",
+      "turns": [
+        {
+          "input": "나는 친구를 만났어."
+        },
+        {
+          "input": "나는 친구를 만났어."
+        },
+        {
+          "input": "그 사람은 누구야?",
+          "rule": "context.clarify",
+          "pending": "reference",
+          "candidates": 2
+        },
+        {
+          "input": "문맥 선택: @pending | 2",
+          "rule": "context.selected",
+          "contains": "친구"
+        }
+      ]
+    },
+    {
+      "id": "person",
+      "turns": [
+        {
+          "input": "나는 친구를 만났어."
+        },
+        {
+          "input": "그 사람은 누구야?",
+          "rule": "context.resolved",
+          "contains": "친구"
+        },
+        {
+          "input": "문맥 조회",
+          "rule": "context.inspect",
+          "contains": "친구"
+        }
+      ]
+    },
+    {
+      "id": "time-midnight",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "그때는 언제야?",
+          "rule": "context.resolved",
+          "contains": "2026-12-08",
+          "advanceMs": 60000
+        },
+        {
+          "input": "그때는 언제야?",
+          "rule": "context.resolved",
+          "contains": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "no-actor-inference",
+      "turns": [
+        {
+          "input": "어제 도서관에서 책을 읽었어.",
+          "actor": null
+        },
+        {
+          "input": "어떤 책?",
+          "rule": "context.ask-detail",
+          "pending": "detail"
+        },
+        {
+          "input": "과학책",
+          "rule": "context.detail-linked",
+          "actor": null
+        }
+      ]
+    },
+    {
+      "id": "desire-not-occurrence",
+      "turns": [
+        {
+          "input": "나는 책을 읽고 싶어.",
+          "reports": 0
+        },
+        {
+          "input": "그 책은 뭐야?",
+          "rule": "context.withheld",
+          "unknown": true
+        },
+        {
+          "input": "문맥 조회",
+          "rule": "context.inspect",
+          "reports": 0
+        }
+      ]
+    },
+    {
+      "id": "negation-not-occurrence",
+      "turns": [
+        {
+          "input": "나는 사과를 먹지 않았어.",
+          "reports": 0
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.withheld",
+          "unknown": true
+        },
+        {
+          "input": "문맥 조회",
+          "rule": "context.inspect",
+          "reports": 0
+        }
+      ]
+    },
+    {
+      "id": "question-not-occurrence",
+      "turns": [
+        {
+          "input": "나는 도서관에서 책을 읽었어?",
+          "reports": 0
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.withheld",
+          "unknown": true
+        },
+        {
+          "input": "문맥 조회",
+          "rule": "context.inspect",
+          "reports": 0
+        }
+      ]
+    },
+    {
+      "id": "subject-switch",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "LLM이 뭐야?",
+          "rule": "knowledge.lookup",
+          "reports": 0
+        },
+        {
+          "input": "그 책은 뭐야?",
+          "rule": "context.withheld",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "cancellation",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어.",
+          "pending": "detail"
+        },
+        {
+          "input": "문맥 취소",
+          "rule": "context.cancel",
+          "pending": null
+        },
+        {
+          "input": "과학책",
+          "rule": "core.unknown",
+          "reports": 0
+        }
+      ]
+    },
+    {
+      "id": "expired-request",
+      "turns": [
+        {
+          "input": "나는 서울에서 부산으로 갔어."
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.clarify"
+        },
+        {
+          "input": "문맥 선택: @last | 1",
+          "rule": "context.stale",
+          "advanceMs": 120000,
+          "unknown": true,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "session-timeout",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.withheld",
+          "advanceMs": 1800000,
+          "reports": 0
+        },
+        {
+          "input": "문맥 조회",
+          "rule": "context.inspect",
+          "reports": 0
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "문맥 초기화",
+          "rule": "context.reset",
+          "reports": 0,
+          "pending": null
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.withheld",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "explicit-goal",
+      "turns": [
+        {
+          "input": "대화 목표: 독서 토론",
+          "rule": "context.goal-set",
+          "goal": "독서 토론"
+        },
+        {
+          "input": "대화 목표 조회",
+          "rule": "context.goal-view",
+          "contains": "독서 토론"
+        },
+        {
+          "input": "대화 목표 종료",
+          "rule": "context.goal-end",
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "no-repeated-generic-question",
+      "turns": [
+        {
+          "input": "나는 학교에서 소설을 읽었어.",
+          "notContains": "어떤 글",
+          "pending": null
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.resolved",
+          "contains": "학교"
+        },
+        {
+          "input": "문맥 조회",
+          "rule": "context.inspect",
+          "contains": "소설"
+        }
+      ]
+    },
+    {
+      "id": "explicit-correction",
+      "turns": [
+        {
+          "input": "나는 학교에서 책을 읽었어."
+        },
+        {
+          "input": "문맥 정정: 장소 | 도서관",
+          "rule": "context.corrected",
+          "contains": "도서관"
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.resolved",
+          "contains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "unselected-correction",
+      "turns": [
+        {
+          "input": "나는 서울에서 부산으로 갔어."
+        },
+        {
+          "input": "아니, 학교였어",
+          "rule": "context.correction-withheld",
+          "unknown": true
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.clarify",
+          "candidates": 2
+        }
+      ]
+    },
+    {
+      "id": "knowledge-isolation",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "지식팩: 이진 탐색",
+          "rule": "knowledge.pack.lookup",
+          "reports": 0
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.withheld",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "legacy-math",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "2+3*4",
+          "rule": "math.arithmetic",
+          "contains": "14",
+          "reports": 0
+        },
+        {
+          "input": "그 책은 뭐야?",
+          "rule": "context.withheld",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "wrong-request-id",
+      "turns": [
+        {
+          "input": "나는 서울에서 부산으로 갔어."
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.clarify"
+        },
+        {
+          "input": "문맥 선택: invalid | 1",
+          "rule": "context.stale",
+          "pending": "reference"
+        },
+        {
+          "input": "문맥 선택: @pending | 2",
+          "rule": "context.selected",
+          "contains": "부산"
+        }
+      ]
+    },
+    {
+      "id": "new-thread",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "문맥 초기화",
+          "rule": "context.reset"
+        },
+        {
+          "input": "나는 학교에서 책을 읽었어."
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.resolved",
+          "contains": "학교",
+          "reports": 1
+        }
+      ]
+    },
+    {
+      "id": "no-detail-after-expiry",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어.",
+          "pending": "detail"
+        },
+        {
+          "input": "과학책",
+          "rule": "core.unknown",
+          "advanceMs": 120000,
+          "reports": 0
+        },
+        {
+          "input": "그 책은 뭐야?",
+          "rule": "context.withheld"
+        }
+      ]
+    },
+    {
+      "id": "goal-not-inferred",
+      "turns": [
+        {
+          "input": "나는 책을 읽고 싶어.",
+          "goal": null
+        },
+        {
+          "input": "대화 목표 조회",
+          "rule": "context.goal-view",
+          "contains": "없음",
+          "goal": null
+        },
+        {
+          "input": "그 책은 뭐야?",
+          "rule": "context.withheld"
+        }
+      ]
+    },
+    {
+      "id": "no-automatic-memory",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "과학책",
+          "rule": "context.detail-linked"
+        },
+        {
+          "input": "기억 목록",
+          "rule": "episode.query",
+          "contains": "찾지 못했습니다",
+          "reports": 0
+        }
+      ]
+    },
+    {
+      "id": "role-not-interchanged",
+      "turns": [
+        {
+          "input": "나는 어제 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "그 사람은 누구야?",
+          "rule": "context.withheld",
+          "unknown": true
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.resolved",
+          "contains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "bounded-reports",
+      "turns": [
+        {
+          "input": "나는 학교에서 책을 읽었어."
+        },
+        {
+          "input": "나는 도서관에서 책을 읽었어."
+        },
+        {
+          "input": "나는 학교에서 소설을 읽었어."
+        },
+        {
+          "input": "나는 도서관에서 글을 읽었어.",
+          "reports": 3
+        },
+        {
+          "input": "거기는 어디야?",
+          "rule": "context.clarify",
+          "candidates": 3
+        }
+      ]
+    }
+  ]
+}

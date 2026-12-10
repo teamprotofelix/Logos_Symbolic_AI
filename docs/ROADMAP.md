@@ -85,3 +85,7 @@ After this release passes remote CI and review, the next roadmap capability is *
 ## Actual PR #13 / v0.2.2 Knowledge Intelligence candidate
 
 PR #12 merged on 2026-12-09 at `8517b1becd5c5963427aa421a058f171a4ca02b2`, completing v0.2.1 and all three Chromium gates. The PR #13 candidate adds three source-linked packs (100 concepts, 93 typed statements), review-date/rights/source validation, exact lookup and bounded search, an isolated typed proof context with four-state conclusions/replay, and inspector source cards. The legacy public graph, personal memory, existing DAG and fixed evaluation fixture remain unchanged. See [KNOWLEDGE_PACKS.md](KNOWLEDGE_PACKS.md) and [candidate verification](PR_V022.md). This is not a complete external corpus, live lookup service or independent evaluation. The next intended milestone after PR #13 validation and merge is Dialogue State & Context Intelligence (v0.2.3).
+
+## Actual PR #14 / v0.2.3 candidate — Dialogue State & Context Intelligence
+
+Builds on merged PR #13 (`ed89bc698847b94218d678a66045539921779a71`). Bounded session dialogue state, role references, explicit clarification, original civil-time anchors, session-only corrections, user goals and context inspector. See [contract](CONTEXT_INTELLIGENCE.md) and [candidate verification](PR_V023.md). Remote browser gate and independent review remain. Next roadmap milestone: metacognition v0.2.4.

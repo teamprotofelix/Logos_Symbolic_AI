@@ -127,3 +127,9 @@
 .knowledge-results button{background:#152332;border:1px solid #2c4554;border-radius:6px;padding:7px;font-size:12px}
 [data-theme=light] .knowledge-results button{background:#edf4f8;border-color:#c5d7e2;color:var(--text)}
 .knowledge-source a{color:var(--cyan)}
+
+/* Bounded session context inspector */
+.context-panel p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;margin:5px 0;color:var(--muted)}
+.context-panel li{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0;border-bottom:1px solid var(--line)}
+.context-panel strong{font-size:13px;color:var(--text)}
+.context-panel .widebtn{white-space:normal;overflow-wrap:anywhere}
