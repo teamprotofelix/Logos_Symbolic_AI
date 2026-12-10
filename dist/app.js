@@ -2850,6 +2850,9 @@ const {resolveTime} = __modules["memory/time.js"];
 const ttl=120000, maxReports=3;
 const names=Object.freeze({theme:'대상',location:'장소',source:'출발지',destination:'목적지',time:'시간',person:'사람'});
 const places=['location','source','destination'];
+// A selected referent is a correction authority only for the latest successful
+// resolution. Viewing state is read-only; issuing another command is a new turn.
+const resolutionActions=new Set(['resolved','selected','detail-linked','corrected']);
 const roleMatches=(r,role)=>role==='location'?places.includes(r.role):r.role===role;
 const person=/^(친구|선생님|학생|의사|동료|부모님|어머니|아버지|형|누나|언니|오빠|동생|할머니|할아버지|사람)$/u;
 const noun=/^[가-힣A-Za-z0-9][가-힣A-Za-z0-9 .·-]{0,59}$/u;
@@ -2868,14 +2871,16 @@ class ConversationContext{
  constructor(id,clock){this.id=id;this.clock=clock;this.clear();}
  clear(){this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
  clearThread(action='topic-change'){this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
- prune(){if(this.pending&&+this.clock()>=this.pending.expiresAt){this.pending=null;this.phase='followup';this.lastAction='clarification-expired';}}
+ beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
+ prune(){if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
  view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports});}
- answer(text,action,extra={}){this.lastAction=action;return result(text,'context.'+action,['세션 문맥 · 사용자 진술만 참조 · 공개 지식/저장 기록 아님',...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
+ answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,['세션 문맥 · 사용자 진술만 참조 · 공개 지식/저장 기록 아님',...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
  hold(text,action='withheld'){return this.answer(text,action,{unknown:true});}
  candidates(role){return this.reports.slice().reverse().flatMap(r=>r.refs.filter(x=>roleMatches(x,role))).slice(0,12);}
  find(id){for(const r of this.reports){const x=r.refs.find(v=>v.id===id);if(x)return x;}return null;}
  newest(role){const r=this.reports.at(-1);return r?.refs.filter(x=>roleMatches(x,role))??[];}
  request(role,candidates,turnId,kind='reference'){
+  this.selected=null;
   this.pending={id:this.id(),kind,requestedRole:role,expectedResponseType:kind==='reference'?'candidate-selection':'book-detail',candidateIds:candidates.map(x=>x.id),sourceTurnIds:[...new Set(candidates.map(x=>x.turnId))],requestTurnId:turnId,expiresAt:+this.clock()+ttl};this.phase='clarification';
   return this.pending;
  }
@@ -2885,7 +2890,7 @@ class ConversationContext{
   const time=ref.role==='time'?(ref.anchor?.resolutionStatus==='resolved'?' · 원문 기준 시간: '+(ref.anchor.resolvedDate??`${ref.anchor.interval.start} ~ ${ref.anchor.interval.end}`)+' ('+ref.anchor.timeZone+')':' · 정확한 날짜는 미확정'):'';
   return this.answer(`앞서 말씀하신 ${names[ref.role]}: ${ref.value}${time}\n사용자 진술에 한정한 참조입니다. 실제 사실이나 위치를 별도로 검증하지 않았습니다.`,action,{trace:[describe(ref)]});
  }
- choose(role,turnId){const refs=this.candidates(role);if(!refs.length){this.pending=null;this.phase='followup';return this.hold('현재 대화에서 해당 참조의 근거를 찾지 못했습니다. 대상을 다시 말씀해 주세요.');}if(refs.length===1)return this.resolved(refs[0]);
+ choose(role,turnId){this.beginReference();const refs=this.candidates(role);if(!refs.length){return this.hold('현재 대화에서 해당 참조의 근거를 찾지 못했습니다. 대상을 다시 말씀해 주세요.');}if(refs.length===1)return this.resolved(refs[0]);
   const p=this.request(role,refs,turnId);return this.answer('참조 후보가 여러 개입니다. 어느 것을 말씀하시는지 선택해 주세요.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${p.id} | 번호`,'clarify',{unknown:true});
  }
  observe(input,r,turnId,metadata={},zone='UTC'){
@@ -2912,7 +2917,7 @@ class ConversationContext{
   this.prune();const s=clean(raw);let m;
   if(s==='문맥 조회')return this.answer(`현재 세션 · ${this.reports.length}개 참조 발언 · ${this.phase}\n${this.reports.map(r=>r.input).join('\n')||'참조 발언 없음'}\n${this.pending?'확인 요청 진행 중: '+this.pending.id:'확인 요청 없음'}\n목표: ${this.goal?.text??'없음'}`,'inspect');
   if(s==='문맥 초기화'){this.clear();return this.answer('세션 문맥을 초기화했습니다. 명시적 기억은 변경하지 않았습니다.','reset');}
-  if(s==='문맥 취소'){this.pending=null;this.phase='followup';return this.answer('문맥 확인 요청을 취소했습니다.','cancel');}
+  if(s==='문맥 취소'){this.beginReference();return this.answer('문맥 확인 요청을 취소했습니다.','cancel');}
   if(s==='대화 목표 조회')return this.answer('현재 세션의 사용자 지정 목표: '+(this.goal?.text??'없음'),'goal-view');
   if(s==='대화 목표 종료'){this.goal=null;this.clearThread('goal-end');this.phase='ended';return this.answer('사용자 지정 대화 목표를 종료했습니다.','goal-end');}
   if((m=raw.match(/^대화\s*목표\s*[:：]\s*([^\r\n]{1,160})$/u))){const value=m[1].trim();if(!value)return this.hold('목표를 입력해 주세요.');this.clearThread('goal-set');this.goal={text:value,turnId};return this.answer('현재 세션의 목표로만 설정했습니다: '+value,'goal-set');}
@@ -2927,11 +2932,22 @@ class ConversationContext{
   }
   if(/^문맥\s*(?:선택|답변|정정)\s*[:：]/u.test(raw)&&!/^문맥\s*정정\s*[:：]/u.test(raw))return this.hold('문맥 요청 ID와 입력 형식을 확인해 주세요.','invalid-command');
   if(/^(?:어떤\s*책|무슨\s*책)(?:을 읽었어|이야)?$/u.test(s)){
-   const refs=this.newest('theme').filter(x=>x.originalValue==='책');if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);return this.hold('어느 책인지 현재 발언만으로 알 수 없습니다.');}
+   this.beginReference();const refs=this.newest('theme').filter(x=>x.originalValue==='책');if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);return this.hold('어느 책인지 현재 발언만으로 알 수 없습니다.');}
   const pattern=[[/^(?:거기|그곳)(?:는|가)?\s*(?:어디야|어디였어|어디인가요|어디였지|어디)$/u,'location'],[/^(?:그때)(?:는|가)?\s*(?:언제야|언제였어|언제였지|언제인가요|언제)$/u,'time'],[/^(?:그\s*사람)(?:은|이)?\s*(?:누구야|누구였어|누구였지|누구인가요|누구)$/u,'person'],[/^(?:그\s*책)(?:은|이)?\s*(?:뭐야|무엇이야|어떤 책이야|어떤 책이었어|뭐였지)$/u,'theme']];
-  for(const [re,role] of pattern)if(re.test(s)){if(role==='theme'){const refs=this.candidates(role).filter(x=>x.originalValue==='책'||book.test(x.value));if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);if(!refs.length)return this.hold('현재 대화에서 책의 근거를 찾지 못했습니다.');const req=this.request(role,refs,turnId);return this.answer('책 후보가 여러 개입니다.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${req.id} | 번호`,'clarify',{unknown:true});}return this.choose(role,turnId);}
+  for(const [re,role] of pattern)if(re.test(s)){if(role==='theme'){this.beginReference();const refs=this.candidates(role).filter(x=>x.originalValue==='책'||book.test(x.value));if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);if(!refs.length)return this.hold('현재 대화에서 책의 근거를 찾지 못했습니다.');const req=this.request(role,refs,turnId);return this.answer('책 후보가 여러 개입니다.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${req.id} | 번호`,'clarify',{unknown:true});}return this.choose(role,turnId);}
   const naturalCorrection=s.match(/^아니\s*,\s*(.+?)(?:이었어|였어)$/u);const correction=naturalCorrection||s.match(/^문맥\s*정정\s*[:：]\s*장소\s*\|\s*(.+)$/u);
-  if(correction){const value=correction[1].trim(),selected=this.find(this.selected),refs=selected&&places.includes(selected.role)?[selected]:naturalCorrection?[]:this.newest('location');if(!safeValue(value)||refs.length!==1)return this.hold('정정할 장소를 하나로 확인해야 합니다. 먼저 장소를 선택해 주세요.','correction-withheld');const ref=refs[0];if(ref.amendments.length>=12)return this.hold('정정 이력 한도에 도달했습니다. 원문을 다시 말씀해 주세요.','amendment-limit');ref.amendments.push({turnId,from:ref.value,to:value,kind:'correction'});ref.value=value;return this.resolved(ref,'corrected');}
+  if(correction){
+   const value=correction[1].trim();
+   // Natural corrections never fall back to an old or merely unique place.
+   // A new reference request, failed resolution, or any other context command
+   // has revoked that authority. An explicit role command can still target a
+   // unique latest place, but must not bypass an unresolved place choice.
+   const selected=!this.pending&&resolutionActions.has(this.lastAction)?this.find(this.selected):null;
+   const place=selected&&places.includes(selected.role)?selected:null;
+   const refs=this.pending?.requestedRole==='location'?[]:place?[place]:naturalCorrection?[]:this.newest('location');
+   const incompatible=naturalCorrection&&(/[?？]/u.test(raw)||book.test(value)||person.test(value));
+   if(!safeValue(value)||incompatible||refs.length!==1)return this.hold('정정할 장소를 하나로 확인해야 합니다. 먼저 장소를 선택해 주세요.','correction-withheld');
+   const ref=refs[0];if(ref.amendments.length>=12)return this.hold('정정 이력 한도에 도달했습니다. 원문을 다시 말씀해 주세요.','amendment-limit');ref.amendments.push({turnId,from:ref.value,to:value,kind:'correction'});ref.value=value;return this.resolved(ref,'corrected');}
   if(/^문맥\s*정정\s*[:：]/u.test(raw))return this.hold('지원 형식: 문맥 정정: 장소 | 새 장소','invalid-command');
   if(/^(?:문맥|대화\s*목표)\s*[:：]/u.test(raw))return this.hold('지원하는 문맥 명령 형식을 확인해 주세요.','invalid-command');
   return null;
@@ -6576,7 +6592,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":242};
+const buildMetrics={"testCount":250};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 knowledgeUi=initKnowledgePanel($('knowledgePack'),$('trace'),$('languageStats'),submit);

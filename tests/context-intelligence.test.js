@@ -27,3 +27,70 @@ test('context: hostile content is inert; view controller only uses text and disp
  const {e,view}=setup();e.respond('대화 목표: <img src=x onerror=evil()>');e.respond('나는 서울에서 부산으로 갔어.');e.respond('거기는 어디야?');
  class Element{constructor(){this.children=[];this.textContent='';this.listeners={};this.disabled=false;}append(...x){this.children.push(...x);}replaceChildren(){this.children=[];this.textContent='';}addEventListener(name,fn){this.listeners[name]=fn;}}
  const by=new Map(['contextStatus','contextGoal','contextPending','contextReports','contextCancel','contextClear'].map(x=>[x,new Element()]));const root=new Element();root.ownerDocument={createElement:()=>new Element()};root.querySelector=s=>by.get(s.slice(1));const submitted=[];const ui=initContextPanel(root,view,s=>submitted.push(s));ui.render();assert.match(by.get('contextGoal').textContent,/<img/);assert.equal(by.get('contextPending').children.length,4);by.get('contextPending').children[3].listeners.click();assert.equal(submitted[0],`문맥 선택: ${view().pendingQuestion.id} | 2`);assert.equal(globalThis.evil,undefined);by.get('contextClear').listeners.click();assert.equal(submitted[1],'문맥 초기화');});
+
+// PR #14 review P1: an old location selection is not authority to mutate a
+// reference after a new role, unresolved query or clarification transition.
+function selectPlace(e,view,label){
+ const r=e.respond('거기는 어디야?');
+ if(r.rule==='context.resolved')return r;
+ assert.equal(r.rule,'context.clarify');const v=view(),p=v.pendingQuestion;
+ const index=p.candidateIds.findIndex(id=>v.reports.flatMap(x=>x.refs).some(ref=>ref.id===id&&ref.value===label));
+ assert.ok(index>=0);return e.respond(`문맥 선택: ${p.id} | ${index+1}`);
+}
+function assertCorrectionWithheld(e,view,input,adapter){
+ const before=view(),stored=adapter.read(),legacy=JSON.stringify(e.ctx.memory);
+ const r=e.respond(input),after=view();
+ assert.equal(r.rule,'context.correction-withheld',JSON.stringify({input,text:r.text}));
+ assert.equal(r.unknown,true);assert.equal(r.confidence,'unknown');
+ assert.deepEqual(after.reports,before.reports,'failed correction must not mutate any reference or amendment');
+ assert.equal(after.selectedReferent,null);assert.deepEqual(after.pendingQuestion,before.pendingQuestion);
+ assert.equal(adapter.read(),stored);assert.equal(JSON.stringify(e.ctx.memory),legacy);
+ assert.equal(r.reasoning,undefined);assert.equal(r.memoryPreview,undefined);assert.equal(r.queryPlan,undefined);
+}
+test('context P1: new book clarification revokes earlier place selection; correction cannot replace location with book',()=>{
+ const {e,adapter,view}=setup();e.respond(report);selectPlace(e,view,'도서관');assert.equal(e.respond('그 책은 뭐야?').rule,'context.ask-detail');
+ assertCorrectionWithheld(e,view,'아니, 과학책이었어.',adapter);
+ assert.equal(e.respond('과학책').rule,'context.detail-linked');assert.equal(e.respond('거기는 어디야?').rule,'context.resolved');
+ const refs=view().reports[0].refs;assert.equal(refs.find(x=>x.role==='location').value,'도서관');assert.equal(refs.find(x=>x.role==='theme').value,'과학책');assert.equal(adapter.read(),null);
+});
+test('context P1: missing person reference revokes earlier place selection; a fresh place resolution permits normal correction',()=>{
+ const {e,adapter,view}=setup();e.respond(report);selectPlace(e,view,'도서관');assert.equal(e.respond('그 사람은 누구야?').rule,'context.withheld');
+ assertCorrectionWithheld(e,view,'아니, 친구였어',adapter);assert.equal(selectPlace(e,view,'도서관').rule,'context.resolved');
+ assert.equal(e.respond('아니, 학교였어').rule,'context.corrected');assert.equal(view().reports[0].refs.find(x=>x.role==='location').value,'학교');assert.equal(adapter.read(),null);
+});
+test('context P1: a renewed ambiguous place request blocks natural and explicit corrections until a candidate is selected',()=>{
+ const {e,adapter,view}=setup();e.respond('나는 서울에서 부산으로 갔어.');assert.equal(selectPlace(e,view,'부산').rule,'context.selected');
+ assert.equal(e.respond('거기는 어디야?').rule,'context.clarify');
+ assertCorrectionWithheld(e,view,'아니, 대전이었어',adapter);assertCorrectionWithheld(e,view,'문맥 정정: 장소 | 대전',adapter);
+ const p=view().pendingQuestion,v=view();const index=p.candidateIds.findIndex(id=>v.reports[0].refs.some(ref=>ref.id===id&&ref.value==='부산'));
+ assert.ok(index>=0);assert.equal(e.respond(`문맥 선택: ${p.id} | ${index+1}`).rule,'context.selected');assert.equal(e.respond('아니, 대전이었어').rule,'context.corrected');
+ const refs=view().reports[0].refs;assert.equal(refs.find(x=>x.role==='source').value,'서울');assert.equal(refs.find(x=>x.role==='destination').value,'대전');assert.equal(adapter.read(),null);
+});
+test('context P1: cancellation and exact request expiry never revive the old location correction authority',()=>{
+ for(const expire of [false,true]){const {e,adapter,view,advance}=setup();e.respond(report);selectPlace(e,view,'도서관');e.respond('그 책은 뭐야?');const p=view().pendingQuestion;
+  if(expire){advance(120000);assert.equal(view().pendingQuestion,null);}else assert.equal(e.respond('문맥 취소').rule,'context.cancel');
+  assertCorrectionWithheld(e,view,'아니, 학교였어',adapter);assert.equal(e.respond(`문맥 답변: ${p.id} | 과학책`).rule,'context.stale');
+  assert.equal(view().reports[0].refs.find(x=>x.role==='location').value,'도서관');assert.equal(adapter.read(),null);
+ }
+});
+test('context P1: inspection, unrelated context commands and failed selection revoke implicit correction authority',()=>{
+ for(const input of ['문맥 조회','대화 목표 조회','문맥 취소','문맥 선택: missing | 1','문맥 답변: missing | 과학책','문맥 선택: invalid','어떤 책?']){
+  const {e,adapter,view}=setup();e.respond('나는 도서관에서 소설을 읽었어.');assert.equal(selectPlace(e,view,'도서관').rule,'context.resolved');e.respond(input);assertCorrectionWithheld(e,view,'아니, 학교였어',adapter);
+ }
+});
+test('context P1: an unsupported new reference cancels the previous live clarification even when no candidate exists',()=>{
+ for(const input of ['그 책은 뭐야?','어떤 책?','그 사람은 누구야?','그때는 언제야?']){
+  const {e,adapter,view}=setup();e.respond('나는 서울에서 부산으로 갔어.');e.respond('거기는 어디야?');const p=view().pendingQuestion;
+  assert.equal(e.respond(input).rule,'context.withheld');assert.equal(view().pendingQuestion,null);assert.equal(view().selectedReferent,null);
+  assert.equal(e.respond(`문맥 선택: ${p.id} | 1`).rule,'context.stale');assert.equal(adapter.read(),null);
+ }
+});
+test('context P1: explicit place correction still works for a unique latest place during unrelated book clarification',()=>{
+ const {e,adapter,view}=setup();e.respond(report);assert.equal(view().pendingQuestion.kind,'detail');
+ assert.equal(e.respond('문맥 정정: 장소 | 학교').rule,'context.corrected');assert.equal(view().pendingQuestion,null);assert.equal(view().reports[0].refs.find(x=>x.role==='location').value,'학교');assert.equal(adapter.read(),null);
+});
+test('context P1: a question or clearly book/person label is not an implicit place correction',()=>{
+ for(const input of ['아니, 학교였어?','아니, 과학책이었어','아니, 친구였어']){
+  const {e,adapter,view}=setup();e.respond(report);selectPlace(e,view,'도서관');assertCorrectionWithheld(e,view,input,adapter);
+ }
+});
