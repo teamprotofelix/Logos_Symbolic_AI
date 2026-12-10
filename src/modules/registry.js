@@ -6,8 +6,9 @@ import {smalltalkRule} from './smalltalk.js';
 import {koreanConversationRule} from './korean-conversation.js';
 import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-export const release='0.2.5';
+export const release='0.2.6';
 export const modules=[
+ {id:'governance',name:'Collaborative knowledge governance',description:'기여 구조·해시·충돌·검토 이력 검증 (검토 전용)',version:'1.0.0',source:'src/governance/contribution.js'},
  {id:'learning',name:'Learning proposal intelligence',description:'메타인지 진단 기반 세션 유형 집계·익명화·검토 승인',version:'1.0.0',source:'src/learning/proposals.js'},
  {id:'meta',name:'Metacognition & verification',description:'응답 근거·증명 재실행·출처·생성 검증 및 판단 유보',version:'1.0.0',source:'src/meta/audit.js'},
  {id:'context',name:'Dialogue context',description:'세션 문맥·역할 참조·확인 요청·정정·대화 목표',version:'1.0.0',source:'src/context/dialogue.js'},

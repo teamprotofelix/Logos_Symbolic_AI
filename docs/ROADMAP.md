@@ -98,3 +98,7 @@ PR #14 merged on 2026-12-10 at `dbebfe6adb0f852e6d0a977f1ea0f0bac6bff3e2`, inclu
 ## Actual PR #16 / v0.2.5 candidate — Learning Proposal Intelligence
 
 PR #15 merged at `4ff14a2bd945db7a04a58627c5e1f4d8b6870c66` on 2026-12-10 after the clarification-contract P1 fix and three successful remote CI workflows. PR #16 adds a final-audit diagnostic observer, bounded anonymous session groups, explicit public example review and redaction, registered coverage/contradiction and duplicate checks, one-use preview approval, and selected JSON/Markdown contribution exports. No auto-write to knowledge, memory, code or GitHub. See [contract](LEARNING_INTELLIGENCE.md) and [candidate verification](PR_V025.md). Remote Chromium and independent review remain. Next intended milestone: Collaborative Knowledge Governance (v0.2.6).
+
+## Actual PR #17 / v0.2.6 candidate — Collaborative Knowledge Governance
+
+PR #16 merged at `074b74082c719ace17ddf653dec6266c53eef714` on 2026-12-10. PR #17 adds bounded offline contribution review, digest-bound revisions and declared decisions, typed tests and pack/portfolio conflicts, governance lab and CLI, exact-byte release inventory and repository templates/policy. No authenticated approval or automatic application. See [governance](GOVERNANCE.md) and [candidate verification](PR_V026.md). Next intended milestone: Hypothesis & Concept Composition (v0.3.0).
