@@ -5779,6 +5779,26 @@ const safeValue=v=>typeof v==='string'&&noun.test(v)&&!/[.!]$/.test(v)&&!/(?:했
 const clean=s=>s.trim().replace(/[?？.!！。]+$/u,'').trim();
 const clone=v=>JSON.parse(JSON.stringify(v));
 function describe(r){return `${r.value} (${names[r.role]??r.role}, 원문 턴 ${r.turnId}${r.anchor?.resolvedDate?' · '+r.anchor.resolvedDate+' '+r.anchor.timeZone:''}${r.anchor?.interval&&!r.anchor.resolvedDate?' · '+r.anchor.interval.start+' ~ '+r.anchor.interval.end:''})`;}
+const referencePatterns=[[/^(?:거기|그곳)(?:는|가)?\s*(?:어디야|어디였어|어디인가요|어디였지|어디)$/u,'location'],[/^(?:그때)(?:는|가)?\s*(?:언제야|언제였어|언제였지|언제인가요|언제)$/u,'time'],[/^(?:그\s*사람)(?:은|이)?\s*(?:누구야|누구였어|누구였지|누구인가요|누구)$/u,'person'],[/^(?:그\s*책)(?:은|이)?\s*(?:뭐야|무엇이야|어떤 책이야|어떤 책이었어|뭐였지)$/u,'theme']];
+const bookQuestion=/^(?:어떤\s*책|무슨\s*책)(?:을 읽었어|이야)?$/u;
+const contextTrace='세션 문맥 · 사용자 진술만 참조 · 공개 지식/저장 기록 아님';
+function clarificationText(p,refs){
+ if(p.kind==='detail')return `앞서 말씀하신 대상은 '${refs[0].value}'입니다. 어떤 책인지 종류만 알려주세요. 예: 과학책\n문맥 답변: ${p.id} | 과학책`;
+ return (p.requestedRole==='theme'?'책 후보가 여러 개입니다.\n':'참조 후보가 여러 개입니다. 어느 것을 말씀하시는지 선택해 주세요.\n')+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${p.id} | 번호`;
+}
+// Pure contract: derive the displayed question from the live request and the
+// original input, not from candidate text, audit flags or a second stateful turn.
+function contextClarificationContract(raw,v){
+ const p=v?.pendingQuestion,s=clean(String(raw??''));
+ if(!p||v.phase!=='clarification'||v.selectedReferent!==null||!Array.isArray(v.reports)||!Array.isArray(p.candidateIds)||!Array.isArray(p.sourceTurnIds)||!(/^[a-zA-Z0-9_-]{1,100}$/u.test(p.id??''))||!Number.isFinite(p.expiresAt)||typeof p.requestTurnId!=='string')return null;
+ const shortBook=bookQuestion.test(s),role=shortBook?'theme':referencePatterns.find(([re])=>re.test(s))?.[1];
+ if(!role||role!==p.requestedRole)return null;
+ const refs=(shortBook?(v.reports.at(-1)?.refs??[]):v.reports.slice().reverse().flatMap(r=>r.refs)).filter(x=>roleMatches(x,role)).slice(0,12).filter(x=>role!=='theme'||(shortBook?x.originalValue==='책':x.originalValue==='책'||book.test(x.value)));
+ const detail=role==='theme'&&refs.length===1&&refs[0].value==='책';
+ if(!(detail||!shortBook&&refs.length>1)||p.kind!==(detail?'detail':'reference')||p.expectedResponseType!==(detail?'book-detail':'candidate-selection')||v.lastAction!==(detail?'ask-detail':'clarify'))return null;
+ if(new Set(refs.map(x=>x.id)).size!==refs.length||JSON.stringify(p.candidateIds)!==JSON.stringify(refs.map(x=>x.id))||JSON.stringify(p.sourceTurnIds)!==JSON.stringify([...new Set(refs.map(x=>x.turnId))]))return null;
+ return {text:clarificationText(p,refs),rule:detail?'context.ask-detail':'context.clarify',module:'context',confidence:detail?'rule':'unknown',unknown:detail?undefined:true,trace:[contextTrace]};
+}
 function reportFrame(input,r){
  const f=r.semantics;
  if(!f||['memory','episodes','composition','knowledge','knowledge-packs','vocabulary','logic'].includes(r.module)||f.source!==input.normalize('NFC')||/[:：!?！？]/u.test(input)||f.truncated||f.clauses?.length||f.epistemicStatus!=='user_report'||f.polarity!=='positive'||f.modality?.length||f.eventStatus!=='reported'||!f.predicate||f.temporalRelation==='future'||f.temporalRelation==='conflict')return null;
@@ -5796,7 +5816,7 @@ class ConversationContext{
  beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
  prune(){if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
  view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports});}
- answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,['세션 문맥 · 사용자 진술만 참조 · 공개 지식/저장 기록 아님',...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
+ answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,[contextTrace,...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
  hold(text,action='withheld'){return this.answer(text,action,{unknown:true});}
  candidates(role){return this.reports.slice().reverse().flatMap(r=>r.refs.filter(x=>roleMatches(x,role))).slice(0,12);}
  find(id){for(const r of this.reports){const x=r.refs.find(v=>v.id===id);if(x)return x;}return null;}
@@ -5806,13 +5826,13 @@ class ConversationContext{
   this.pending={id:this.id(),kind,requestedRole:role,expectedResponseType:kind==='reference'?'candidate-selection':'book-detail',candidateIds:candidates.map(x=>x.id),sourceTurnIds:[...new Set(candidates.map(x=>x.turnId))],requestTurnId:turnId,expiresAt:+this.clock()+ttl};this.phase='clarification';
   return this.pending;
  }
- detail(ref,turnId){const p=this.request('theme',[ref],turnId,'detail');return this.answer(`앞서 말씀하신 대상은 '${ref.value}'입니다. 어떤 책인지 종류만 알려주세요. 예: 과학책\n문맥 답변: ${p.id} | 과학책`,'ask-detail');}
+ detail(ref,turnId){const p=this.request('theme',[ref],turnId,'detail');return this.answer(clarificationText(p,[ref]),'ask-detail');}
  resolved(ref,action='resolved'){
   this.selected=ref.id;this.pending=null;this.phase='followup';
   return this.answer(contextReferenceText(ref),action,{trace:[describe(ref)]});
  }
  choose(role,turnId){this.beginReference();const refs=this.candidates(role);if(!refs.length){return this.hold('현재 대화에서 해당 참조의 근거를 찾지 못했습니다. 대상을 다시 말씀해 주세요.');}if(refs.length===1)return this.resolved(refs[0]);
-  const p=this.request(role,refs,turnId);return this.answer('참조 후보가 여러 개입니다. 어느 것을 말씀하시는지 선택해 주세요.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${p.id} | 번호`,'clarify',{unknown:true});
+  const p=this.request(role,refs,turnId);return this.answer(clarificationText(p,refs),'clarify',{unknown:true});
  }
  observe(input,r,turnId,metadata={},zone='UTC'){
   this.prune();const f=reportFrame(input,r);
@@ -5852,10 +5872,10 @@ class ConversationContext{
    if(ref.amendments.length>=12)return this.hold('정정 이력 한도에 도달했습니다. 원문을 다시 말씀해 주세요.','amendment-limit');ref.amendments.push({turnId,from:ref.value,to:value,kind:'detail'});ref.value=value;return this.resolved(ref,'detail-linked');
   }
   if(/^문맥\s*(?:선택|답변|정정)\s*[:：]/u.test(raw)&&!/^문맥\s*정정\s*[:：]/u.test(raw))return this.hold('문맥 요청 ID와 입력 형식을 확인해 주세요.','invalid-command');
-  if(/^(?:어떤\s*책|무슨\s*책)(?:을 읽었어|이야)?$/u.test(s)){
+  if(bookQuestion.test(s)){
    this.beginReference();const refs=this.newest('theme').filter(x=>x.originalValue==='책');if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);return this.hold('어느 책인지 현재 발언만으로 알 수 없습니다.');}
-  const pattern=[[/^(?:거기|그곳)(?:는|가)?\s*(?:어디야|어디였어|어디인가요|어디였지|어디)$/u,'location'],[/^(?:그때)(?:는|가)?\s*(?:언제야|언제였어|언제였지|언제인가요|언제)$/u,'time'],[/^(?:그\s*사람)(?:은|이)?\s*(?:누구야|누구였어|누구였지|누구인가요|누구)$/u,'person'],[/^(?:그\s*책)(?:은|이)?\s*(?:뭐야|무엇이야|어떤 책이야|어떤 책이었어|뭐였지)$/u,'theme']];
-  for(const [re,role] of pattern)if(re.test(s)){if(role==='theme'){this.beginReference();const refs=this.candidates(role).filter(x=>x.originalValue==='책'||book.test(x.value));if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);if(!refs.length)return this.hold('현재 대화에서 책의 근거를 찾지 못했습니다.');const req=this.request(role,refs,turnId);return this.answer('책 후보가 여러 개입니다.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${req.id} | 번호`,'clarify',{unknown:true});}return this.choose(role,turnId);}
+
+  for(const [re,role] of referencePatterns)if(re.test(s)){if(role==='theme'){this.beginReference();const refs=this.candidates(role).filter(x=>x.originalValue==='책'||book.test(x.value));if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);if(!refs.length)return this.hold('현재 대화에서 책의 근거를 찾지 못했습니다.');const req=this.request(role,refs,turnId);return this.answer(clarificationText(req,refs),'clarify',{unknown:true});}return this.choose(role,turnId);}
   const naturalCorrection=s.match(/^아니\s*,\s*(.+?)(?:이었어|였어)$/u);const correction=naturalCorrection||s.match(/^문맥\s*정정\s*[:：]\s*장소\s*\|\s*(.+)$/u);
   if(correction){
    const value=correction[1].trim();
@@ -5874,7 +5894,7 @@ class ConversationContext{
   return null;
  }
 }
-return {contextReferenceText, ConversationContext};
+return {contextClarificationContract, contextReferenceText, ConversationContext};
 })();
 
 // meta/audit.js
@@ -5898,7 +5918,7 @@ const {reportPayload, executeQueryPlan} = __modules["reasoning/executor.js"];
 const {makePlanFingerprint, outputType} = __modules["reasoning/plan-schema.js"];
 const {canonicalReasoning} = __modules["reasoning/schema.js"];
 const {dialogueRule} = __modules["modules/dialogue.js"];
-const {contextReferenceText} = __modules["context/dialogue.js"];
+const {contextReferenceText, contextClarificationContract} = __modules["context/dialogue.js"];
 const isUnknown=r=>r?.unknown===true||r?.confidence==='unknown';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const canonicalSame=(a,b)=>canonicalReasoning(a)===canonicalReasoning(b);
@@ -5933,6 +5953,10 @@ function auditResponse(raw,candidate,{episodes=null,previous=null,priorTopic=nul
  try{
   const input=String(raw??'').trim(),r=candidate;
   if(!r||typeof r.text!=='string'||typeof r.rule!=='string'||typeof r.module!=='string'||!Array.isArray(r.trace)){fail('response-contract','verification-error');throw Error('candidate-contract');}
+  // A live clarification for this input cannot be relabeled as another module
+  // to bypass the context branch. Initial semantic reports are not commands.
+  const liveClarification=contextClarificationContract(input,episodes?.state.conversation.view());
+  if(liveClarification)match('context-clarification-route',r.rule===liveClarification.rule&&r.module===liveClarification.module,'scope-mismatch');
   if(['context','memory','episodes'].includes(r.module)&&(r.reasoning||r.packEvidence||r.queryPlan||r.generation)){fail('personal-provenance','scope-mismatch');}
   else if(r.module==='composition'){
    scope='typed-plan';const p=r.queryPlan;
@@ -5999,7 +6023,7 @@ function auditResponse(raw,candidate,{episodes=null,previous=null,priorTopic=nul
    if(r.module==='semantics'&&r.semantics)match('semantic-frame',same(r.semantics,f));
    if(r.module==='morphology'&&expected?.morphology)match('morphology-frame',same(r.morphology,expected.morphology));
    scope=!['semantics.analyze','morphology.analyze'].includes(r.rule)||r.contextEvidence?'user-report':'analysis-only';status=isUnknown(r)?'unknown':scope==='analysis-only'&&f.analysisStatus==='resolved'?'supported':'partial';limited('analysis-scope',scope==='user-report'?'context-boundary':'analysis-boundary');if(f.analysisStatus!=='resolved')limited('analysis-uncertainty',r.module==='morphology'?'morphology-gap':'semantic-ambiguity');
-  }else if(r.module==='context'||r.contextEvidence){scope='user-report';status=isUnknown(r)?'unknown':'partial';limited('user-report-boundary','context-boundary');if(r.module==='context'){match('context-state',!!r.contextEvidence&&!!episodes&&same(r.contextEvidence,episodes.state.conversation.view()),'scope-mismatch');if(['context.resolved','context.selected','context.detail-linked','context.corrected'].includes(r.rule)){const v=r.contextEvidence,ref=v?.reports.flatMap(x=>x.refs).find(x=>x.id===v.selectedReferent);match('context-reference-claim',!!ref&&r.text===contextReferenceText(ref),'scope-mismatch');}}if(r.rule==='context.clarify'||r.rule==='context.ask-detail'){action=action==='withhold'?action:'clarify';status='unknown';limited('reference-clarification','semantic-ambiguity');}}
+  }else if(r.module==='context'||r.contextEvidence){scope='user-report';status=isUnknown(r)?'unknown':'partial';limited('user-report-boundary','context-boundary');if(r.module==='context'){match('context-state',!!r.contextEvidence&&!!episodes&&same(r.contextEvidence,episodes.state.conversation.view()),'scope-mismatch');if(['context.resolved','context.selected','context.detail-linked','context.corrected'].includes(r.rule)){const v=r.contextEvidence,ref=v?.reports.flatMap(x=>x.refs).find(x=>x.id===v.selectedReferent);match('context-reference-claim',!!ref&&r.text===contextReferenceText(ref),'scope-mismatch');}}if(r.module==='context'&&(r.rule==='context.clarify'||r.rule==='context.ask-detail'||['clarify','ask-detail'].includes(episodes?.state.conversation.view().lastAction))){const live=episodes?.state.conversation.view(),expected=contextClarificationContract(input,live);match('context-clarification-contract',stableResponse(r,expected)&&r.unknown===expected?.unknown,'claim-mismatch');if(action!=='withhold'){action='clarify';status='unknown';limited('reference-clarification','semantic-ambiguity');}}}
   else if(['memory','episodes'].includes(r.module)){scope='memory-operation';limited('no-memory-replay','memory-boundary');status=isUnknown(r)?'unknown':'partial';}
   else if(r.rule==='core.unknown'){status='unknown';match('unknown-response',stableResponse(r,unknownResponse(input))&&r.proposal===input);limited('registered-coverage','knowledge-gap');}
   else if(isUnknown(r)){status='unknown';limited('registered-coverage',r.rule==='core.unknown'?'knowledge-gap':diagnosticForReason(r.rule));if(r.semantics?.analysisStatus==='ambiguous')limited('semantic-ambiguity','semantic-ambiguity');if(r.morphology?.truncated)limited('morphology-truncated','morphology-gap');if(r.semantics?.unresolved?.some(x=>x.code==='lexical-sense'))limited('lexical-sense','lexical-gap');}
@@ -6819,7 +6843,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":262};
+const buildMetrics={"testCount":265};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));

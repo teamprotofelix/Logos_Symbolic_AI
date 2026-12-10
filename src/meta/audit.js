@@ -17,7 +17,7 @@ import {reportPayload,executeQueryPlan} from '../reasoning/executor.js';
 import {makePlanFingerprint,outputType} from '../reasoning/plan-schema.js';
 import {canonicalReasoning} from '../reasoning/schema.js';
 import {dialogueRule} from '../modules/dialogue.js';
-import {contextReferenceText} from '../context/dialogue.js';
+import {contextReferenceText,contextClarificationContract} from '../context/dialogue.js';
 const isUnknown=r=>r?.unknown===true||r?.confidence==='unknown';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const canonicalSame=(a,b)=>canonicalReasoning(a)===canonicalReasoning(b);
@@ -52,6 +52,10 @@ export function auditResponse(raw,candidate,{episodes=null,previous=null,priorTo
  try{
   const input=String(raw??'').trim(),r=candidate;
   if(!r||typeof r.text!=='string'||typeof r.rule!=='string'||typeof r.module!=='string'||!Array.isArray(r.trace)){fail('response-contract','verification-error');throw Error('candidate-contract');}
+  // A live clarification for this input cannot be relabeled as another module
+  // to bypass the context branch. Initial semantic reports are not commands.
+  const liveClarification=contextClarificationContract(input,episodes?.state.conversation.view());
+  if(liveClarification)match('context-clarification-route',r.rule===liveClarification.rule&&r.module===liveClarification.module,'scope-mismatch');
   if(['context','memory','episodes'].includes(r.module)&&(r.reasoning||r.packEvidence||r.queryPlan||r.generation)){fail('personal-provenance','scope-mismatch');}
   else if(r.module==='composition'){
    scope='typed-plan';const p=r.queryPlan;
@@ -118,7 +122,7 @@ export function auditResponse(raw,candidate,{episodes=null,previous=null,priorTo
    if(r.module==='semantics'&&r.semantics)match('semantic-frame',same(r.semantics,f));
    if(r.module==='morphology'&&expected?.morphology)match('morphology-frame',same(r.morphology,expected.morphology));
    scope=!['semantics.analyze','morphology.analyze'].includes(r.rule)||r.contextEvidence?'user-report':'analysis-only';status=isUnknown(r)?'unknown':scope==='analysis-only'&&f.analysisStatus==='resolved'?'supported':'partial';limited('analysis-scope',scope==='user-report'?'context-boundary':'analysis-boundary');if(f.analysisStatus!=='resolved')limited('analysis-uncertainty',r.module==='morphology'?'morphology-gap':'semantic-ambiguity');
-  }else if(r.module==='context'||r.contextEvidence){scope='user-report';status=isUnknown(r)?'unknown':'partial';limited('user-report-boundary','context-boundary');if(r.module==='context'){match('context-state',!!r.contextEvidence&&!!episodes&&same(r.contextEvidence,episodes.state.conversation.view()),'scope-mismatch');if(['context.resolved','context.selected','context.detail-linked','context.corrected'].includes(r.rule)){const v=r.contextEvidence,ref=v?.reports.flatMap(x=>x.refs).find(x=>x.id===v.selectedReferent);match('context-reference-claim',!!ref&&r.text===contextReferenceText(ref),'scope-mismatch');}}if(r.rule==='context.clarify'||r.rule==='context.ask-detail'){action=action==='withhold'?action:'clarify';status='unknown';limited('reference-clarification','semantic-ambiguity');}}
+  }else if(r.module==='context'||r.contextEvidence){scope='user-report';status=isUnknown(r)?'unknown':'partial';limited('user-report-boundary','context-boundary');if(r.module==='context'){match('context-state',!!r.contextEvidence&&!!episodes&&same(r.contextEvidence,episodes.state.conversation.view()),'scope-mismatch');if(['context.resolved','context.selected','context.detail-linked','context.corrected'].includes(r.rule)){const v=r.contextEvidence,ref=v?.reports.flatMap(x=>x.refs).find(x=>x.id===v.selectedReferent);match('context-reference-claim',!!ref&&r.text===contextReferenceText(ref),'scope-mismatch');}}if(r.module==='context'&&(r.rule==='context.clarify'||r.rule==='context.ask-detail'||['clarify','ask-detail'].includes(episodes?.state.conversation.view().lastAction))){const live=episodes?.state.conversation.view(),expected=contextClarificationContract(input,live);match('context-clarification-contract',stableResponse(r,expected)&&r.unknown===expected?.unknown,'claim-mismatch');if(action!=='withhold'){action='clarify';status='unknown';limited('reference-clarification','semantic-ambiguity');}}}
   else if(['memory','episodes'].includes(r.module)){scope='memory-operation';limited('no-memory-replay','memory-boundary');status=isUnknown(r)?'unknown':'partial';}
   else if(r.rule==='core.unknown'){status='unknown';match('unknown-response',stableResponse(r,unknownResponse(input))&&r.proposal===input);limited('registered-coverage','knowledge-gap');}
   else if(isUnknown(r)){status='unknown';limited('registered-coverage',r.rule==='core.unknown'?'knowledge-gap':diagnosticForReason(r.rule));if(r.semantics?.analysisStatus==='ambiguous')limited('semantic-ambiguity','semantic-ambiguity');if(r.morphology?.truncated)limited('morphology-truncated','morphology-gap');if(r.semantics?.unresolved?.some(x=>x.code==='lexical-sense'))limited('lexical-sense','lexical-gap');}

@@ -129,4 +129,4 @@ Try `나는 어제 도서관에서 책을 읽었어.` then `과학책`, `그 책
 
 The chat engine now audits its candidate response before presenting it. The **메타인지** inspector distinguishes `supported`, `partial`, `unknown`, and `conflict`, shows bounded replay/recomputation checks and diagnostic codes, and withholds candidates whose evidence or surface response fails validation. User reports, remembered data, dialogue rules and legacy descriptions are not independently verified facts. Explicit memory operations are not replayed.
 
-Try `고래는 동물인가?`, `고래는 식물인가?`, `고래와 없는개체는 모두 동물인가?`, `지식팩: 이진 탐색`, and `말투 변환: 존댓말 | 나는 책을 읽었어.`. Open the 메타인지 tab. Run `npm run benchmark:meta` for the separate fixed developer-authored 56-case gate; `npm test` includes it. See [verification contract](docs/METACOGNITION.md) and [PR evidence](docs/PR_V024.md).
+Try `고래는 동물인가?`, `고래는 식물인가?`, `고래와 없는개체는 모두 동물인가?`, `지식팩: 이진 탐색`, and `말투 변환: 존댓말 | 나는 책을 읽었어.`. Open the 메타인지 tab. Run `npm run benchmark:meta` for the separate fixed developer-authored 68-case gate (56 original + 12 clarification regressions); `npm test` includes it. See [verification contract](docs/METACOGNITION.md) and [PR evidence](docs/PR_V024.md).
