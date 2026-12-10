@@ -93,3 +93,8 @@ Builds on merged PR #13 (`ed89bc698847b94218d678a66045539921779a71`). Bounded se
 ## Actual PR #15 / v0.2.4 candidate — Metacognition & Verification
 
 PR #14 merged on 2026-12-10 at `dbebfe6adb0f852e6d0a977f1ea0f0bac6bff3e2`, including the stale-correction-authority fix and all remote gates. PR #15 adds bounded candidate-response auditing, proof/plan replay, source and claim matching, generation and analysis checks, diagnostic/withholding policy, inspector, fixed fault-injection suite and two disposition metrics in the existing evaluation UI. See [contract](METACOGNITION.md) and [candidate verification](PR_V024.md). Independent external fact checking, general semantic entailment, independent evaluation and remote CI are not complete. After validation and merge, the next capability is Learning Intelligence (v0.2.5).
+
+
+## Actual PR #16 / v0.2.5 candidate — Learning Proposal Intelligence
+
+PR #15 merged at `4ff14a2bd945db7a04a58627c5e1f4d8b6870c66` on 2026-12-10 after the clarification-contract P1 fix and three successful remote CI workflows. PR #16 adds a final-audit diagnostic observer, bounded anonymous session groups, explicit public example review and redaction, registered coverage/contradiction and duplicate checks, one-use preview approval, and selected JSON/Markdown contribution exports. No auto-write to knowledge, memory, code or GitHub. See [contract](LEARNING_INTELLIGENCE.md) and [candidate verification](PR_V025.md). Remote Chromium and independent review remain. Next intended milestone: Collaborative Knowledge Governance (v0.2.6).

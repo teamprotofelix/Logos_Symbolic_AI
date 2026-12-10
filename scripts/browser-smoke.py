@@ -661,6 +661,65 @@ def meta_gate(page, passed, ask):
     assert page.evaluate(storage)==before, 'new chat changed explicit storage'
     passed('meta: actual response audit, proof/refutation/unknown, source cards, partial replay, generation, clarification, user-report boundary, recovery and reset')
 
+def learning_gate(page, passed, ask):
+    page.locator('#newChat').click()
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before = page.evaluate(storage)
+    ask('지식팩: 가상개념첫째')
+    ask('지식팩: 가상개념둘째')
+    page.locator('#tab-learning').click()
+    expect(page.locator('#learningSummary')).to_contain_text('세션 유형 1개')
+    expect(page.locator('#learningGroups')).to_contain_text('유형 관찰 2회')
+    expect(page.locator('#learningGroups')).not_to_contain_text('가상개념첫째')
+    page.locator('#learningGroups').get_by_role('button',name='작성',exact=True).click()
+    expect(page.locator('#learningExample')).to_have_value('')
+    page.locator('#learningExample').fill('지식팩: 공개 가상 개념')
+    page.locator('#learningExpected').fill('가상 이메일 fake@example.invalid 대신 공개 예시 사용')
+    page.locator('#learningMakePreview').click()
+    expect(page.locator('#learningPreviewStatus')).to_contain_text('마스킹')
+    preview=json.loads(page.locator('#learningPreview').input_value())
+    assert '[삭제]' in preview['expectation']['behavior'] and 'fake@example.invalid' not in json.dumps(preview,ensure_ascii=False)
+    assert preview['observation']['count']==2 and preview['expectation']['status']=='hypothesis-unverified'
+    expect(page.locator('#learningApprove')).to_be_disabled()
+    page.locator('#learningConsent').check()
+    expect(page.locator('#learningApprove')).to_be_enabled()
+    page.locator('#learningExpected').fill('등록된 공개 근거를 검토한다.')
+    expect(page.locator('#learningApprove')).to_be_disabled()
+    expect(page.locator('#learningPreview')).to_have_value('')
+    page.locator('#learningMakePreview').click()
+    page.locator('#learningConsent').check()
+    page.locator('#learningApprove').click()
+    expect(page.locator('#learningSummary')).to_contain_text('승인 제안 1개')
+    page.locator('#learningApproved').get_by_role('button',name='공개 지식 · 지식팩: 공개 가상 개념',exact=True).click()
+    expect(page.locator('#learningExportJson')).to_be_disabled()
+    page.locator('#learningExportConsent').check()
+    with page.expect_download() as result:
+        page.locator('#learningExportJson').click()
+    pkg=json.loads(Path(result.value.path()).read_text(encoding='utf-8'))
+    assert pkg['review']['userApprovedExport'] and not pkg['review']['automaticApply'] and pkg['source']['verified'] is False
+    assert '가상개념첫째' not in json.dumps(pkg,ensure_ascii=False) and 'id' not in pkg
+    expect(page.locator('#learningExportMd')).to_be_disabled()
+    page.locator('#learningExportConsent').check()
+    with page.expect_download() as result:
+        page.locator('#learningExportMd').click()
+    md=Path(result.value.path()).read_text(encoding='utf-8')
+    assert '미검증 가설' in md and '    지식팩: 공개 가상 개념' in md
+    page.locator('#learningManual').click()
+    page.locator('#learningExample').fill('<img src=x onerror=evil()>')
+    page.locator('#learningExpected').fill('공개 테스트')
+    page.locator('#learningMakePreview').click()
+    expect(page.locator('#learningPreviewStatus')).to_contain_text('감지')
+    expect(page.locator('#learningApprove')).to_be_disabled()
+    assert page.locator('#learning img').count()==0 and page.evaluate('typeof window.evil')=='undefined'
+    assert page.evaluate(storage)==before, 'learning mutated persistent storage'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'learning horizontal overflow'
+    page.locator('#newChat').click()
+    page.locator('#tab-learning').click()
+    expect(page.locator('#learningSummary')).to_contain_text('세션 유형 0개 · 승인 제안 0개')
+    expect(page.locator('#learningApprovedPreview')).to_have_value('')
+    assert page.evaluate(storage)==before, 'new chat changed storage'
+    passed('learning: anonymous grouping, redaction, edit invalidation, explicit approval, selected JSON/Markdown export, inert input, no storage writes and reset')
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--artifacts', type=Path, default=ROOT.parent / 'logos-browser-smoke-results')
@@ -830,6 +889,7 @@ def main():
                     knowledge_gate(page,passed,ask)
                     context_gate(page,passed,ask)
                     meta_gate(page,passed,ask)
+                    learning_gate(page,passed,ask)
                     page.screenshot(
                         path=str(out / (label + '-reasoning.png')),
                         full_page=True,
