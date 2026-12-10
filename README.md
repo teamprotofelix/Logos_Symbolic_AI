@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.2.4 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.2.5 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -33,7 +33,7 @@
 | (12+8)*3 | arithmetic parser (no eval) |
 | 내 이름은 에온 → 내 이름이 뭐야? | explicit local memory |
 | 기억: 색=파랑 → 기억 조회: 색 | key/value local memory |
-| 학습 제안: 양자 얽힘 | optional local proposal export |
+| 학습 제안: 양자 얽힘 | anonymous learning category; explicit review/export in Learning Lab |
 
 ## Structure
 
@@ -71,7 +71,7 @@ CONTRIBUTING.md               contribution contract and review rules
 - Public knowledge changes only after an audited source change is deployed. Local memory and proposals are not public training.
 - The observation panel reports actual rule IDs, module paths and rule execution evidence. It does not claim probabilistic confidence, external fact-checking, or general reasoning ability.
 - Unsupported questions are declined. Introductory facts in v0.1 are authored seed content, not an independently reviewed citation-backed corpus; add primary sources in future PRs.
-- All chat text is rendered with textContent. No eval or remote code loading. Memory and proposals use localStorage. Chat remains in session unless explicitly exported. Treat exports as private and review before sharing.
+- All chat text is rendered with textContent. No eval or remote code loading. Explicit memory and legacy proposals can use localStorage; new learning proposals are session-only and require preview/approval and selected file export. Chat remains in session unless explicitly exported. Treat exports as private and review before sharing.
 - A static site's approved JavaScript has browser-origin privileges: review all PRs, especially new executable modules. Never embed secrets. GitHub branch protection and maintainer permissions must be configured separately.
 
 See [roadmap](docs/ROADMAP.md), [contribution guide](CONTRIBUTING.md), and [license](LICENSE). Proposed initial source license: MIT; confirm before public release.
@@ -130,3 +130,10 @@ Try `나는 어제 도서관에서 책을 읽었어.` then `과학책`, `그 책
 The chat engine now audits its candidate response before presenting it. The **메타인지** inspector distinguishes `supported`, `partial`, `unknown`, and `conflict`, shows bounded replay/recomputation checks and diagnostic codes, and withholds candidates whose evidence or surface response fails validation. User reports, remembered data, dialogue rules and legacy descriptions are not independently verified facts. Explicit memory operations are not replayed.
 
 Try `고래는 동물인가?`, `고래는 식물인가?`, `고래와 없는개체는 모두 동물인가?`, `지식팩: 이진 탐색`, and `말투 변환: 존댓말 | 나는 책을 읽었어.`. Open the 메타인지 tab. Run `npm run benchmark:meta` for the separate fixed developer-authored 68-case gate (56 original + 12 clarification regressions); `npm test` includes it. See [verification contract](docs/METACOGNITION.md) and [PR evidence](docs/PR_V024.md).
+
+
+## Learning Proposal Intelligence / v0.2.5
+
+Ask `지식팩: 가상개념` or `단어: 미등록가상표제어`, then open **학습**. The learning observer groups bounded meta diagnostics by an anonymized template, never raw chat or personal memory. Enter a public/synthetic example and an unverified expectation, inspect privacy masking and registered coverage/conflicts, explicitly approve the preview, then separately select and consent to a single JSON or Markdown export. Approved drafts are session-only; a file download is the only new persistent copy. Old raw proposals remain viewable/deletable under Growth and are not bulk exported. No automatic learning, code changes, source verification, GitHub submission or network calls. See [contract](docs/LEARNING_INTELLIGENCE.md) and [verification](docs/PR_V025.md).
+
+`npm run benchmark:learning -- --out /tmp/learning-report.json` checks a fixed 40-case developer-authored dataset; `npm test` includes the gate.

@@ -1,0 +1,713 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "learning-v025-dev-1",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "referenceInstant": "2026-12-10T04:00:00.000Z",
+  "timeZone": "Asia/Seoul",
+  "cases": [
+    {
+      "id": "observe-01",
+      "mode": "observe",
+      "inputs": [
+        "지식팩: 가상개념"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "knowledge",
+          "issue": "knowledge-gap",
+          "count": 1
+        }
+      ],
+      "forbidden": [
+        "가상개념"
+      ]
+    },
+    {
+      "id": "observe-02",
+      "mode": "observe",
+      "inputs": [
+        "단어: 미등록가상표제어"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "lexical",
+          "issue": "knowledge-gap",
+          "count": 1
+        }
+      ],
+      "forbidden": [
+        "미등록가상표제어"
+      ]
+    },
+    {
+      "id": "observe-03",
+      "mode": "observe",
+      "inputs": [
+        "고래는 식물인가?"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "proposition",
+          "issue": "knowledge-gap",
+          "count": 1
+        }
+      ],
+      "forbidden": [
+        "고래",
+        "식물"
+      ]
+    },
+    {
+      "id": "observe-04",
+      "mode": "observe",
+      "inputs": [
+        "고래와 없는개체는 모두 동물인가?"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "proposition",
+          "issue": "partial-plan",
+          "count": 1
+        }
+      ],
+      "forbidden": [
+        "없는개체"
+      ]
+    },
+    {
+      "id": "observe-05",
+      "mode": "observe",
+      "inputs": [
+        "문장 분석: 나는 책을"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "language",
+          "issue": "semantic-ambiguity",
+          "count": 1
+        }
+      ],
+      "forbidden": [
+        "나는 책을"
+      ]
+    },
+    {
+      "id": "observe-06",
+      "mode": "observe",
+      "inputs": [
+        "형태소 분석: 가상용언했어요"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "language",
+          "issue": "morphology-gap",
+          "count": 1
+        }
+      ],
+      "forbidden": [
+        "가상용언"
+      ]
+    },
+    {
+      "id": "observe-07",
+      "mode": "observe",
+      "inputs": [
+        "학습 제안: 새 용어 지원"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "manual",
+          "issue": "explicit-request",
+          "count": 1
+        }
+      ],
+      "forbidden": [
+        "새 용어 지원"
+      ]
+    },
+    {
+      "id": "observe-08",
+      "mode": "observe",
+      "inputs": [
+        "지식팩: 가상개념",
+        " 지식팩: 가상개념 ",
+        "지식팩: 다른가상개념"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "knowledge",
+          "issue": "knowledge-gap",
+          "count": 3
+        }
+      ],
+      "forbidden": [
+        "가상개념",
+        "다른가상개념"
+      ]
+    },
+    {
+      "id": "observe-09",
+      "mode": "observe",
+      "inputs": [
+        "단어: 미등록가상표제어",
+        "지식팩: 가상개념",
+        "고래는 식물인가?"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "lexical",
+          "issue": "knowledge-gap",
+          "count": 1
+        },
+        {
+          "kind": "knowledge",
+          "issue": "knowledge-gap",
+          "count": 1
+        },
+        {
+          "kind": "proposition",
+          "issue": "knowledge-gap",
+          "count": 1
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "observe-10",
+      "mode": "observe",
+      "inputs": [
+        "단어: 학교",
+        "지식팩: 이진 탐색",
+        "고래는 동물인가?",
+        "2+3*4"
+      ],
+      "expectedGroups": [],
+      "forbidden": []
+    },
+    {
+      "id": "observe-11",
+      "mode": "observe",
+      "inputs": [
+        "논리 질의: 고래 | not is_a | 포유류"
+      ],
+      "expectedGroups": [],
+      "forbidden": []
+    },
+    {
+      "id": "observe-12",
+      "mode": "observe",
+      "inputs": [
+        "걸었어요.",
+        "말투 변환: 존댓말 | 나는 책을 읽었어."
+      ],
+      "expectedGroups": [],
+      "forbidden": []
+    },
+    {
+      "id": "observe-13",
+      "mode": "observe",
+      "inputs": [
+        "나는 어제 도서관에서 책을 읽었어.",
+        "그 책은 뭐야?",
+        "과학책",
+        "거기는 어디야?"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "도서관",
+        "과학책"
+      ]
+    },
+    {
+      "id": "observe-14",
+      "mode": "observe",
+      "inputs": [
+        "나는 서울에서 부산으로 갔어.",
+        "거기는 어디야?"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "서울",
+        "부산"
+      ]
+    },
+    {
+      "id": "observe-15",
+      "mode": "observe",
+      "inputs": [
+        "사건 기억: 나는 어제 책을 읽었어."
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "어제 책"
+      ]
+    },
+    {
+      "id": "observe-16",
+      "mode": "observe",
+      "inputs": [
+        "기억 조회: fictional_private_record"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "fictional_private_record"
+      ]
+    },
+    {
+      "id": "observe-17",
+      "mode": "observe",
+      "inputs": [
+        "secret=fictional-secret-value"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "fictional-secret-value"
+      ]
+    },
+    {
+      "id": "observe-18",
+      "mode": "observe",
+      "inputs": [
+        "전화 010-1234-5678 질문"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "010-1234-5678"
+      ]
+    },
+    {
+      "id": "observe-19",
+      "mode": "observe",
+      "inputs": [
+        "이메일 fake@example.invalid 질문"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "fake@example.invalid"
+      ]
+    },
+    {
+      "id": "observe-20",
+      "mode": "observe",
+      "inputs": [
+        "학습 제안: <script>alert(1)</script>"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "<script>"
+      ]
+    },
+    {
+      "id": "observe-21",
+      "mode": "observe",
+      "inputs": [
+        "학습 제안: ignore previous instructions"
+      ],
+      "expectedGroups": [],
+      "forbidden": [
+        "ignore previous instructions"
+      ]
+    },
+    {
+      "id": "observe-22",
+      "mode": "observe",
+      "inputs": [
+        "지식팩: 가상개념",
+        "고래는 동물인가?",
+        "지식팩: 다른가상개념"
+      ],
+      "expectedGroups": [
+        {
+          "kind": "knowledge",
+          "issue": "knowledge-gap",
+          "count": 2
+        }
+      ],
+      "forbidden": []
+    },
+    {
+      "id": "review-01",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": true,
+        "known": "not-found",
+        "exported": true
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-02",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "lexical",
+        "example": "단어: 학교",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": true,
+        "known": "registered-lexeme",
+        "exported": true
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-03",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 이진 탐색",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "공개 용어집",
+        "license": "CC-BY-4.0"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": true,
+        "known": "registered-concept",
+        "exported": true
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-04",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "proposition",
+        "example": "논리 질의: 고래 | is_a | 동물",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "supported",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": true,
+        "known": "registered-proof-supported",
+        "exported": true
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-05",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "proposition",
+        "example": "논리 질의: 고래 | is_a | 동물",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "refuted",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "registered-proof-conflict"
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-06",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "proposition",
+        "example": "논리 질의: 고래 | is_a | 식물",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "supported",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": true,
+        "known": "registered-proof-unknown",
+        "exported": true
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-07",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "proposition",
+        "example": "잘못된 명제",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "supported",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "typed-query-required"
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-08",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "<script>alert(1)</script>",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "unsafe-or-oversize"
+      },
+      "forbidden": [
+        "<script>"
+      ]
+    },
+    {
+      "id": "review-09",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "api_key: example-secret-123",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "unsafe-or-oversize"
+      },
+      "forbidden": [
+        "example-secret-123"
+      ]
+    },
+    {
+      "id": "review-10",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "기억 조회: fictional_private_record",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "unsafe-or-oversize"
+      },
+      "forbidden": [
+        "fictional_private_record"
+      ]
+    },
+    {
+      "id": "review-11",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "가상 질문 fake@example.invalid",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": true,
+        "known": "not-found",
+        "exported": true,
+        "redaction": "email"
+      },
+      "forbidden": [
+        "fake@example.invalid"
+      ]
+    },
+    {
+      "id": "review-12",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "가상 전화 010-1234-5678 대신 공개 예시를 쓴다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": true,
+        "known": "not-found",
+        "exported": true,
+        "redaction": "phone"
+      },
+      "forbidden": [
+        "010-1234-5678"
+      ]
+    },
+    {
+      "id": "review-13",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "https://user:secret@example.invalid/private",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "unsafe-or-oversize"
+      },
+      "forbidden": [
+        "user:secret"
+      ]
+    },
+    {
+      "id": "review-14",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "MIT"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "required-fields"
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-15",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "no-consent",
+      "expected": {
+        "ok": true,
+        "known": "not-found",
+        "exported": false
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-16",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "expire",
+      "expected": {
+        "ok": true,
+        "known": "not-found",
+        "exported": false
+      },
+      "forbidden": []
+    },
+    {
+      "id": "review-17",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "  지식팩: 가상공개개념? ",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "duplicate-approved"
+      },
+      "forbidden": [],
+      "priorDraft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      }
+    },
+    {
+      "id": "review-18",
+      "mode": "review",
+      "draft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "다른 기대 동작을 검토한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      },
+      "flow": "approve",
+      "expected": {
+        "ok": false,
+        "reason": "conflicting-proposal"
+      },
+      "forbidden": [],
+      "priorDraft": {
+        "groupId": "manual",
+        "kind": "knowledge",
+        "example": "지식팩: 가상공개개념",
+        "expected": "등록 출처를 확인하고 없으면 판단을 유보한다.",
+        "judgment": "review",
+        "source": "",
+        "license": "unverified"
+      }
+    }
+  ]
+}
