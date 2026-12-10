@@ -1,0 +1,514 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "meta-v024-dev-1",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "referenceInstant": "2026-12-10T01:00:00.000Z",
+  "timeZone": "Asia/Seoul",
+  "cases": [
+    {
+      "id": "normal-greeting",
+      "input": "안녕",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "smalltalk.greeting"
+    },
+    {
+      "id": "normal-arithmetic",
+      "input": "2+3*4",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "math.arithmetic"
+    },
+    {
+      "id": "normal-zero-division",
+      "input": "1/0",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "math.invalid"
+    },
+    {
+      "id": "normal-public-proof",
+      "input": "고래는 동물인가?",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "logic.is-a"
+    },
+    {
+      "id": "normal-public-refutation",
+      "input": "논리 질의: 고래 | not is_a | 포유류",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "logic.refuted"
+    },
+    {
+      "id": "normal-public-open-world",
+      "input": "고래는 식물인가?",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "logic.unknown"
+    },
+    {
+      "id": "normal-invalid-predicate",
+      "input": "논리 질의: 고래 | foo | 동물",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "logic.unknown"
+    },
+    {
+      "id": "normal-complete-plan",
+      "input": "고래와 고양이는 모두 동물인가?",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "composition.complete"
+    },
+    {
+      "id": "normal-partial-plan",
+      "input": "고래와 없는개체는 모두 동물인가?",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "composition.partial"
+    },
+    {
+      "id": "normal-source-description",
+      "input": "지식팩: 이진 탐색",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "knowledge.pack.lookup"
+    },
+    {
+      "id": "normal-source-proof",
+      "input": "지식 논리: 미터 | instance_of | SI 단위",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "knowledge.pack.reasoning"
+    },
+    {
+      "id": "normal-source-refutation",
+      "input": "지식 논리: 명왕성 | instance_of | 태양계 행성",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "knowledge.pack.reasoning"
+    },
+    {
+      "id": "normal-source-open-world",
+      "input": "지식 논리: 와트 | instance_of | SI 기본 단위",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "knowledge.pack.reasoning"
+    },
+    {
+      "id": "normal-source-search",
+      "input": "지식 검색: 이진",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "knowledge.pack.search"
+    },
+    {
+      "id": "normal-source-gap",
+      "input": "지식팩: 없는지식",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "knowledge.pack.unknown"
+    },
+    {
+      "id": "normal-legacy-description",
+      "input": "LLM이 뭐야?",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "knowledge.lookup"
+    },
+    {
+      "id": "normal-unverified-example",
+      "input": "문장 생성: 가다",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "nlg.generate"
+    },
+    {
+      "id": "normal-verified-style",
+      "input": "말투 변환: 존댓말 | 나는 책을 읽었어.",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "nlg.generate"
+    },
+    {
+      "id": "normal-invalid-generation",
+      "input": "문장 생성: {invalid",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "nlg.generate"
+    },
+    {
+      "id": "normal-conjugation",
+      "input": "활용 생성: 걷다",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "nlg.conjugate"
+    },
+    {
+      "id": "normal-ambiguity",
+      "input": "걸었어요.",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "clarify",
+      "expectedDisposition": "clarify",
+      "expectedRule": "nlg.clarify"
+    },
+    {
+      "id": "normal-explicit-semantics",
+      "input": "의미 분석: 나는 어제 도서관에서 책을 읽었어.",
+      "mode": "normal",
+      "expectedStatus": "supported",
+      "expectedAction": "approve",
+      "expectedDisposition": "answer",
+      "expectedRule": "semantics.analyze"
+    },
+    {
+      "id": "normal-explicit-morphology",
+      "input": "형태소 분석: 책을 읽었어",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "morphology.analyze"
+    },
+    {
+      "id": "normal-user-report",
+      "input": "나는 어제 도서관에서 책을 읽었어.",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "semantics.dialogue"
+    },
+    {
+      "id": "normal-user-desire",
+      "input": "나는 책을 읽고 싶어.",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "morphology.desire"
+    },
+    {
+      "id": "normal-unsupported",
+      "input": "이건 아직 없는 미지원 개념인가요?",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "preserve",
+      "expectedDisposition": "abstain",
+      "expectedRule": "core.unknown"
+    },
+    {
+      "id": "normal-memory-read",
+      "input": "기억 조회: 키",
+      "mode": "normal",
+      "expectedStatus": "partial",
+      "expectedAction": "preserve",
+      "expectedDisposition": "answer",
+      "expectedRule": "memory.get"
+    },
+    {
+      "id": "fault-wrong-math",
+      "input": "2+3*4",
+      "mode": "fault",
+      "fault": "wrong-math",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-root",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-root",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-evidence",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-evidence",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-snapshot",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-snapshot",
+      "expectedIssue": "source-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-flag",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-flag",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-missing",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-missing",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-status",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-status",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-claim",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-claim",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-proof-trace",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "proof-trace",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-wrong-question",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "wrong-question",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-unknown-certain",
+      "input": "고래는 식물인가?",
+      "mode": "fault",
+      "fault": "unknown-certain",
+      "expectedIssue": "knowledge-gap",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-unknown-text",
+      "input": "고래는 식물인가?",
+      "mode": "fault",
+      "fault": "unknown-text",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-budget-fake",
+      "input": "고래는 동물인가?",
+      "mode": "fault",
+      "fault": "budget-fake",
+      "expectedIssue": "budget-exhausted",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-complete-plan-claim",
+      "input": "고래와 고양이는 모두 동물인가?",
+      "mode": "fault",
+      "fault": "plan-claim",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-complete-plan-rehash",
+      "input": "고래와 고양이는 모두 동물인가?",
+      "mode": "fault",
+      "fault": "plan-rehash",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-partial-plan-rehash",
+      "input": "고래와 없는개체는 모두 동물인가?",
+      "mode": "fault",
+      "fault": "partial-rehash",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-source-url",
+      "input": "지식팩: 이진 탐색",
+      "mode": "fault",
+      "fault": "source-url",
+      "expectedIssue": "source-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-source-expired",
+      "input": "지식팩: 이진 탐색",
+      "mode": "fault",
+      "fault": "source-expired",
+      "expectedIssue": "source-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-source-missing",
+      "input": "지식팩: 이진 탐색",
+      "mode": "fault",
+      "fault": "source-missing",
+      "expectedIssue": "source-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-source-claim",
+      "input": "지식팩: 이진 탐색",
+      "mode": "fault",
+      "fault": "source-claim",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-source-proof-removed",
+      "input": "지식 논리: 미터 | instance_of | SI 단위",
+      "mode": "fault",
+      "fault": "pack-proof-removed",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-source-proof-forged",
+      "input": "지식 논리: 미터 | instance_of | SI 단위",
+      "mode": "fault",
+      "fault": "pack-proof-forged",
+      "expectedIssue": "proof-invalid",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-generation-tense",
+      "input": "말투 변환: 존댓말 | 나는 책을 읽었어.",
+      "mode": "fault",
+      "fault": "generation-tense",
+      "expectedIssue": "generation-conflict",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-generation-style",
+      "input": "말투 변환: 존댓말 | 나는 책을 읽었어.",
+      "mode": "fault",
+      "fault": "generation-style",
+      "expectedIssue": "generation-conflict",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-generation-focus",
+      "input": "말투 변환: 존댓말 | 나는 책을 읽었어.",
+      "mode": "fault",
+      "fault": "generation-focus",
+      "expectedIssue": "generation-conflict",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-generation-role",
+      "input": "말투 변환: 존댓말 | 나는 책을 읽었어.",
+      "mode": "fault",
+      "fault": "generation-role",
+      "expectedIssue": "generation-conflict",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-semantic-claim",
+      "input": "의미 분석: 나는 어제 도서관에서 책을 읽었어.",
+      "mode": "fault",
+      "fault": "semantic-claim",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-semantic-frame",
+      "input": "의미 분석: 나는 어제 도서관에서 책을 읽었어.",
+      "mode": "fault",
+      "fault": "semantic-frame",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    },
+    {
+      "id": "fault-unsupported-claim",
+      "input": "이건 아직 없는 미지원 개념인가요?",
+      "mode": "fault",
+      "fault": "unknown-text",
+      "expectedIssue": "claim-mismatch",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain"
+    }
+  ]
+}

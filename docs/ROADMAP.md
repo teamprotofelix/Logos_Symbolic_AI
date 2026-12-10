@@ -89,3 +89,7 @@ PR #12 merged on 2026-12-09 at `8517b1becd5c5963427aa421a058f171a4ca02b2`, compl
 ## Actual PR #14 / v0.2.3 candidate — Dialogue State & Context Intelligence
 
 Builds on merged PR #13 (`ed89bc698847b94218d678a66045539921779a71`). Bounded session dialogue state, role references, explicit clarification, original civil-time anchors, session-only corrections, user goals and context inspector. See [contract](CONTEXT_INTELLIGENCE.md) and [candidate verification](PR_V023.md). Remote browser gate and independent review remain. Next roadmap milestone: metacognition v0.2.4.
+
+## Actual PR #15 / v0.2.4 candidate — Metacognition & Verification
+
+PR #14 merged on 2026-12-10 at `dbebfe6adb0f852e6d0a977f1ea0f0bac6bff3e2`, including the stale-correction-authority fix and all remote gates. PR #15 adds bounded candidate-response auditing, proof/plan replay, source and claim matching, generation and analysis checks, diagnostic/withholding policy, inspector, fixed fault-injection suite and two disposition metrics in the existing evaluation UI. See [contract](METACOGNITION.md) and [candidate verification](PR_V024.md). Independent external fact checking, general semantic entailment, independent evaluation and remote CI are not complete. After validation and merge, the next capability is Learning Intelligence (v0.2.5).

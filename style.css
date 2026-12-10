@@ -133,3 +133,6 @@
 .context-panel li{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0;border-bottom:1px solid var(--line)}
 .context-panel strong{font-size:13px;color:var(--text)}
 .context-panel .widebtn{white-space:normal;overflow-wrap:anywhere}
+
+.meta-panel li,.meta-panel p{overflow-wrap:anywhere;white-space:normal}
+.meta-panel .trace-list li{padding:5px 0 7px 4px}

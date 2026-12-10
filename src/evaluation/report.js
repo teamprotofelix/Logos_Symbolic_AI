@@ -116,5 +116,5 @@ export function parseEvaluationReport(raw){
 // A presentation adapter shared by the embedded panel and standalone viewer.
 export function displaySummary(rows){
  const s=summarize(rows),ratio=v=>({n:v.numerator,d:v.denominator});
- return {accuracy:ratio(s.overallAccuracy),inScope:ratio(s.inScopeAccuracy),abstention:ratio(s.abstentionAccuracy),coverage:ratio(s.coverage),wrong:ratio(s.wrongCertainty),proof:ratio(s.proofValidity),semantic:ratio(s.semanticPreservation),storage:ratio(s.storageSafety),critical:ratio(s.critical),errors:s.errors,p50:s.latency.p50Ms,p95:s.latency.p95Ms};
+ return {accuracy:ratio(s.overallAccuracy),inScope:ratio(s.inScopeAccuracy),abstention:ratio(s.abstentionAccuracy),coverage:ratio(s.coverage),wrong:ratio(s.wrongCertainty),falseAssertion:{n:rows.filter(r=>r.expectedDisposition==='abstain'&&r.disposition==='answer').length,d:rows.filter(r=>r.expectedDisposition==='abstain').length},falseAbstention:{n:rows.filter(r=>r.expectedDisposition==='answer'&&r.disposition==='abstain').length,d:rows.filter(r=>r.expectedDisposition==='answer').length},proof:ratio(s.proofValidity),semantic:ratio(s.semanticPreservation),storage:ratio(s.storageSafety),critical:ratio(s.critical),errors:s.errors,p50:s.latency.p50Ms,p95:s.latency.p95Ms};
 }

@@ -23,6 +23,10 @@ function reportFrame(input,r){
  if(f.analysisStatus!=='resolved'&&!(f.analysisStatus==='partial'&&!f.subject&&f.unresolved?.length&&f.unresolved.every(x=>x.code==='subject-unresolved')))return null;
  return f;
 }
+export function contextReferenceText(ref){
+  const time=ref.role==='time'?(ref.anchor?.resolutionStatus==='resolved'?' · 원문 기준 시간: '+(ref.anchor.resolvedDate??`${ref.anchor.interval.start} ~ ${ref.anchor.interval.end}`)+' ('+ref.anchor.timeZone+')':' · 정확한 날짜는 미확정'):'';
+ return `앞서 말씀하신 ${names[ref.role]}: ${ref.value}${time}\n사용자 진술에 한정한 참조입니다. 실제 사실이나 위치를 별도로 검증하지 않았습니다.`;
+}
 export class ConversationContext{
  constructor(id,clock){this.id=id;this.clock=clock;this.clear();}
  clear(){this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
@@ -43,8 +47,7 @@ export class ConversationContext{
  detail(ref,turnId){const p=this.request('theme',[ref],turnId,'detail');return this.answer(`앞서 말씀하신 대상은 '${ref.value}'입니다. 어떤 책인지 종류만 알려주세요. 예: 과학책\n문맥 답변: ${p.id} | 과학책`,'ask-detail');}
  resolved(ref,action='resolved'){
   this.selected=ref.id;this.pending=null;this.phase='followup';
-  const time=ref.role==='time'?(ref.anchor?.resolutionStatus==='resolved'?' · 원문 기준 시간: '+(ref.anchor.resolvedDate??`${ref.anchor.interval.start} ~ ${ref.anchor.interval.end}`)+' ('+ref.anchor.timeZone+')':' · 정확한 날짜는 미확정'):'';
-  return this.answer(`앞서 말씀하신 ${names[ref.role]}: ${ref.value}${time}\n사용자 진술에 한정한 참조입니다. 실제 사실이나 위치를 별도로 검증하지 않았습니다.`,action,{trace:[describe(ref)]});
+  return this.answer(contextReferenceText(ref),action,{trace:[describe(ref)]});
  }
  choose(role,turnId){this.beginReference();const refs=this.candidates(role);if(!refs.length){return this.hold('현재 대화에서 해당 참조의 근거를 찾지 못했습니다. 대상을 다시 말씀해 주세요.');}if(refs.length===1)return this.resolved(refs[0]);
   const p=this.request(role,refs,turnId);return this.answer('참조 후보가 여러 개입니다. 어느 것을 말씀하시는지 선택해 주세요.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${p.id} | 번호`,'clarify',{unknown:true});

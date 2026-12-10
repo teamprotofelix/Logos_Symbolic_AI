@@ -1,5 +1,7 @@
 import {modules,entries} from '../modules/registry.js';
-import {normalize,compact,result} from './text.js';
+import {auditResponse} from '../meta/audit.js';
+import {applyAudit} from '../meta/policy.js';
+import {normalize,compact,result,unknownResponse} from './text.js';
 import {analyzeMorphology,morphologyRule,morphologyDialogue,morphologyTarget} from '../modules/korean-morphology.js';
 import {analyzeSemantics,semanticTarget,semanticRule,semanticDialogue} from '../modules/korean-semantics.js';
 import {vocabularyRule} from '../modules/korean-vocabulary.js';
@@ -14,8 +16,10 @@ function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`
 export class Engine{
  constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;}
  contextView(){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}return this.ctx.dialogueState.conversation.view();}
- async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return r;}
- respond(raw,metadata={}){const state=this.ctx.dialogueState;if(state.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();state.conversation.clearThread('invalid-input');return this.respondLegacy(raw);}
+ audit(raw,r,previous,priorTopic,metadata){const report=auditResponse(raw,r,{episodes:this.episodes,previous,priorTopic,definitionAlternative:compact(raw).replace(defSuffix,''),metadata});const out=applyAudit(r,report);if(report.action==='withhold'){this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.dialogueState.conversation.clearThread('meta-withheld');}else if(this.ctx.lastResult===r)this.ctx.lastResult=out;return out;}
+ async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return this.audit(raw,r,previous,priorTopic,metadata);}
+ respond(raw,metadata={}){const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;return this.audit(raw,this.respondCandidate(raw,metadata),previous,priorTopic,metadata);}
+ respondCandidate(raw,metadata={}){const state=this.ctx.dialogueState;if(state.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();state.conversation.clearThread('invalid-input');return this.respondLegacy(raw);}
  if(isEpisodeCommand(input)){state.conversation.clearThread('memory-command');const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
  this.episodes.invalidate();
  // Explicit memory/analysis/knowledge commands retain their original dispatch.
@@ -55,7 +59,7 @@ export class Engine{
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
  if(!r&&semantics)r=nlgDialogue(input,semantics,this.ctx);
- if(!r)r=result('현재 등록된 코드와 지식만으로 이 질문에 정확히 답할 수 없습니다.\n\n질문을 핵심 개념 하나로 줄이거나 학습 제안을 남겨 주세요. 확인되지 않은 답을 생성하지 않습니다.','core.unknown',['대화·기억·계산·논리 규칙 검사','지식 별칭 일치 없음','미지원 질문으로 분류'],{module:'core',confidence:'unknown',unknown:true,proposal:input});
+ if(!r)r=unknownResponse(input);
  r.morphology=morphology;
  r.semantics=semantics;
  if(r.topic)this.ctx.topic=r.topic;if(r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;

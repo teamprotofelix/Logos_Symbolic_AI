@@ -599,6 +599,50 @@ def context_gate(page, passed, ask):
     assert page.evaluate(storage)==before, 'new chat changed explicit storage'
     passed('context: detail link, role selection, correction, cancellation on topic change, inert goals, storage isolation and reset')
 
+def meta_gate(page, passed, ask):
+    # Actual chat responses, not a synthetic report or a standalone lab.
+    page.locator('#newChat').click()
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before = page.evaluate(storage)
+    def inspect(status, check=None, issue=None):
+        page.locator('#tab-meta').click()
+        expect(page.locator('#metaStatus')).to_be_visible()
+        expect(page.locator('#metaStatus')).to_contain_text(status)
+        if check:
+            expect(page.locator('#metaChecks')).to_contain_text(check)
+        if issue:
+            expect(page.locator('#metaIssues')).to_contain_text(issue)
+    assert '성립' in ask('고래는 동물인가?')
+    inspect('supported', 'proof-replay · PASS')
+    expect(page.locator('#metaEvidence')).not_to_contain_text('근거 ID 없음')
+    assert '지식이 부족' in ask('고래는 식물인가?')
+    inspect('unknown', 'proof-replay · PASS', 'knowledge-gap')
+    expect(page.locator('#metaEvidence')).to_contain_text('근거 ID 없음')
+    assert '반박' in ask('논리 질의: 고래 | not is_a | 포유류')
+    inspect('supported', 'proof-replay · PASS')
+    assert '정렬된 배열' in ask('지식팩: 이진 탐색')
+    inspect('supported', 'source-cards · PASS')
+    ask('고래와 없는개체는 모두 동물인가?')
+    inspect('partial', 'partial-claims-replay · PASS', 'partial-plan')
+    ask('말투 변환: 존댓말 | 나는 책을 읽었어.')
+    inspect('supported', 'generation-roundtrip · PASS')
+    ask('나는 어제 도서관에서 책을 읽었어.')
+    inspect('partial', 'analysis-scope', 'context-boundary')
+    expect(page.locator('#metaSummary')).to_contain_text('사용자 진술')
+    ask('걸었어요.')
+    inspect('unknown', 'generation-clarification', 'semantic-ambiguity')
+    expect(page.locator('#metaSummary')).to_contain_text('확인 요청')
+    assert '14' in ask('2+3*4')
+    inspect('supported', 'arithmetic-recompute · PASS')
+    assert page.evaluate(storage)==before, 'metacognition mutated persistent storage'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'meta panel horizontal overflow'
+    page.locator('#newChat').click()
+    page.locator('#tab-meta').click()
+    expect(page.locator('#metaStatus')).to_contain_text('입력을 기다리는 중')
+    expect(page.locator('#metaChecks li')).to_have_count(0)
+    assert page.evaluate(storage)==before, 'new chat changed explicit storage'
+    passed('meta: actual response audit, proof/refutation/unknown, source cards, partial replay, generation, clarification, user-report boundary, recovery and reset')
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--artifacts', type=Path, default=ROOT.parent / 'logos-browser-smoke-results')
@@ -767,6 +811,7 @@ def main():
                     compositional_gate(page,passed,ask,label)
                     knowledge_gate(page,passed,ask)
                     context_gate(page,passed,ask)
+                    meta_gate(page,passed,ask)
                     page.screenshot(
                         path=str(out / (label + '-reasoning.png')),
                         full_page=True,
