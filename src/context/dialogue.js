@@ -17,11 +17,35 @@ const safeValue=v=>typeof v==='string'&&noun.test(v)&&!/[.!]$/.test(v)&&!/(?:했
 const clean=s=>s.trim().replace(/[?？.!！。]+$/u,'').trim();
 const clone=v=>JSON.parse(JSON.stringify(v));
 function describe(r){return `${r.value} (${names[r.role]??r.role}, 원문 턴 ${r.turnId}${r.anchor?.resolvedDate?' · '+r.anchor.resolvedDate+' '+r.anchor.timeZone:''}${r.anchor?.interval&&!r.anchor.resolvedDate?' · '+r.anchor.interval.start+' ~ '+r.anchor.interval.end:''})`;}
+const referencePatterns=[[/^(?:거기|그곳)(?:는|가)?\s*(?:어디야|어디였어|어디인가요|어디였지|어디)$/u,'location'],[/^(?:그때)(?:는|가)?\s*(?:언제야|언제였어|언제였지|언제인가요|언제)$/u,'time'],[/^(?:그\s*사람)(?:은|이)?\s*(?:누구야|누구였어|누구였지|누구인가요|누구)$/u,'person'],[/^(?:그\s*책)(?:은|이)?\s*(?:뭐야|무엇이야|어떤 책이야|어떤 책이었어|뭐였지)$/u,'theme']];
+const bookQuestion=/^(?:어떤\s*책|무슨\s*책)(?:을 읽었어|이야)?$/u;
+const contextTrace='세션 문맥 · 사용자 진술만 참조 · 공개 지식/저장 기록 아님';
+function clarificationText(p,refs){
+ if(p.kind==='detail')return `앞서 말씀하신 대상은 '${refs[0].value}'입니다. 어떤 책인지 종류만 알려주세요. 예: 과학책\n문맥 답변: ${p.id} | 과학책`;
+ return (p.requestedRole==='theme'?'책 후보가 여러 개입니다.\n':'참조 후보가 여러 개입니다. 어느 것을 말씀하시는지 선택해 주세요.\n')+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${p.id} | 번호`;
+}
+// Pure contract: derive the displayed question from the live request and the
+// original input, not from candidate text, audit flags or a second stateful turn.
+export function contextClarificationContract(raw,v){
+ const p=v?.pendingQuestion,s=clean(String(raw??''));
+ if(!p||v.phase!=='clarification'||v.selectedReferent!==null||!Array.isArray(v.reports)||!Array.isArray(p.candidateIds)||!Array.isArray(p.sourceTurnIds)||!(/^[a-zA-Z0-9_-]{1,100}$/u.test(p.id??''))||!Number.isFinite(p.expiresAt)||typeof p.requestTurnId!=='string')return null;
+ const shortBook=bookQuestion.test(s),role=shortBook?'theme':referencePatterns.find(([re])=>re.test(s))?.[1];
+ if(!role||role!==p.requestedRole)return null;
+ const refs=(shortBook?(v.reports.at(-1)?.refs??[]):v.reports.slice().reverse().flatMap(r=>r.refs)).filter(x=>roleMatches(x,role)).slice(0,12).filter(x=>role!=='theme'||(shortBook?x.originalValue==='책':x.originalValue==='책'||book.test(x.value)));
+ const detail=role==='theme'&&refs.length===1&&refs[0].value==='책';
+ if(!(detail||!shortBook&&refs.length>1)||p.kind!==(detail?'detail':'reference')||p.expectedResponseType!==(detail?'book-detail':'candidate-selection')||v.lastAction!==(detail?'ask-detail':'clarify'))return null;
+ if(new Set(refs.map(x=>x.id)).size!==refs.length||JSON.stringify(p.candidateIds)!==JSON.stringify(refs.map(x=>x.id))||JSON.stringify(p.sourceTurnIds)!==JSON.stringify([...new Set(refs.map(x=>x.turnId))]))return null;
+ return {text:clarificationText(p,refs),rule:detail?'context.ask-detail':'context.clarify',module:'context',confidence:detail?'rule':'unknown',unknown:detail?undefined:true,trace:[contextTrace]};
+}
 function reportFrame(input,r){
  const f=r.semantics;
  if(!f||['memory','episodes','composition','knowledge','knowledge-packs','vocabulary','logic'].includes(r.module)||f.source!==input.normalize('NFC')||/[:：!?！？]/u.test(input)||f.truncated||f.clauses?.length||f.epistemicStatus!=='user_report'||f.polarity!=='positive'||f.modality?.length||f.eventStatus!=='reported'||!f.predicate||f.temporalRelation==='future'||f.temporalRelation==='conflict')return null;
  if(f.analysisStatus!=='resolved'&&!(f.analysisStatus==='partial'&&!f.subject&&f.unresolved?.length&&f.unresolved.every(x=>x.code==='subject-unresolved')))return null;
  return f;
+}
+export function contextReferenceText(ref){
+  const time=ref.role==='time'?(ref.anchor?.resolutionStatus==='resolved'?' · 원문 기준 시간: '+(ref.anchor.resolvedDate??`${ref.anchor.interval.start} ~ ${ref.anchor.interval.end}`)+' ('+ref.anchor.timeZone+')':' · 정확한 날짜는 미확정'):'';
+ return `앞서 말씀하신 ${names[ref.role]}: ${ref.value}${time}\n사용자 진술에 한정한 참조입니다. 실제 사실이나 위치를 별도로 검증하지 않았습니다.`;
 }
 export class ConversationContext{
  constructor(id,clock){this.id=id;this.clock=clock;this.clear();}
@@ -30,7 +54,7 @@ export class ConversationContext{
  beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
  prune(){if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
  view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports});}
- answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,['세션 문맥 · 사용자 진술만 참조 · 공개 지식/저장 기록 아님',...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
+ answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,[contextTrace,...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
  hold(text,action='withheld'){return this.answer(text,action,{unknown:true});}
  candidates(role){return this.reports.slice().reverse().flatMap(r=>r.refs.filter(x=>roleMatches(x,role))).slice(0,12);}
  find(id){for(const r of this.reports){const x=r.refs.find(v=>v.id===id);if(x)return x;}return null;}
@@ -40,14 +64,13 @@ export class ConversationContext{
   this.pending={id:this.id(),kind,requestedRole:role,expectedResponseType:kind==='reference'?'candidate-selection':'book-detail',candidateIds:candidates.map(x=>x.id),sourceTurnIds:[...new Set(candidates.map(x=>x.turnId))],requestTurnId:turnId,expiresAt:+this.clock()+ttl};this.phase='clarification';
   return this.pending;
  }
- detail(ref,turnId){const p=this.request('theme',[ref],turnId,'detail');return this.answer(`앞서 말씀하신 대상은 '${ref.value}'입니다. 어떤 책인지 종류만 알려주세요. 예: 과학책\n문맥 답변: ${p.id} | 과학책`,'ask-detail');}
+ detail(ref,turnId){const p=this.request('theme',[ref],turnId,'detail');return this.answer(clarificationText(p,[ref]),'ask-detail');}
  resolved(ref,action='resolved'){
   this.selected=ref.id;this.pending=null;this.phase='followup';
-  const time=ref.role==='time'?(ref.anchor?.resolutionStatus==='resolved'?' · 원문 기준 시간: '+(ref.anchor.resolvedDate??`${ref.anchor.interval.start} ~ ${ref.anchor.interval.end}`)+' ('+ref.anchor.timeZone+')':' · 정확한 날짜는 미확정'):'';
-  return this.answer(`앞서 말씀하신 ${names[ref.role]}: ${ref.value}${time}\n사용자 진술에 한정한 참조입니다. 실제 사실이나 위치를 별도로 검증하지 않았습니다.`,action,{trace:[describe(ref)]});
+  return this.answer(contextReferenceText(ref),action,{trace:[describe(ref)]});
  }
  choose(role,turnId){this.beginReference();const refs=this.candidates(role);if(!refs.length){return this.hold('현재 대화에서 해당 참조의 근거를 찾지 못했습니다. 대상을 다시 말씀해 주세요.');}if(refs.length===1)return this.resolved(refs[0]);
-  const p=this.request(role,refs,turnId);return this.answer('참조 후보가 여러 개입니다. 어느 것을 말씀하시는지 선택해 주세요.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${p.id} | 번호`,'clarify',{unknown:true});
+  const p=this.request(role,refs,turnId);return this.answer(clarificationText(p,refs),'clarify',{unknown:true});
  }
  observe(input,r,turnId,metadata={},zone='UTC'){
   this.prune();const f=reportFrame(input,r);
@@ -87,10 +110,10 @@ export class ConversationContext{
    if(ref.amendments.length>=12)return this.hold('정정 이력 한도에 도달했습니다. 원문을 다시 말씀해 주세요.','amendment-limit');ref.amendments.push({turnId,from:ref.value,to:value,kind:'detail'});ref.value=value;return this.resolved(ref,'detail-linked');
   }
   if(/^문맥\s*(?:선택|답변|정정)\s*[:：]/u.test(raw)&&!/^문맥\s*정정\s*[:：]/u.test(raw))return this.hold('문맥 요청 ID와 입력 형식을 확인해 주세요.','invalid-command');
-  if(/^(?:어떤\s*책|무슨\s*책)(?:을 읽었어|이야)?$/u.test(s)){
+  if(bookQuestion.test(s)){
    this.beginReference();const refs=this.newest('theme').filter(x=>x.originalValue==='책');if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);return this.hold('어느 책인지 현재 발언만으로 알 수 없습니다.');}
-  const pattern=[[/^(?:거기|그곳)(?:는|가)?\s*(?:어디야|어디였어|어디인가요|어디였지|어디)$/u,'location'],[/^(?:그때)(?:는|가)?\s*(?:언제야|언제였어|언제였지|언제인가요|언제)$/u,'time'],[/^(?:그\s*사람)(?:은|이)?\s*(?:누구야|누구였어|누구였지|누구인가요|누구)$/u,'person'],[/^(?:그\s*책)(?:은|이)?\s*(?:뭐야|무엇이야|어떤 책이야|어떤 책이었어|뭐였지)$/u,'theme']];
-  for(const [re,role] of pattern)if(re.test(s)){if(role==='theme'){this.beginReference();const refs=this.candidates(role).filter(x=>x.originalValue==='책'||book.test(x.value));if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);if(!refs.length)return this.hold('현재 대화에서 책의 근거를 찾지 못했습니다.');const req=this.request(role,refs,turnId);return this.answer('책 후보가 여러 개입니다.\n'+refs.map((x,i)=>`${i+1}. ${describe(x)}`).join('\n')+`\n문맥 선택: ${req.id} | 번호`,'clarify',{unknown:true});}return this.choose(role,turnId);}
+
+  for(const [re,role] of referencePatterns)if(re.test(s)){if(role==='theme'){this.beginReference();const refs=this.candidates(role).filter(x=>x.originalValue==='책'||book.test(x.value));if(refs.length===1)return refs[0].value==='책'?this.detail(refs[0],turnId):this.resolved(refs[0]);if(!refs.length)return this.hold('현재 대화에서 책의 근거를 찾지 못했습니다.');const req=this.request(role,refs,turnId);return this.answer(clarificationText(req,refs),'clarify',{unknown:true});}return this.choose(role,turnId);}
   const naturalCorrection=s.match(/^아니\s*,\s*(.+?)(?:이었어|였어)$/u);const correction=naturalCorrection||s.match(/^문맥\s*정정\s*[:：]\s*장소\s*\|\s*(.+)$/u);
   if(correction){
    const value=correction[1].trim();

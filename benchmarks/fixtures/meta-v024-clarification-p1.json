@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "meta-v024-clarification-p1-dev-1",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "referenceInstant": "2026-12-10T01:00:00.000Z",
+  "timeZone": "Asia/Seoul",
+  "cases": [
+    {
+      "id": "p1-normal-reference",
+      "prelude": [
+        "나는 서울에서 부산으로 갔어."
+      ],
+      "input": "거기는 어디야?",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "clarify",
+      "expectedDisposition": "clarify",
+      "expectedRule": "context.clarify"
+    },
+    {
+      "id": "p1-reference-clarify-text",
+      "prelude": [
+        "나는 서울에서 부산으로 갔어."
+      ],
+      "input": "거기는 어디야?",
+      "mode": "fault",
+      "fault": "clarify-text",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-reference-clarify-flags",
+      "prelude": [
+        "나는 서울에서 부산으로 갔어."
+      ],
+      "input": "거기는 어디야?",
+      "mode": "fault",
+      "fault": "clarify-flags",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-reference-clarify-both",
+      "prelude": [
+        "나는 서울에서 부산으로 갔어."
+      ],
+      "input": "거기는 어디야?",
+      "mode": "fault",
+      "fault": "clarify-both",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-reference-clarify-id",
+      "prelude": [
+        "나는 서울에서 부산으로 갔어."
+      ],
+      "input": "거기는 어디야?",
+      "mode": "fault",
+      "fault": "clarify-id",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-reference-clarify-order",
+      "prelude": [
+        "나는 서울에서 부산으로 갔어."
+      ],
+      "input": "거기는 어디야?",
+      "mode": "fault",
+      "fault": "clarify-order",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-reference-clarify-rule",
+      "prelude": [
+        "나는 서울에서 부산으로 갔어."
+      ],
+      "input": "거기는 어디야?",
+      "mode": "fault",
+      "fault": "clarify-rule",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "scope-mismatch"
+    },
+    {
+      "id": "p1-normal-detail",
+      "prelude": [
+        "나는 어제 도서관에서 책을 읽었어."
+      ],
+      "input": "그 책은 뭐야?",
+      "mode": "normal",
+      "expectedStatus": "unknown",
+      "expectedAction": "clarify",
+      "expectedDisposition": "clarify",
+      "expectedRule": "context.ask-detail"
+    },
+    {
+      "id": "p1-detail-clarify-text",
+      "prelude": [
+        "나는 어제 도서관에서 책을 읽었어."
+      ],
+      "input": "그 책은 뭐야?",
+      "mode": "fault",
+      "fault": "clarify-text",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-detail-clarify-flags",
+      "prelude": [
+        "나는 어제 도서관에서 책을 읽었어."
+      ],
+      "input": "그 책은 뭐야?",
+      "mode": "fault",
+      "fault": "clarify-flags",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-detail-clarify-id",
+      "prelude": [
+        "나는 어제 도서관에서 책을 읽었어."
+      ],
+      "input": "그 책은 뭐야?",
+      "mode": "fault",
+      "fault": "clarify-id",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    },
+    {
+      "id": "p1-detail-clarify-order",
+      "prelude": [
+        "나는 어제 도서관에서 책을 읽었어."
+      ],
+      "input": "그 책은 뭐야?",
+      "mode": "fault",
+      "fault": "clarify-order",
+      "expectedAction": "withhold",
+      "expectedDisposition": "abstain",
+      "expectedIssue": "claim-mismatch"
+    }
+  ]
+}

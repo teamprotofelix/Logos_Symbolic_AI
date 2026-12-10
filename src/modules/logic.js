@@ -25,9 +25,14 @@ function naturalQuery(input){
  if(!a||(!nodes.has(a)&&!nodes.has(b)))return null;
  return {subject:a,object:b,predicateId:'is_a',polarity};
 }
+export function logicQuery(input){return isExplicitReasoning(input)?parseReasoningCommand(input):naturalQuery(input);}
 export function logicRule(input){
- const explicit=isExplicitReasoning(input),q=explicit?parseReasoningCommand(input):naturalQuery(input);if(!q)return null;
+ const q=logicQuery(input);if(!q)return null;
  const r=q.error?{status:'unknown',reason:q.error,proof:null,proofVerified:false,candidates:[]}:reasoningByAliases(q);
+ return logicResponse(input,q,r);
+}
+export function logicResponse(input,q,r){
+ const explicit=isExplicitReasoning(input);
  const p=r.proof,status=r.status,positive=p?.positiveProof,negative=p?.negativeProof;
  const chosen=p?.query?.polarity==='negative'?(status==='supported'?negative:positive):(status==='supported'?positive:negative);
  const path=reasoningPath(chosen,publicReasoningSnapshot);

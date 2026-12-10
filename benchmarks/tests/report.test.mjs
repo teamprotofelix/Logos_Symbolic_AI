@@ -48,8 +48,8 @@ test('untrusted metadata is retained as bounded data, not executed',()=>{
 });
 test('app, registry, templates and generated assets use coordinated version and CSP',()=>{
  const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');const pkg=JSON.parse(read('package.json'));
- assert.equal(pkg.version,'0.2.3');assert.ok(read('src/modules/registry.js').includes("export const release='0.2.3'"));
- for(const p of ['index.template.html','index.html']){const html=read(p);assert.match(html,/V0\.2\.3 \/ GENESIS/);assert.match(html,/GENESIS 0\.2\.3/);assert.match(html,/id="evaluationPanel"/);}
+ assert.equal(pkg.version,'0.2.4');assert.ok(read('src/modules/registry.js').includes("export const release='0.2.4'"));
+ for(const p of ['index.template.html','index.html']){const html=read(p);assert.match(html,/V0\.2\.4 \/ GENESIS/);assert.match(html,/GENESIS 0\.2\.4/);assert.match(html,/id="evaluationPanel"/);}
  for(const p of ['index.html','benchmarks/dashboard.html']){const html=read(p);const js=html.match(/<script>([\s\S]*?)<\/script>/)[1],css=html.match(/<style>([\s\S]*?)<\/style>/)[1];for(const content of [js,css])assert.ok(html.includes('sha256-'+createHash('sha256').update(content).digest('base64')));assert.match(html,/connect-src 'none'/);}
  const panel=read('src/ui/evaluation-panel.js');assert.doesNotMatch(panel,/\.innerHTML|\.outerHTML|insertAdjacentHTML|\beval\(|new Function|\bfetch\(|XMLHttpRequest|localStorage|sessionStorage/);
 });
@@ -67,7 +67,7 @@ function mockPanel(){
 }
 test('Growth controller displays validated report, uses filter and clears stale data on failure',async()=>{
  const {by,select}=mockPanel();assert.equal(by('evaluationResults').hidden,true);
- await select(JSON.stringify(report()));assert.equal(by('evaluationResults').hidden,false);assert.match(by('evaluationGate').textContent,/통과/);assert.equal(by('evaluationCases').children.length,5);assert.equal(by('evaluationMetrics').children.length,14);
+ await select(JSON.stringify(report()));assert.equal(by('evaluationResults').hidden,false);assert.match(by('evaluationGate').textContent,/통과/);assert.equal(by('evaluationCases').children.length,5);assert.equal(by('evaluationMetrics').children.length,16);
  by('evaluationCategory').value='memory';by('evaluationCategory').handlers.change();assert.equal(by('evaluationCases').children.length,1);
  await select('{broken');assert.equal(by('evaluationResults').hidden,true);assert.equal(by('evaluationMeta').children.length,0);assert.match(by('evaluationStatus').textContent,/손상된/);
 });
@@ -79,3 +79,5 @@ test('Growth controller ignores a late file read after replacement or clear',asy
 test('Growth controller renders prior version and honest failed reports without persisting them',async()=>{
  const {by,select}=mockPanel(),bad=clone(rows);Object.assign(bad.at(-1),{disposition:'answer',passed:false,wrongCertainty:true});const r=report(bad);r.candidate.release='0.2.0';await select(JSON.stringify(r));assert.match(by('evaluationGate').textContent,/실패/);assert.match(by('evaluationVersionNote').textContent,/과거 또는 다른/);by('evaluationFilter').value='regressions';by('evaluationFilter').handlers.change();assert.equal(by('evaluationCases').children.length,1);assert.match(by('evaluationCases').children[0].children[0].textContent,/abstention-035/);by('evaluationClear').handlers.click();assert.equal(by('evaluationResults').hidden,true);
 });
+
+test('false assertion and false abstention have distinct denominators and exclude errors from numerators',()=>{const rs=[{...rows[0],expectedDisposition:'answer',disposition:'abstain'},{...rows[1],expectedDisposition:'answer',disposition:'error'},{...rows[4],expectedDisposition:'abstain',disposition:'answer'}];const v=displaySummary(rs);assert.deepEqual(v.falseAssertion,{n:1,d:1});assert.deepEqual(v.falseAbstention,{n:1,d:2});assert.deepEqual(displaySummary([]).falseAbstention,{n:0,d:0});});
