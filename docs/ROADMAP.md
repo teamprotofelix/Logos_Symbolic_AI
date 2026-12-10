@@ -102,3 +102,7 @@ PR #15 merged at `4ff14a2bd945db7a04a58627c5e1f4d8b6870c66` on 2026-12-10 after 
 ## Actual PR #17 / v0.2.6 candidate — Collaborative Knowledge Governance
 
 PR #16 merged at `074b74082c719ace17ddf653dec6266c53eef714` on 2026-12-10. PR #17 adds bounded offline contribution review, digest-bound revisions and declared decisions, typed tests and pack/portfolio conflicts, governance lab and CLI, exact-byte release inventory and repository templates/policy. No authenticated approval or automatic application. See [governance](GOVERNANCE.md) and [candidate verification](PR_V026.md). Next intended milestone: Hypothesis & Concept Composition (v0.3.0).
+
+## Actual PR #18 / v0.3.0 candidate — Hypothesis & Concept Composition
+
+PR #17 merged at `c839a606a6590c8630ee85f90601499c82a5f540`. PR #18 introduces typed public-pack classification composition, bounded deterministic analogy search, source/opposition proof replay, local novelty and session-only review/export with learning/governance handoff. The current catalog only exposes classification relations; functional/physical design and measurements are not inferred. See [contract](CREATIVITY_INTELLIGENCE.md) and [verification](PR_V030.md). Next: Planning, Simulation & Experiment Lab (v0.3.1).

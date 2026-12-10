@@ -720,6 +720,7 @@ def learning_gate(page, passed, ask):
     assert page.evaluate(storage)==before, 'new chat changed storage'
     passed('learning: anonymous grouping, redaction, edit invalidation, explicit approval, selected JSON/Markdown export, inert input, no storage writes and reset')
     governance_gate(page, passed, pkg)
+    hypothesis_gate(page, passed)
 
 def governance_gate(page, passed, pkg):
     page.locator('#tab-governance').click()
@@ -771,6 +772,49 @@ def governance_gate(page, passed, pkg):
     expect(page.locator('#govReport')).to_have_value('')
     assert page.evaluate(storage)==before, 'governance reset changed storage'
     passed('governance: actual learning import, declared AI/human review separation, two human records, consent export, tamper rejection, storage isolation and reset')
+
+def hypothesis_gate(page, passed):
+    page.locator('#tab-hypothesis').click()
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before=page.evaluate(storage)
+    page.locator('#hypDate').fill('2026-12-10')
+    page.locator('#hypPredicate').select_option('instance_of')
+    page.locator('#hypSource').select_option('astronomy.jupiter')
+    page.locator('#hypTarget').select_option('astronomy.earth')
+    page.locator('#hypGenerate').click()
+    expect(page.locator('#hypStatus')).to_contain_text('verified-structure-only')
+    expect(page.locator('#hypList button')).to_have_count(1)
+    page.locator('#hypList button').click()
+    data=json.loads(page.get_by_label('선택 가설 JSON').input_value())
+    assert data['relation']['object']=='astronomy.gasgiant' and not data['confirmed'] and data['status']=='unverified'
+    expect(page.locator('#hypExport')).to_be_disabled()
+    page.locator('#hypDecision').select_option('review-approved')
+    page.locator('#hypReviewConsent').check()
+    page.locator('#hypReview').click()
+    expect(page.locator('#hypList button')).to_contain_text('검토 승인')
+    page.locator('#hypExportConsent').check()
+    with page.expect_download() as result:
+        page.locator('#hypExport').click()
+    exported=json.loads(Path(result.value.path()).read_text(encoding='utf-8'))
+    assert exported['kind']=='hypothesis-review-only' and not exported['confirmed'] and not exported['review']['automaticApply']
+    expect(page.locator('#hypExport')).to_be_disabled()
+    page.locator('#hypGenerate').click()
+    expect(page.locator('#hypStatus')).to_contain_text('세션 중복 1개')
+    page.locator('#hypList button').click()
+    page.locator('#hypLearning').click()
+    expect(page.locator('#learning')).to_be_visible()
+    assert 'astronomy.gasgiant' in page.locator('#learningExample').input_value()
+    expect(page.locator('#learningApprove')).to_be_disabled()
+    page.locator('#tab-hypothesis').click()
+    assert page.evaluate(storage)==before, 'hypothesis actions mutated storage'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'hypothesis horizontal overflow'
+    page.locator('#newChat').click()
+    page.locator('#tab-hypothesis').click()
+    expect(page.locator('#hypList button')).to_have_count(0)
+    expect(page.locator('#hypReview')).to_be_disabled()
+    expect(page.locator('#hypExport')).to_be_disabled()
+    assert page.evaluate(storage)==before, 'hypothesis reset changed storage'
+    passed('creativity: public typed hypothesis, verified-only structure, separate approval and export, duplicates, learning bridge and session reset')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

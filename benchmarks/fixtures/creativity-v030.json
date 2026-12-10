@@ -1,0 +1,501 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "creativity-v030",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "referenceDate": "2026-12-10",
+  "cases": [
+    {
+      "id": "jupiter-earth",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "jupiter-mars",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.mars",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "jupiter-mercury",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.mercury",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "jupiter-venus",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.venus",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "jupiter-neptune",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.neptune",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "jupiter-uranus",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.uranus",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "jupiter-saturn",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.saturn",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "jupiter-pluto",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.pluto",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "jupiter-sun",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.sun",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "jupiter-ceres",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.ceres",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "earth-jupiter",
+      "request": {
+        "source": "astronomy.earth",
+        "target": "astronomy.jupiter",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.terrestrial",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "earth-mars",
+      "request": {
+        "source": "astronomy.earth",
+        "target": "astronomy.mars",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "neptune-venus",
+      "request": {
+        "source": "astronomy.neptune",
+        "target": "astronomy.venus",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.icegiant",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "bst-array",
+      "request": {
+        "source": "computing.bst",
+        "target": "computing.array",
+        "predicate": "is_a",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "computing.tree",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "bst-list",
+      "request": {
+        "source": "computing.bst",
+        "target": "computing.list",
+        "predicate": "is_a",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "computing.tree",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "array-list",
+      "request": {
+        "source": "computing.array",
+        "target": "computing.list",
+        "predicate": "is_a",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "queue-stack",
+      "request": {
+        "source": "computing.queue",
+        "target": "computing.stack",
+        "predicate": "is_a",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "binary-linear",
+      "request": {
+        "source": "computing.binarysearch",
+        "target": "computing.linear",
+        "predicate": "is_a",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "ampere-newton",
+      "request": {
+        "source": "measurement.ampere",
+        "target": "measurement.newton",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "measurement.base",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "watt-meter",
+      "request": {
+        "source": "measurement.watt",
+        "target": "measurement.meter",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "measurement.derived",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "ampere-meter",
+      "request": {
+        "source": "measurement.ampere",
+        "target": "measurement.meter",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "meter-kilo",
+      "request": {
+        "source": "measurement.meter",
+        "target": "measurement.kilo",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "cross-pack",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "measurement.ampere",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": []
+    },
+    {
+      "id": "wrong-type",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.planet",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "type-mismatch"
+    },
+    {
+      "id": "wrong-predicate",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "causes",
+        "purpose": "classification"
+      },
+      "expected": "unsupported-purpose-or-relation"
+    },
+    {
+      "id": "same-id",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.jupiter",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "distinct-concepts-required"
+    },
+    {
+      "id": "missing",
+      "request": {
+        "source": "astronomy.unknown",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "inactive-or-unknown-concept"
+    },
+    {
+      "id": "disabled",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "inactive-or-unknown-concept",
+      "options": {
+        "enabled": [
+          "computing"
+        ]
+      }
+    },
+    {
+      "id": "inactive",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "inactive-or-unknown-concept",
+      "options": {
+        "asOf": "2020-01-01"
+      }
+    },
+    {
+      "id": "step-limit",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "step-limit",
+      "options": {
+        "limits": {
+          "maxSteps": 1
+        }
+      }
+    },
+    {
+      "id": "depth-limit",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "depth-limit",
+      "options": {
+        "limits": {
+          "maxDepth": 1
+        }
+      }
+    },
+    {
+      "id": "invalid-budget",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": "invalid-budget",
+      "options": {
+        "limits": {
+          "maxDepth": 100
+        }
+      }
+    },
+    {
+      "id": "target-refuted",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "refuted"
+        }
+      ],
+      "synthetic": [
+        [
+          "astronomy.earth",
+          "astronomy.gasgiant",
+          "negative"
+        ]
+      ]
+    },
+    {
+      "id": "target-conflict",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "conflict"
+        }
+      ],
+      "synthetic": [
+        [
+          "astronomy.earth",
+          "astronomy.gasgiant",
+          "negative"
+        ],
+        [
+          "astronomy.earth",
+          "astronomy.gasgiant",
+          "positive"
+        ]
+      ]
+    },
+    {
+      "id": "source-conflict",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [],
+      "synthetic": [
+        [
+          "astronomy.jupiter",
+          "astronomy.gasgiant",
+          "negative"
+        ]
+      ]
+    },
+    {
+      "id": "peer-negative",
+      "request": {
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth",
+        "predicate": "instance_of",
+        "purpose": "classification"
+      },
+      "expected": [
+        {
+          "object": "astronomy.gasgiant",
+          "status": "unverified"
+        }
+      ],
+      "synthetic": [
+        [
+          "astronomy.mars",
+          "astronomy.gasgiant",
+          "negative"
+        ]
+      ],
+      "expectedCounterexamples": 1
+    }
+  ]
+}

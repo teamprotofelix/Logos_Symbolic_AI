@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.2.6 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.3.0 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -141,3 +141,6 @@ Ask `지식팩: 가상개념` or `단어: 미등록가상표제어`, then open *
 ## Collaborative Knowledge Governance / v0.2.6
 
 The offline **협업** lab and CLI validate sealed contribution JSON, exact local dependency versions, source declarations, typed tests, duplicate/conflicting targets, and declared review history. They never install contributed data or execute submitted code. Two distinct declared human approvals produce only `review-ready`, not identity verification or merge permission. Review the exact repository diff with authenticated maintainers. See [governance policy](docs/GOVERNANCE.md), [synthetic example](governance/examples/benchmark-contribution.json), and [PR verification](docs/PR_V026.md). After reviewed source changes: `npm run build`, `npm run manifest:write`, `npm test`, `npm run test:evaluation`, `npm run check`.
+
+## Hypothesis & Concept Composition / v0.3.0
+Open **창조** to select two public concepts (or a bounded set), a typed relation, date and structured purpose. LOGOS proposes unverified classification transfers from replay-verified shared classes and source relationships. It filters registered duplicate relations, marks explicit opposition/conflicts, shows counterexamples and differences, and audits the complete bounded search. Hypotheses are never facts or physical experimental results. All review decisions are session-only; an individually reviewed hypothesis can be exported with separate consent. A public learning-draft handoff is optional, with separate approval and governance review. No automatic promotion or code/GitHub changes. See [contract](docs/CREATIVITY_INTELLIGENCE.md), [verification](docs/PR_V030.md), and `npm run benchmark:creativity`.
