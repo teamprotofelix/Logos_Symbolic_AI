@@ -1,0 +1,37 @@
+name: Reviewable knowledge or rule contribution
+description: Propose a public-data, rule, or benchmark improvement; no automatic adoption.
+title: "[Contribution] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use public/synthetic examples only. Never include personal memory, secrets or full conversations. Automated validation is not authorization."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Contribution type
+      options: [Learning, Knowledge pack, Rule, Benchmark, Correction or retirement]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Source, locator, declared license and verification limits
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Expected behavior, impact, counterexamples and rollback
+    validations:
+      required: true
+  - type: textarea
+    id: review
+    attributes:
+      label: Local governance report and independent review needed
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public-data review
+      options:
+        - label: I checked the selected text for private data and rights restrictions.
+          required: true

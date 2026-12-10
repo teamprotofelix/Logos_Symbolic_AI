@@ -103,3 +103,7 @@ The fixed 200-case fixture, report schema 1.0 and baseline/candidate gate are un
 ### Learning proposal regression gate (v0.2.5)
 
 `npm run benchmark:learning -- --out PATH` uses a SHA-256 pinned 40-case developer-authored fixture (22 actual Engine observation cases, 18 proposal review cases). The independent fixed 200-row evaluation, 68 meta cases, knowledge, reasoning and context fixtures are unchanged. Report counts include observed category grouping, explicit consent/expiry, unsafe examples, duplicate/conflicting hypotheses, tested leak detection and unexpected memory writes. Zero detected leaks in these synthetic tests is not a guarantee of anonymization. Manual example accuracy, independent evaluation, hidden holdout and broader privacy review remain external developer responsibilities.
+
+### Collaborative governance regression gate (v0.2.6)
+
+`npm run benchmark:governance -- --out /tmp/governance-report.json` evaluates 45 pinned developer-authored cases on real local validators. `npm test` includes this gate, declared review/revision, portfolio, manifest tamper and rollback tests. `npm run check` additionally validates the exact release manifest. These counts are not proof of external source accuracy, reviewer authentication, or independent evaluation. Existing fixed datasets remain unchanged.

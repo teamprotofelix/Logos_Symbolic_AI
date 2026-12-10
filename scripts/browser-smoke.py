@@ -719,6 +719,58 @@ def learning_gate(page, passed, ask):
     expect(page.locator('#learningApprovedPreview')).to_have_value('')
     assert page.evaluate(storage)==before, 'new chat changed storage'
     passed('learning: anonymous grouping, redaction, edit invalidation, explicit approval, selected JSON/Markdown export, inert input, no storage writes and reset')
+    governance_gate(page, passed, pkg)
+
+def governance_gate(page, passed, pkg):
+    page.locator('#tab-governance').click()
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before=page.evaluate(storage)
+    page.locator('#govDate').fill('2026-12-10')
+    page.locator('#govInput').fill(json.dumps(pkg,ensure_ascii=False))
+    page.locator('#govId').fill('synthetic-learning')
+    page.locator('#govActor').fill('author-a')
+    page.locator('#govRole').select_option('ai')
+    page.locator('#govLearning').click()
+    expect(page.locator('#govStatus')).to_contain_text('human-review-required')
+    initial=json.loads(page.locator('#govInput').input_value())
+    assert initial['revisions'][0]['body']['kind']=='learning'
+    expect(page.locator('#govExport')).to_be_disabled()
+    page.locator('#govActor').fill('reviewer-a')
+    page.locator('#govRole').select_option('ai')
+    page.locator('#govDecision').select_option('approve')
+    page.locator('#govNote').fill('Synthetic review only')
+    page.locator('#govChecks').check()
+    page.locator('#govReview').click()
+    expect(page.locator('#govStatus')).to_contain_text('human-approval-required')
+    assert json.loads(page.locator('#govInput').input_value())==initial
+    page.locator('#govRole').select_option('human')
+    page.locator('#govReview').click()
+    expect(page.locator('#govStatus')).to_contain_text('human-review-required')
+    page.locator('#govActor').fill('reviewer-b')
+    page.locator('#govChecks').check()
+    page.locator('#govReview').click()
+    expect(page.locator('#govStatus')).to_contain_text('review-ready')
+    report=json.loads(page.locator('#govReport').input_value())
+    assert report['reviews']['approvals']==2 and not report['authenticated'] and not report['mergeAuthorized'] and not report['automaticApply']
+    page.locator('#govConsent').check()
+    with page.expect_download() as result:
+        page.locator('#govExport').click()
+    review=json.loads(Path(result.value.path()).read_text(encoding='utf-8'))
+    assert len(review['revisions'][0]['reviews'])==2
+    expect(page.locator('#govExport')).to_be_disabled()
+    review['revisions'][0]['body']['reason']='Modified'
+    page.locator('#govInput').fill(json.dumps(review,ensure_ascii=False))
+    page.locator('#govValidate').click()
+    expect(page.locator('#govStatus')).to_contain_text('body-digest')
+    expect(page.locator('#govExport')).to_be_disabled()
+    assert page.evaluate(storage)==before, 'governance changed storage'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'governance horizontal overflow'
+    page.locator('#newChat').click()
+    page.locator('#tab-governance').click()
+    expect(page.locator('#govInput')).to_have_value('')
+    expect(page.locator('#govReport')).to_have_value('')
+    assert page.evaluate(storage)==before, 'governance reset changed storage'
+    passed('governance: actual learning import, declared AI/human review separation, two human records, consent export, tamper rejection, storage isolation and reset')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

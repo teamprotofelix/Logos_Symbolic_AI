@@ -1,0 +1,78 @@
+{
+  "revisions": [
+    {
+      "body": {
+        "author": {
+          "id": "author-a",
+          "role": "ai"
+        },
+        "base": {
+          "catalogSha256": "c3ca0aee3e8fcbccdc71396822ec97532dc31748df7c1ca7c86fec1ae8397271",
+          "release": "0.2.6"
+        },
+        "dependencies": [
+          {
+            "id": "pack.astronomy",
+            "sha256": "2afaf287b82739cddb19708c896eab3b6ab5540a2e8b2e073e554bfe617c4295",
+            "version": "1.0.0"
+          },
+          {
+            "id": "pack.computing",
+            "sha256": "a7a392858a15f5433fbbacff66c260f9be321cc71395e4265ef433a8ed74b6bf",
+            "version": "1.0.0"
+          },
+          {
+            "id": "pack.measurement",
+            "sha256": "1176235e95b4ee8bc649a716dffdf9e1db49f354e56b3f631b40b73ab22a2a0d",
+            "version": "1.0.0"
+          },
+          {
+            "id": "public-graph",
+            "sha256": "fbb15ccba2ffa890f2c85bb9c1b2995569a9d7ce4470ed7c1130bfea3c6c06b4",
+            "version": "public-v019"
+          },
+          {
+            "id": "reasoning-rules",
+            "sha256": "513ae972782914dc76eb722092d07dc9ed2aa964511516d0e6ca4c3358f48e69",
+            "version": "1.0.0"
+          }
+        ],
+        "id": "sample-contribution",
+        "impact": [
+          "Review-only benchmark proposal"
+        ],
+        "kind": "benchmark",
+        "payload": {
+          "operation": "add",
+          "suite": "typed-proof-regression"
+        },
+        "previousRevision": null,
+        "reason": "Synthetic public regression example",
+        "reviewDate": "2026-12-10",
+        "revision": 1,
+        "rollback": "Discard candidate; restore the prior reviewed Git revision",
+        "schemaVersion": "1.0",
+        "source": {
+          "license": "unverified",
+          "locator": "Developer test example",
+          "title": "Synthetic regression case",
+          "url": null,
+          "verification": "unverified"
+        },
+        "tests": [
+          {
+            "dataset": "public",
+            "expected": "supported",
+            "id": "case-whale",
+            "object": "동물",
+            "polarity": "positive",
+            "predicate": "is_a",
+            "subject": "고래"
+          }
+        ]
+      },
+      "bodySha256": "3d156b85cfd397c777679c370baff8a41eb2b9168b8a264a73ea4dc44585cf6e",
+      "reviews": []
+    }
+  ]
+}

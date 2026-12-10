@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "governance-v026",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "cases": [
+    {
+      "id": "benchmark-valid",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "rule-valid",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "unknown-preserved",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "wrong-expected",
+      "expected": "blocked"
+    },
+    {
+      "id": "duplicate-test-id",
+      "expected": "duplicate-test-id"
+    },
+    {
+      "id": "duplicate-test-target",
+      "expected": "duplicate-test-target"
+    },
+    {
+      "id": "learning-import",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "learning-raw-chat",
+      "expected": "invalid-fields"
+    },
+    {
+      "id": "learning-fake-fact",
+      "expected": "learning-hypothesis"
+    },
+    {
+      "id": "learning-misleading-count",
+      "expected": "learning-frequency"
+    },
+    {
+      "id": "body-tamper",
+      "expected": "body-digest"
+    },
+    {
+      "id": "stale-base",
+      "expected": "stale-base"
+    },
+    {
+      "id": "stale-dependency",
+      "expected": "dependency-mismatch"
+    },
+    {
+      "id": "missing-dependency",
+      "expected": "dependency-required"
+    },
+    {
+      "id": "unsafe-reason",
+      "expected": "unsafe-text"
+    },
+    {
+      "id": "unsafe-email",
+      "expected": "unsafe-text"
+    },
+    {
+      "id": "source-forged",
+      "expected": "source-declaration"
+    },
+    {
+      "id": "source-url",
+      "expected": "unsafe-text"
+    },
+    {
+      "id": "rule-code",
+      "expected": "invalid-fields"
+    },
+    {
+      "id": "rule-invalid-id",
+      "expected": "rule-id-operation"
+    },
+    {
+      "id": "ai-recommend",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "ai-approve",
+      "expected": "human-approval-required"
+    },
+    {
+      "id": "self-approve",
+      "expected": "self-review"
+    },
+    {
+      "id": "one-human",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "two-human",
+      "expected": "review-ready"
+    },
+    {
+      "id": "same-human-twice",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "incomplete-approval",
+      "expected": "human-approval-required"
+    },
+    {
+      "id": "role-change",
+      "expected": "reviewer-role-change"
+    },
+    {
+      "id": "objection",
+      "expected": "changes-required"
+    },
+    {
+      "id": "appeal",
+      "expected": "appealed"
+    },
+    {
+      "id": "withdrawal",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "review-tamper",
+      "expected": "review-chain"
+    },
+    {
+      "id": "revision-reset",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "revision-tamper",
+      "expected": "revision-chain"
+    },
+    {
+      "id": "portfolio-duplicate",
+      "expected": "portfolio-conflict"
+    },
+    {
+      "id": "portfolio-conflict",
+      "expected": "portfolio-conflict"
+    },
+    {
+      "id": "pack-valid",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "pack-version",
+      "expected": "pack-version-conflict"
+    },
+    {
+      "id": "pack-dangling",
+      "expected": "pack-pack-dangling-relation"
+    },
+    {
+      "id": "pack-rights",
+      "expected": "pack-pack-rights"
+    },
+    {
+      "id": "pack-source-mismatch",
+      "expected": "blocked"
+    },
+    {
+      "id": "pack-alias",
+      "expected": "blocked"
+    },
+    {
+      "id": "pack-opposite",
+      "expected": "blocked"
+    },
+    {
+      "id": "pack-retire",
+      "expected": "human-review-required"
+    },
+    {
+      "id": "proto-json",
+      "expected": "invalid-json-or-size"
+    }
+  ]
+}

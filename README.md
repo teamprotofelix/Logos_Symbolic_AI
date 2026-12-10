@@ -2,13 +2,13 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.2.5 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.2.6 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
 - GitHub Pages: ZIP 압축을 풀고 **내부 파일과 숨김 폴더(.github)**를 저장소 루트에 올린다. Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save. 실제 배포는 저장소 관리자가 수행한다. 모든 URL은 상대 경로를 사용한다.
 - Local: ZIP 전체를 압축 해제하고 `index.html`을 더블클릭한다. `index.html` 자체에 CSS와 JavaScript가 포함되어 있으므로 파일 간 스크립트 로딩이나 모듈 CORS 제한을 피하도록 설계했다. 브라우저 정책이 로컬 파일을 막는 경우 `python -m http.server 8000`을 이 디렉터리에서 실행하고 `http://localhost:8000`을 연다. `file://`에서 localStorage 유지 여부는 브라우저별로 다르다.
-- Developers: `src/`를 수정한 뒤 `npm run build`로 `dist/app.js`, `index.html`, `benchmarks/dashboard.html`을 재생성하고 함께 커밋한다. UI 변경은 `index.template.html`, `style.css`에서 한다. `npm run check`는 세 생성 파일이 최신인지 확인한다. Node.js는 개발/검사에만 필요하다.
+- Developers: `src/`를 수정한 뒤 `npm run build`로 `dist/app.js`, `index.html`, `benchmarks/dashboard.html`을 재생성하고 함께 커밋한다. UI 변경은 `index.template.html`, `style.css`에서 한다. `npm run manifest:write`로 검토된 릴리스 파일 목록과 SHA-256을 갱신한다. `npm run check`는 생성 파일 및 manifest를 검증한다. Node.js는 개발/검사에만 필요하다.
 - Tests: Node.js 20+에서 `npm test` and `npm run check`. 설치할 패키지 없음.
 
 상단 오른쪽 테마 메뉴에서 Light / Dark / System을 선택한다. 기본값은 System이며 저장이 허용되는 브라우저에서 선택을 유지한다.
@@ -137,3 +137,7 @@ Try `고래는 동물인가?`, `고래는 식물인가?`, `고래와 없는개�
 Ask `지식팩: 가상개념` or `단어: 미등록가상표제어`, then open **학습**. The learning observer groups bounded meta diagnostics by an anonymized template, never raw chat or personal memory. Enter a public/synthetic example and an unverified expectation, inspect privacy masking and registered coverage/conflicts, explicitly approve the preview, then separately select and consent to a single JSON or Markdown export. Approved drafts are session-only; a file download is the only new persistent copy. Old raw proposals remain viewable/deletable under Growth and are not bulk exported. No automatic learning, code changes, source verification, GitHub submission or network calls. See [contract](docs/LEARNING_INTELLIGENCE.md) and [verification](docs/PR_V025.md).
 
 `npm run benchmark:learning -- --out /tmp/learning-report.json` checks a fixed 40-case developer-authored dataset; `npm test` includes the gate.
+
+## Collaborative Knowledge Governance / v0.2.6
+
+The offline **협업** lab and CLI validate sealed contribution JSON, exact local dependency versions, source declarations, typed tests, duplicate/conflicting targets, and declared review history. They never install contributed data or execute submitted code. Two distinct declared human approvals produce only `review-ready`, not identity verification or merge permission. Review the exact repository diff with authenticated maintainers. See [governance policy](docs/GOVERNANCE.md), [synthetic example](governance/examples/benchmark-contribution.json), and [PR verification](docs/PR_V026.md). After reviewed source changes: `npm run build`, `npm run manifest:write`, `npm test`, `npm run test:evaluation`, `npm run check`.
