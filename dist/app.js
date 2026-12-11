@@ -7782,7 +7782,7 @@ function appendMessage(role, text, r, ticket) {
  if (role === 'ai') meta.append(el('span', 'msg-icon', '◈'));
  meta.append(el('span', '', role === 'ai' ? 'LOGOS-01 / '+(r?.confidence || 'rule').toUpperCase() : 'YOU'));
  msg.append(meta, el('div', 'bubble', text));
- if (r) {
+ if (r?.trace) {
   const tools = el('div', 'msg-tools');
   const b = el('button', '', '추론 근거');
   b.addEventListener('click', () => { trace(r); showTab('trace'); });

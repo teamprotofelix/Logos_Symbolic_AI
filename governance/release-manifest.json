@@ -176,8 +176,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 737826,
-      "sha256": "5ca2495fe6efb9ab69b037ba4997bb1f96567752627c861af112f3cc15f45755"
+      "bytes": 737833,
+      "sha256": "c4375bb7adc62265952cff5c659a07658daab5edb27aca3abcf9c2093aa6ffd1"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -366,8 +366,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 802930,
-      "sha256": "b07dd978aa4f6a7aa87125ad8285f4216b04ea65869fed00533827efe4126edc"
+      "bytes": 802937,
+      "sha256": "562455f2f3605bfe4edf2df6c8a4b7bfbbf1422a0ada380a41a1f1a1fc44a1da"
     },
     {
       "path": "index.template.html",
@@ -446,8 +446,8 @@
     },
     {
       "path": "scripts/browser-smoke.py",
-      "bytes": 86022,
-      "sha256": "f4fbed86ba5e9b10816b05c0f42ae18a1a48eb716e914295ee65a3074714bfa7"
+      "bytes": 86140,
+      "sha256": "9750589273846dc561bc0ef61c443b2e8e3f63100295073e9ccd728b193b0d26"
     },
     {
       "path": "scripts/build.mjs",
@@ -471,8 +471,8 @@
     },
     {
       "path": "src/app.js",
-      "bytes": 20543,
-      "sha256": "2be001f1b142199173bf731210d44151b39474d9456295b19905bd5aef76bb97"
+      "bytes": 20550,
+      "sha256": "8d7b4dc0bbf874acc6a7ee6ae4c8a2fcf8598fe661d123a40a2b4aa1ba25c771"
     },
     {
       "path": "src/context/dialogue.js",
@@ -1025,5 +1025,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "66499d0c4230ec152b2a909cbab97b8571891230a3c69ba6010bb68cf6f1c183"
+  "manifestSha256": "13fb15c12f81da74467b5536aafb0235fe01a8de1016d910306759f6caa34f2c"
 }

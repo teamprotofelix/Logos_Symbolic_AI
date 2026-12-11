@@ -1181,7 +1181,9 @@ def chat_recovery_gate(page, passed, ask):
     expect(question).to_be_empty()
     question.fill('2+3*2')
     question.press('Enter')
-    expect(page.locator('#messages .msg.ai').last).to_contain_text('질문을 다시 보내 주세요')
+    failed_reply = page.locator('#messages .msg.ai').last
+    expect(failed_reply).to_contain_text('질문을 다시 보내 주세요')
+    expect(failed_reply.get_by_role('button', name='추론 근거')).to_have_count(0)
     expect(page.locator('#chatForm')).to_have_attribute('aria-busy', 'false')
     expect(question).to_have_value('2+3*2')
     assert '8' in ask('2+3*2')
