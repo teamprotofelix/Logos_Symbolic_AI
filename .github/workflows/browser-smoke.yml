@@ -21,7 +21,19 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
-      - run: python scripts/browser-smoke.py --artifacts browser-smoke-results
+      - name: Run Chromium regression and focused repeats
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          args=()
+          if [ "$PR_NUMBER" = "21" ]; then
+            reference=b1a62f2b861e79207c0f2e907f9d4c656ac11701
+            git fetch --no-tags --depth=1 origin "$reference"
+            git show "$reference:index.html" > browser-reference.html
+            trap 'rm -f browser-reference.html' EXIT
+            args+=(--reference-html browser-reference.html)
+          fi
+          python scripts/browser-smoke.py --artifacts browser-smoke-results "${args[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 tag resolved 2026-12-10
         if: always()
         with:

@@ -1,4 +1,4 @@
-import {resolveEntity} from './graph.js';
+import {resolveEntity,validateSnapshot} from './graph.js';
 import {reasoningEntity} from './graph.js';
 import {safeReasoningData,reasoningFields} from './schema.js';
 import {generateSentence} from '../modules/korean-nlg.js';
@@ -9,6 +9,7 @@ export function reasoningByAliases(raw,snapshot=publicReasoningSnapshot,budget={
  let data;try{data=safeReasoningData(raw,{bytes:8192,items:32,depth:3});reasoningFields(data,['subject','object','predicateId'],['polarity','contextId','scope','at']);}catch{return {status:'unknown',reason:'invalid-query',proof:null,proofVerified:false,candidates:[]};}
  const {subject,object,predicateId,polarity='positive',contextId='public',scope='default',at=null}=data;
  if(typeof subject!=='string'||typeof object!=='string'||!safeAlias.test(subject)||!safeAlias.test(object))return {status:'unknown',reason:'invalid-alias',proof:null,proofVerified:false,candidates:[]};
+ const checked=validateSnapshot(snapshot);if(!checked.ok)return {status:'unknown',reason:checked.error+', '+checked.error,proof:null,proofVerified:false,candidates:[]};snapshot=checked.snapshot;
  const a=resolveEntity(subject,snapshot),b=resolveEntity(object,snapshot);
  if(a.status!=='resolved'||b.status!=='resolved')return {status:'unknown',reason:[a,b].filter(v=>v.status!=='resolved').map(v=>v.reason).join(', '),proof:null,proofVerified:false,candidates:[...new Set([...a.candidates,...b.candidates])]};
  const proof=prove({predicateId,typedArguments:[a.entity.id,b.entity.id],polarity,contextId,scope,at},snapshot,budget);
