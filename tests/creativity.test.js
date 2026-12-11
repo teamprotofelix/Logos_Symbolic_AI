@@ -31,6 +31,53 @@ test('creativity: stale underlying evidence blocks subsequent approval and expor
 test('creativity: fixed developer-authored benchmark gate',()=>{const r=runCreativityBenchmark();assert.equal(r.summary.gate,true,JSON.stringify(r.rows.filter(x=>!x.passed)));});
 test('creativity: returned UI copies cannot mutate canonical decisions or evidence',()=>{const s=new HypothesisSession(opts),r=s.generate(q),h=r.candidates[0],a=s.select(h.id);a.hypothesis.confirmed=true;a.hypothesis.relation.object='astronomy.star';r.candidates[0].status='supported';assert.equal(s.decide(a.ticket,'review-approved',true),true);const e=s.exportSelected(h.id,true);assert.equal(e.hypothesis.confirmed,false);assert.equal(e.hypothesis.relation.object,'astronomy.gasgiant');});
 test('creativity: date change clears prior approved scope and old tickets',()=>{const s=new HypothesisSession(opts),h=s.generate(q).candidates[0],a=s.select(h.id);assert.equal(s.decide(a.ticket,'review-approved',true),true);const r=s.generate(q,{asOf:'2026-12-11'});assert.equal(r.ok,true);assert.equal(s.view()[0].decision,'pending');assert.equal(s.select(h.id),null);assert.equal(s.exportSelected(h.id,true),null);});
+test('creativity: a failed date change removes old approvals and candidates',()=>{
+ const session=new HypothesisSession(opts);
+ const {id}=session.generate(q).candidates[0];
+ const {ticket}=session.select(id);
+ assert.equal(session.decide(ticket,'review-approved',true),true);
+
+ assert.equal(session.generate(q,{asOf:'2020-01-01'}).reason,'inactive-or-unknown-concept');
+ assert.deepEqual(session.view(),[]);
+ assert.equal(session.select(id),null);
+ assert.equal(session.exportSelected(id,true),null);
+ assert.equal(session.generate(q).candidates[0].id,id);
+ assert.equal(session.select(id).decision,'pending');
+ assert.equal(session.exportSelected(id,true),null);
+});
+test('creativity: a failed generation on the same date revokes approval',()=>{
+ const session=new HypothesisSession(opts);
+ const {id}=session.generate(q).candidates[0];
+ assert.equal(session.decide(session.select(id).ticket,'review-approved',true),true);
+ assert.equal(session.generate(q).sessionDuplicates.length,1);
+ assert.equal(session.select(id).decision,'review-approved');
+
+ assert.equal(session.generate({...q,target:q.source}).ok,false);
+ assert.equal(session.select(id).decision,'pending');
+ assert.equal(session.exportSelected(id,true),null);
+});
+for(const action of ['review','export']){
+ test(`creativity: failed ${action} replay revokes approval after evidence is restored`,()=>{
+  const packs=copy(bundledKnowledgePacks);
+  const astronomy=packs.find(pack=>pack.id==='astronomy');
+  const version=astronomy.version;
+  const session=new HypothesisSession({...opts,packs});
+  const {id}=session.generate(q).candidates[0];
+  assert.equal(session.decide(session.select(id).ticket,'review-approved',true),true);
+  const {ticket}=session.select(id);
+
+  astronomy.version='99.0.0';
+  if(action==='review')assert.equal(session.decide(ticket,'held',true),false);
+  else assert.equal(session.exportSelected(id,true),null);
+
+  astronomy.version=version;
+  assert.equal(session.decide(ticket,'review-approved',true),false);
+  assert.equal(session.select(id).decision,'pending');
+  assert.equal(session.exportSelected(id,true),null);
+  assert.equal(session.decide(session.select(id).ticket,'review-approved',true),true);
+  assert.ok(session.exportSelected(id,true));
+ });
+}
 test('creativity: actual UI controller consent, safe selection, learning handoff and reset (DOM adapter)',async()=>{
  const {initHypothesisLab}=await import('../src/ui/hypothesis-lab.js');
  class El{constructor(tag='div'){this.tag=tag;this.children=[];this.handlers={};this.value='';this.textContent='';this.checked=false;this.disabled=false;this.attrs={};}append(...x){this.children.push(...x);if(this.tag==='select'&&!this.value&&x[0]?.tag==='option')this.value=x[0].value;}replaceChildren(...x){this.children=x;if(this.tag==='select')this.value=x[0]?.value??'';}get options(){return this.children;}addEventListener(e,fn){this.handlers[e]=fn;}setAttribute(k,v){this.attrs[k]=v;}querySelector(){return this.approvalOption??(this.approvalOption=new El('option'));}}

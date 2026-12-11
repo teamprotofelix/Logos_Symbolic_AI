@@ -6885,18 +6885,37 @@ class HypothesisSession{
  reset(){this.#records.clear();this.#scope=null;this.invalidate();this.#serial++;}
  invalidate(){this.#selected=null;this.#ticket=null;}
  generate(raw,selection={}){
-  this.invalidate();const options={...this.#options,asOf:selection.asOf??this.#options.asOf??new Date().toISOString().slice(0,10)};
-  const report=generateHypotheses(raw,options);if(!report.ok)return report;const audit=auditHypotheses(report,raw,options);if(!audit.ok)return fail(audit.reason);
-  const scope=report.asOf+'|'+report.enabled.join(',')+'|'+report.snapshot;
-  if(this.#scope&&this.#scope!==scope)this.reset();this.#scope=scope;
-  const additions=report.candidates.filter(h=>!this.#records.has(key(h.relation.subject,h.relation.predicate,h.relation.object)));if(this.#records.size+additions.length>40)return fail('session-limit');
+  this.invalidate();
+  const asOf=selection.asOf??this.#options.asOf??new Date().toISOString().slice(0,10);
+  if(this.#scope&&this.#scope.asOf!==asOf)this.reset();
+
+  const options={...this.#options,asOf};
+  const report=generateHypotheses(raw,options);
+  if(!report.ok)return this.#failedGeneration(report);
+  const audit=auditHypotheses(report,raw,options);
+  if(!audit.ok)return this.#failedGeneration(fail(audit.reason));
+
+  const signature=report.enabled.join(',')+'|'+report.snapshot;
+  if(this.#scope&&this.#scope.signature!==signature)this.reset();
+  this.#scope={asOf,signature};
+  const additions=report.candidates.filter(h=>!this.#records.has(key(h.relation.subject,h.relation.predicate,h.relation.object)));
+  if(this.#records.size+additions.length>40)return this.#failedGeneration(fail('session-limit'));
   const seen=[];for(const h of report.candidates){const k=key(h.relation.subject,h.relation.predicate,h.relation.object);if(this.#records.has(k)){seen.push(h.id);continue;}this.#records.set(k,{h,report,options,decision:'pending'});}
   return {...clone(report),audit,sessionDuplicates:seen};
+ }
+ #failedGeneration(report){
+  for(const row of this.#records.values())if(row.decision==='review-approved')row.decision='pending';
+  return report;
  }
  view(){return [...this.#records.values()].map(x=>({hypothesis:clone(x.h),decision:x.decision}));}
  select(id){this.invalidate();const row=[...this.#records.values()].find(x=>x.h.id===id);if(!row)return null;this.#selected=row;this.#ticket='review-'+(++this.#serial);return {ticket:this.#ticket,hypothesis:clone(row.h),decision:row.decision};}
  decide(ticket,decision,consent){const row=this.#selected;if(!row||!this.#ticket||ticket!==this.#ticket||consent!==true||!['held','rejected','review-approved'].includes(decision))return false;this.#ticket=null;if(row.h.status!=='unverified'&&decision==='review-approved')return false;if(!this.#fresh(row))return false;row.decision=decision;return true;}
- #fresh(row){return auditHypotheses(row.report,row.report.request,row.options).ok;}
+ #fresh(row){
+  if(auditHypotheses(row.report,row.report.request,row.options).ok)return true;
+  if(row.decision==='review-approved')row.decision='pending';
+  this.invalidate();
+  return false;
+ }
  exportSelected(id,consent){const row=this.#selected;if(consent!==true||!row||row.h.id!==id||row.decision!=='review-approved'||!this.#fresh(row))return null;this.invalidate();return {schemaVersion:creativityVersion,kind:'hypothesis-review-only',confirmed:false,hypothesis:clone(row.h),review:{status:'review-approved',authenticated:false,automaticApply:false,publicSubmission:false,requiresIndependentEvidence:true}};}
 }
 return {HypothesisSession};
@@ -6921,9 +6940,9 @@ function initHypothesisLab(root,download,openLearning,openGovernance,session=new
  $('hypGenerate').addEventListener('click',()=>{clearSelection();const asOf=$('hypDate').value;const r=session.generate({source:$('hypSource').value,target:$('hypTarget').value,predicate:$('hypPredicate').value,purpose:$('hypPurpose').value},{asOf});$('hypStatus').textContent=r.ok?`${r.status} · 후보 ${r.candidates.length}개 · 세션 중복 ${r.sessionDuplicates.length}개 · 등록 중복 ${r.rejected.duplicate}개 · 반박 ${r.rejected.refuted}개 · 상충 ${r.rejected.conflict}개 · 검토 유보 ${r.rejected.noSharedClass+r.rejected.unverifiedPremise}개 · ${r.audit.status}`:`판단 유보 · ${r.reason}`;renderList();});
  $('hypDecision').addEventListener('change',()=>{$('hypReviewConsent').checked=false;$('hypReview').disabled=true;});
  $('hypReviewConsent').addEventListener('change',()=>{$('hypReview').disabled=!(selected&&$('hypReviewConsent').checked);});
- $('hypReview').addEventListener('click',()=>{if(!selected)return;const id=selected.hypothesis.id,ok=session.decide(selected.ticket,$('hypDecision').value,$('hypReviewConsent').checked);if(ok){renderList();select(id);$('hypStatus').textContent='검토 결정 기록 · 사실 또는 등록 승인 아님';}else{clearSelection();$('hypStatus').textContent='검토 실패 · 다시 생성하거나 선택하세요.';}});
+ $('hypReview').addEventListener('click',()=>{if(!selected)return;const id=selected.hypothesis.id,ok=session.decide(selected.ticket,$('hypDecision').value,$('hypReviewConsent').checked);if(ok){renderList();select(id);$('hypStatus').textContent='검토 결정 기록 · 사실 또는 등록 승인 아님';}else{clearSelection();renderList();$('hypStatus').textContent='검토 실패 · 다시 생성하거나 선택하세요.';}});
  $('hypExportConsent').addEventListener('change',()=>{$('hypExport').disabled=!(selected?.decision==='review-approved'&&$('hypExportConsent').checked);});
- $('hypExport').addEventListener('click',()=>{const p=selected&&session.exportSelected(selected.hypothesis.id,$('hypExportConsent').checked);clearSelection();if(p){download('logos-hypothesis-review.json',JSON.stringify(p,null,2)+'\n','application/json');$('hypStatus').textContent='선택 가설 검토 파일 생성 · 공개 등록 없음';}else $('hypStatus').textContent='내보내기 유보';});
+ $('hypExport').addEventListener('click',()=>{const p=selected&&session.exportSelected(selected.hypothesis.id,$('hypExportConsent').checked);clearSelection();if(p){download('logos-hypothesis-review.json',JSON.stringify(p,null,2)+'\n','application/json');$('hypStatus').textContent='선택 가설 검토 파일 생성 · 공개 등록 없음';}else{renderList();$('hypStatus').textContent='내보내기 유보';}});
  $('hypLearning').addEventListener('click',()=>{if(!selected)return;const h=selected.hypothesis;openLearning?.({example:`지식팩 논리: ${h.relation.subject} | ${h.relation.predicate} | ${h.relation.object}`,expected:'해당 분류의 공개 출처와 정의 조건, 반례를 별도로 검토한다. 미검증 가설을 공개 사실로 등록하지 않는다.'});});
  $('hypGovernance').addEventListener('click',()=>openGovernance?.());
  function reset(){session.reset();clearSelection();$('hypPredicate').value='instance_of';$('hypPurpose').value='classification';$('hypDate').value=currentKnowledgeCatalog().asOf;$('hypSource').value='';$('hypTarget').value='all';choices();$('hypStatus').textContent='새 세션 · 공개 지식 전용';renderList();}
@@ -7350,7 +7369,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":315};
+const buildMetrics={"testCount":317};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));
