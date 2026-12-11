@@ -722,6 +722,7 @@ def learning_gate(page, passed, ask):
     governance_gate(page, passed, pkg)
     hypothesis_gate(page, passed)
     experiment_gate(page, passed)
+    scale_gate(page, passed)
 
 def governance_gate(page, passed, pkg):
     page.locator('#tab-governance').click()
@@ -913,6 +914,34 @@ def experiment_gate(page, passed):
     expect(page.locator('#expExport')).to_be_disabled()
     assert page.evaluate(storage)==before, 'experiment reset modified storage'
     passed('experiment: exact simulation, graph, explicit user observation, separate export, model edit and constraint failure, reviewed hypothesis planning, revocation and reset')
+
+def scale_gate(page, passed):
+    page.locator('#tab-performance').click()
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before=page.evaluate(storage)
+    page.locator('#scaleSize').select_option('1000')
+    page.locator('#scaleRun').click()
+    expect(page.locator('#scaleStatus')).to_contain_text('120/120', timeout=30000)
+    report=json.loads(page.locator('#scaleReport').input_value())
+    assert report['propositions']==1000 and report['passed']==120 and not report['confirmed']
+    with page.expect_download() as result:
+        page.locator('#scaleExport').click()
+    exported=json.loads(Path(result.value.path()).read_text(encoding='utf-8'))
+    assert exported['kind']=='synthetic-performance-only' and len(exported['rows'])==120 and not exported['confirmed']
+    page.locator('#scaleSize').select_option('10000')
+    expect(page.locator('#scaleReport')).to_have_value('')
+    expect(page.locator('#scaleExport')).to_be_disabled()
+    page.locator('#scaleRun').click()
+    page.locator('#scaleCancel').click()
+    expect(page.locator('#scaleStatus')).to_contain_text('취소')
+    expect(page.locator('#scaleReport')).to_have_value('')
+    page.locator('#newChat').click()
+    page.locator('#tab-performance').click()
+    expect(page.locator('#scaleReport')).to_have_value('')
+    expect(page.locator('#scaleExport')).to_be_disabled()
+    assert page.evaluate(storage)==before, 'synthetic performance lab modified storage'
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'performance horizontal overflow'
+    passed('performance: synthetic graph, exact replay, export, cancellation, scope change and reset')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
