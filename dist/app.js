@@ -5318,8 +5318,9 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.2.6';
+const release='0.3.0';
 const modules=[
+ {id:'creativity',name:'Hypothesis & concept composition',description:'공개 타입 분류 유추·가설 재검증 및 검토 전용',version:'1.0.0',source:'src/creativity/hypotheses.js'},
  {id:'governance',name:'Collaborative knowledge governance',description:'기여 구조·해시·충돌·검토 이력 검증 (검토 전용)',version:'1.0.0',source:'src/governance/contribution.js'},
  {id:'learning',name:'Learning proposal intelligence',description:'메타인지 진단 기반 세션 유형 집계·익명화·검토 승인',version:'1.0.0',source:'src/learning/proposals.js'},
  {id:'meta',name:'Metacognition & verification',description:'응답 근거·증명 재실행·출처·생성 검증 및 판단 유보',version:'1.0.0',source:'src/meta/audit.js'},
@@ -5575,7 +5576,7 @@ class LearningSession{
   if(existing){const same=normalizeExample(existing.expectation.behavior)===normalizeExample(edited.expected)&&existing.expectation.judgment===draft.judgment;return fail(same?'duplicate-approved':'conflicting-proposal',{edited,redactions,registered});}
   if(this.approved.size>=40)return fail('approved-limit');
   const kind=draft.kind,k=learningKinds[kind],token=this.sessionId+'-preview-'+(++this.serial);
-  const pkg=deepFreezeReasoning({schemaVersion:'1.0',release:'0.2.6',kind,diagnostic:group?.issue??'manual-review',example:edited.example,expectation:{status:'hypothesis-unverified',behavior:edited.expected,judgment:draft.judgment},observation:{kind:group?'session-category-count':'manual-no-observation',behavior:group?'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.':'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.',count:group?.count??0,frequencyScope:'session-only; category count, not example frequency'},affectedModules:[...k.modules],evidence:{kind:'diagnostic-category-only',registeredCoverage:registered.known,registeredJudgment:registered.proofStatus,independentFactCheck:false},acceptanceTests:[...k.tests],risk:k.risk,priority:priority(kind,group?.count??0),source:{title:edited.source||null,license:draft.license,verified:false},review:{required:true,automaticApply:false,publicSubmission:false}});
+  const pkg=deepFreezeReasoning({schemaVersion:'1.0',release:'0.3.0',kind,diagnostic:group?.issue??'manual-review',example:edited.example,expectation:{status:'hypothesis-unverified',behavior:edited.expected,judgment:draft.judgment},observation:{kind:group?'session-category-count':'manual-no-observation',behavior:group?'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.':'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.',count:group?.count??0,frequencyScope:'session-only; category count, not example frequency'},affectedModules:[...k.modules],evidence:{kind:'diagnostic-category-only',registeredCoverage:registered.known,registeredJudgment:registered.proofStatus,independentFactCheck:false},acceptanceTests:[...k.tests],risk:k.risk,priority:priority(kind,group?.count??0),source:{title:edited.source||null,license:draft.license,verified:false},review:{required:true,automaticApply:false,publicSubmission:false}});
   this.pending={token,groupId:draft.groupId,package:pkg,expiresAt:+this.clock()+300000};return {ok:true,token,package:copy(pkg),edited,redactions};
  }
  approve(token,consent){this.prune();const p=this.pending;if(consent!==true||!p||p.token!==token||this.approved.size>=40)return null;const current=currentCheck(p.package.kind,p.package.example,p.package.expectation.judgment);if(current.block||current.known!==p.package.evidence.registeredCoverage||current.proofStatus!==p.package.evidence.registeredJudgment){this.invalidate();return null;}const id=this.sessionId+'-approved-'+(++this.serial);const record=deepFreezeReasoning({id,...copy(p.package),review:{...p.package.review,userApprovedExport:true}});this.approved.set(id,record);this.invalidate();return copy(record);}
@@ -6787,6 +6788,169 @@ function initLearningPanel(root,getSession,download,notify=()=>{}){
 return {initLearningPanel};
 })();
 
+// creativity/hypotheses.js
+__modules["creativity/hypotheses.js"] = (() => {
+const {createKnowledgeCatalog, bundledKnowledgePacks} = __modules["knowledge/catalog.js"];
+const {safeReasoningData, reasoningFields, reasoningFingerprint, deepFreezeReasoning} = __modules["reasoning/schema.js"];
+const {replayProof} = __modules["reasoning/proof.js"];
+const creativityVersion='1.0.0';
+const creativityRule='shared-class-transfer-v1';
+const creativityPurposes=Object.freeze({classification:'분류 관계 탐색',comparison:'개념 비교',knowledgeGap:'공개 지식의 공백 탐색'});
+const defaults=Object.freeze({maxDepth:6,maxSteps:3000,maxCandidates:8});
+const caps=Object.freeze({maxDepth:8,maxSteps:6000,maxCandidates:12});
+const sorted=xs=>[...xs].sort((a,b)=>a<b?-1:a>b?1:0);
+const fail=code=>({ok:false,status:'withheld',reason:code,candidates:[],complete:false,confirmed:false});
+const requireOK=(x,code)=>{if(!x)throw Error(code);};
+const key=(subject,predicate,object)=>[subject,predicate,object].join('|');
+function budget(raw={}){const b=safeReasoningData(raw,{bytes:1024,items:16,depth:2});reasoningFields(b,[],Object.keys(caps));const limits={...defaults,...b};for(const k of Object.keys(caps))requireOK(Number.isSafeInteger(limits[k])&&limits[k]>0&&limits[k]<=caps[k],'invalid-budget');let steps=0;return {limits,tick(){if(++steps>limits.maxSteps)throw Error('step-limit');},used:()=>steps};}
+function request(raw){const r=safeReasoningData(raw,{bytes:2048,items:20,depth:3});reasoningFields(r,['source','target','predicate','purpose']);requireOK(['is_a','instance_of'].includes(r.predicate)&&Object.hasOwn(creativityPurposes,r.purpose),'unsupported-purpose-or-relation');for(const x of [r.source,r.target])requireOK(typeof x==='string'&&/^[a-z][a-z0-9.-]{0,75}$/.test(x),'invalid-concept-id');requireOK(r.source!=='all'&&r.source!==r.target,'distinct-concepts-required');return r;}
+function summary(c,subject,predicate,object,b){b.tick();const result=c.reason(subject,predicate,object);requireOK(result.proofVerified&&result.proof?.complete&&replayProof(result.proof,c.snapshot).ok,'proof-incomplete');return {relation:{subject,predicate,object,polarity:'positive'},status:result.status,conflictDependent:result.proof.conflictDependent,proof:result.proof,sources:result.sources};}
+function sourceValid(r){return r.status==='supported'&&!r.conflictDependent&&r.sources.length>0;}
+// Closed input vocabulary: only active public pack IDs and two typed relations.
+// No user chat, memory, free text, executable rules, experimental instructions or network.
+function generateHypotheses(raw,{packs=bundledKnowledgePacks,asOf=new Date().toISOString().slice(0,10),enabled=null,limits={}}={}){
+ try{
+  const r=request(raw),b=budget(limits),c=createKnowledgeCatalog(packs,{asOf,enabled});
+  const source=c.get(r.source),target=r.target==='all'?null:c.get(r.target),kind=r.predicate==='is_a'?'class':'individual';
+  requireOK(source&& (r.target==='all'||target),'inactive-or-unknown-concept');requireOK(source.kind===kind&&(!target||target.kind===kind),'type-mismatch');
+  const adjacency=new Map(),negative=[];for(const p of c.snapshot.propositions){b.tick();if(p.polarity!=='positive'){negative.push(p);continue;}const [a,z]=p.typedArguments,k=a+'|'+p.predicateId;if(!adjacency.has(k))adjacency.set(k,[]);adjacency.get(k).push(z);}
+  function ancestors(id,predicate){const result=new Map(),queue=[{id,depth:0}],seen=new Set([id]);for(let i=0;i<queue.length;i++){const q=queue[i];for(const z of sorted(adjacency.get(q.id+'|'+(q.depth?'is_a':predicate))||[])){b.tick();if(seen.has(z))continue;requireOK(q.depth<b.limits.maxDepth,'depth-limit');seen.add(z);result.set(z,q.depth+1);queue.push({id:z,depth:q.depth+1});}}return result;}
+  const src=ancestors(source.id,r.predicate);const targets=target?[target]:c.list.filter(e=>e.kind===kind&&e.id!==source.id).sort((a,z)=>a.id<z.id?-1:a.id>z.id?1:0);
+  const candidates=[],rejected={noSharedClass:0,duplicate:0,refuted:0,conflict:0,unverifiedPremise:0},seen=new Set();let truncated=false;
+  outer:for(const t of targets){b.tick();const dst=ancestors(t.id,r.predicate),shared=sorted([...src.keys()].filter(x=>dst.has(x))).sort((a,z)=>src.get(a)+dst.get(a)-src.get(z)-dst.get(z));if(!shared.length){rejected.noSharedClass++;continue;}
+   let bridge=null;for(const common of shared){const left=summary(c,source.id,r.predicate,common,b),right=summary(c,t.id,r.predicate,common,b);if(sourceValid(left)&&sourceValid(right)){bridge={common,left,right};break;}}
+   if(!bridge){rejected.unverifiedPremise++;continue;}
+   for(const obj of sorted(src.keys())){if(obj===t.id||obj===source.id)continue;const id=key(t.id,r.predicate,obj);if(seen.has(id))continue;seen.add(id);
+    // Existing derived classifications are duplicates, not newly invented concepts.
+    const transferred=summary(c,source.id,r.predicate,obj,b);if(!sourceValid(transferred)){rejected.unverifiedPremise++;continue;}
+    const proposed=summary(c,t.id,r.predicate,obj,b);
+    if(proposed.status==='supported'&&!proposed.conflictDependent){rejected.duplicate++;continue;}
+    if(candidates.length>=b.limits.maxCandidates){truncated=true;break outer;}
+    const status=proposed.status==='conflict'||proposed.conflictDependent?'conflict':proposed.status==='refuted'?'refuted':'unverified';
+    if(status==='conflict')rejected.conflict++;if(status==='refuted')rejected.refuted++;
+    const classEntry=c.get(obj),commonEntry=c.get(bridge.common);
+    const premises=[bridge.left,bridge.right,transferred];
+    const relation={subject:t.id,predicate:r.predicate,object:obj,polarity:'positive'};
+    const version={schemaVersion:creativityVersion,rule:creativityRule,knowledge:c.snapshot.knowledgeVersion,reasoning:c.snapshot.ruleVersion,catalog:c.packFingerprint,snapshot:c.snapshot.snapshotId,asOf:c.asOf,packs:c.packInfo.filter(p=>p.enabled).map(p=>({id:p.id,version:p.version}))};
+    const differences=sorted([...dst.keys()].filter(x=>!src.has(x)));
+    const counterexamples=[];
+    if(proposed.proof.negativeProof)counterexamples.push({kind:'target-opposition',relation:{...relation,polarity:'negative'},sources:proposed.sources,proof:proposed.proof});
+    // An explicit negative witness on another member of the common class
+    // disproves the general transfer heuristic, not necessarily this target.
+    for(const p of negative){b.tick();if(p.predicateId!==r.predicate||p.typedArguments[1]!==obj||[source.id,t.id].includes(p.typedArguments[0]))continue;const peer=p.typedArguments[0];const peerBridge=summary(c,peer,r.predicate,bridge.common,b);if(!sourceValid(peerBridge))continue;const peerOpposition=summary(c,peer,r.predicate,obj,b);if(peerOpposition.proof.negativeProof)counterexamples.push({kind:'peer-counterexample',relation:{subject:peer,predicate:r.predicate,object:obj,polarity:'negative'},sources:peerOpposition.sources,proof:peerOpposition.proof,sharedClassProof:peerBridge});if(counterexamples.length>=4)break;}
+
+    const body={schemaVersion:creativityVersion,kind:'hypothesis-only',confirmed:false,purpose:r.purpose,relation,
+     combination:{source:{id:source.id,label:source.label,kind:source.kind},target:{id:t.id,label:t.label,kind:t.kind},sharedClass:{id:commonEntry.id,label:commonEntry.label},transferredClass:{id:classEntry.id,label:classEntry.label}},
+     mapping:{rule:creativityRule,original:transferred.relation,proposed:relation,shared:bridge.common,differences,limitation:'Shared classification is not a deductive implication; distinct subclass membership may be incompatible.'},
+     premises,supportSources:[...new Map([...premises.flatMap(p=>p.sources),source.source,t.source,classEntry.source,commonEntry.source].map(s=>[s.id,s])).values()].sort((a,z)=>a.id<z.id?-1:a.id>z.id?1:0),
+     targetCheck:proposed,counterexamples,
+     missingPremises:['Independent public evidence that the target satisfies the transferred class definition','Evidence that source/target subclass differences do not invalidate this transfer'],
+     expectedObservation:'A reviewed public classification source explicitly supports the target relation and its required defining criteria.',
+     verificationMethod:'Compare source and target class definitions in licensed public sources; verify defining criteria and replay positive and negative typed proofs. No physical experiment is proposed.',
+     falsificationCondition:'A reliable source contradicts the target classification or a necessary defining criterion fails.',
+     additionalKnowledge:['Target class definition and classification criteria','Independent source with explicit target classification or counterexample'],
+     consistency:status==='unverified'?'no-registered-witness-either-way':status,novelty:{scope:'active LOGOS catalog only; not patent novelty or world-first',status:status==='unverified'?'not-registered-or-proven':'opposing-evidence',duplicate:false},
+     uncertainty:'unverified-analogy; no probability or truth claim',status,versions:version,authority:{publicKnowledgeWrite:false,memoryWrite:false,automaticApply:false,mergeAuthorized:false}};
+    candidates.push(deepFreezeReasoning({...body,id:'h-'+reasoningFingerprint({relation,version}).slice(0,40),digest:reasoningFingerprint(body)}));
+   }
+  }
+  return deepFreezeReasoning({ok:true,status:truncated?'limited':candidates.length?'review-only':'withheld',reason:candidates.length?null:'no-new-compatible-relation',complete:!truncated,confirmed:false,request:r,asOf,snapshot:c.snapshot.snapshotId,enabled:c.packInfo.filter(p=>p.enabled).map(p=>p.id),limits:b.limits,steps:b.used(),rejected,candidates});
+ }catch(e){const code=String(e?.message??'invalid');return fail(/^[a-z0-9-]{1,70}$/.test(code)?code:'invalid');}
+}
+return {creativityVersion, creativityRule, creativityPurposes, generateHypotheses};
+})();
+
+// meta/hypothesis-audit.js
+__modules["meta/hypothesis-audit.js"] = (() => {
+const {safeReasoningData, canonicalReasoning} = __modules["reasoning/schema.js"];
+const {generateHypotheses} = __modules["creativity/hypotheses.js"];
+// Replay the complete bounded search from trusted public knowledge. Never trust
+// caller-supplied approval flags, digests, proof payloads or omission of candidates.
+function auditHypotheses(raw,requestValue,options={}){
+ try{const candidate=safeReasoningData(raw,{bytes:1500000,items:60000,depth:16});const expected=generateHypotheses(requestValue,options);if(!candidate.ok||!expected.ok||canonicalReasoning(candidate)!==canonicalReasoning(expected))return {ok:false,status:'withheld',reason:'hypothesis-replay-mismatch',confirmed:false};return {ok:true,status:'verified-structure-only',confirmed:false,count:expected.candidates.length};}catch{return {ok:false,status:'withheld',reason:'hypothesis-invalid',confirmed:false};}
+}
+return {auditHypotheses};
+})();
+
+// creativity/session.js
+__modules["creativity/session.js"] = (() => {
+const {generateHypotheses, creativityVersion} = __modules["creativity/hypotheses.js"];
+const {auditHypotheses} = __modules["meta/hypothesis-audit.js"];
+const key=(subject,predicate,object)=>[subject,predicate,object].join('|');
+const clone=x=>JSON.parse(JSON.stringify(x));
+const fail=reason=>({ok:false,status:'withheld',reason,candidates:[],complete:false,confirmed:false});
+class HypothesisSession{
+ #options;#records=new Map();#selected=null;#ticket=null;#serial=0;#scope=null;
+ constructor(options={}){this.#options={...options};this.reset();}
+ reset(){this.#records.clear();this.#scope=null;this.invalidate();this.#serial++;}
+ invalidate(){this.#selected=null;this.#ticket=null;}
+ generate(raw,selection={}){
+  this.invalidate();
+  const asOf=selection.asOf??this.#options.asOf??new Date().toISOString().slice(0,10);
+  if(this.#scope&&this.#scope.asOf!==asOf)this.reset();
+
+  const options={...this.#options,asOf};
+  const report=generateHypotheses(raw,options);
+  if(!report.ok)return this.#failedGeneration(report);
+  const audit=auditHypotheses(report,raw,options);
+  if(!audit.ok)return this.#failedGeneration(fail(audit.reason));
+
+  const signature=report.enabled.join(',')+'|'+report.snapshot;
+  if(this.#scope&&this.#scope.signature!==signature)this.reset();
+  this.#scope={asOf,signature};
+  const additions=report.candidates.filter(h=>!this.#records.has(key(h.relation.subject,h.relation.predicate,h.relation.object)));
+  if(this.#records.size+additions.length>40)return this.#failedGeneration(fail('session-limit'));
+  const seen=[];for(const h of report.candidates){const k=key(h.relation.subject,h.relation.predicate,h.relation.object);if(this.#records.has(k)){seen.push(h.id);continue;}this.#records.set(k,{h,report,options,decision:'pending'});}
+  return {...clone(report),audit,sessionDuplicates:seen};
+ }
+ #failedGeneration(report){
+  for(const row of this.#records.values())if(row.decision==='review-approved')row.decision='pending';
+  return report;
+ }
+ view(){return [...this.#records.values()].map(x=>({hypothesis:clone(x.h),decision:x.decision}));}
+ select(id){this.invalidate();const row=[...this.#records.values()].find(x=>x.h.id===id);if(!row)return null;this.#selected=row;this.#ticket='review-'+(++this.#serial);return {ticket:this.#ticket,hypothesis:clone(row.h),decision:row.decision};}
+ decide(ticket,decision,consent){const row=this.#selected;if(!row||!this.#ticket||ticket!==this.#ticket||consent!==true||!['held','rejected','review-approved'].includes(decision))return false;this.#ticket=null;if(row.h.status!=='unverified'&&decision==='review-approved')return false;if(!this.#fresh(row))return false;row.decision=decision;return true;}
+ #fresh(row){
+  if(auditHypotheses(row.report,row.report.request,row.options).ok)return true;
+  if(row.decision==='review-approved')row.decision='pending';
+  this.invalidate();
+  return false;
+ }
+ exportSelected(id,consent){const row=this.#selected;if(consent!==true||!row||row.h.id!==id||row.decision!=='review-approved'||!this.#fresh(row))return null;this.invalidate();return {schemaVersion:creativityVersion,kind:'hypothesis-review-only',confirmed:false,hypothesis:clone(row.h),review:{status:'review-approved',authenticated:false,automaticApply:false,publicSubmission:false,requiresIndependentEvidence:true}};}
+}
+return {HypothesisSession};
+})();
+
+// ui/hypothesis-lab.js
+__modules["ui/hypothesis-lab.js"] = (() => {
+const {HypothesisSession} = __modules["creativity/session.js"];
+const {currentKnowledgeCatalog, createKnowledgeCatalog} = __modules["knowledge/catalog.js"];
+const labels={pending:'미검토',held:'보류',rejected:'기각','review-approved':'검토 승인 (사실 아님)',unverified:'미검증 가설',refuted:'등록 반박',conflict:'등록 상충'};
+const predLabel={is_a:'하위 클래스',instance_of:'개체 분류'};
+function initHypothesisLab(root,download,openLearning,openGovernance,session=new HypothesisSession()){
+ const doc=root.ownerDocument,$=id=>root.querySelector('#'+id),make=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=String(text);return e;};let selected=null;
+ const fieldIds=['hypSource','hypTarget','hypPredicate','hypPurpose','hypDate'];
+ function clearSelection(){session.invalidate();selected=null;$('hypDetails').replaceChildren();$('hypReviewConsent').checked=false;$('hypExportConsent').checked=false;for(const id of ['hypReview','hypExport','hypLearning'])$(id).disabled=true;}
+ function selectedCatalog(){try{return createKnowledgeCatalog(undefined,{asOf:$('hypDate').value});}catch{return null;}}
+ function choices(){const cat=selectedCatalog(),kind=$('hypPredicate').value==='is_a'?'class':'individual',src=$('hypSource'),dst=$('hypTarget');const oldS=src.value,oldD=dst.value;src.replaceChildren();dst.replaceChildren();const add=(parent,value,label)=>{const o=make('option',label);o.value=value;parent.append(o);};add(src,'','개념 선택');add(dst,'all','호환 개념 탐색 (최대 8건)');for(const e of cat?.list.filter(e=>e.kind===kind)??[]){add(src,e.id,`${e.label} · ${e.id}`);add(dst,e.id,`${e.label} · ${e.id}`);}if([...src.options].some(o=>o.value===oldS))src.value=oldS;if([...dst.options].some(o=>o.value===oldD))dst.value=oldD;}
+ function line(parent,label,value){const p=make('p');p.append(make('strong',label+' · '),doc.createTextNode(String(value)));parent.append(p);}
+ function renderList(){const list=$('hypList');list.replaceChildren();for(const row of session.view()){const h=row.hypothesis,li=make('li'),btn=make('button',`${h.combination.target.label} → ${h.combination.transferredClass.label} · ${labels[h.status]} · ${labels[row.decision]}`);btn.type='button';btn.addEventListener('click',()=>select(h.id));li.append(btn);list.append(li);}if(!list.children.length)list.append(make('li','세션 가설 없음'));}
+ function select(id){clearSelection();const sel=session.select(id);if(!sel)return;selected=sel;const h=sel.hypothesis,d=$('hypDetails');line(d,'가설 (확정 아님)',`${h.combination.target.label} ${predLabel[h.relation.predicate]} ${h.combination.transferredClass.label}`);line(d,'조합',`${h.combination.source.label} + ${h.combination.target.label} / 공통 ${h.combination.sharedClass.label}`);line(d,'원본 / 대응',`${h.mapping.original.subject} → ${h.mapping.original.object} / ${h.mapping.proposed.subject} → ${h.mapping.proposed.object}`);line(d,'차이 및 한계',`${h.mapping.differences.join(', ')||'추가 등록 차이 없음 (동일성 증명 아님)'} · 공통 분류가 세부 분류를 보장하지 않습니다.`);line(d,'기준일/버전',h.versions.asOf+' / '+h.versions.rule);line(d,'상태',`${labels[h.status]} / ${labels[sel.decision]} / 구조 재실행 검증은 사실 확인이 아닙니다.`);line(d,'미확인 전제',h.missingPremises.join(' / '));line(d,'예상 관찰',h.expectedObservation);line(d,'검증 방법',h.verificationMethod);line(d,'반증 조건',h.falsificationCondition);line(d,'추가 지식',h.additionalKnowledge.join(' / '));line(d,'중복 및 신규성',h.novelty.status+' · 등록 LOGOS 범위만 비교, 특허 신규성 아님');line(d,'반례/반박',h.counterexamples.length?`${h.counterexamples.length}건 (아래 JSON의 proof 참조)`:'등록 반례 없음은 참의 증명이 아닙니다.');for(const s of h.supportSources)line(d,'근거',`${s.title} · ${s.locator} · ${s.url} · ${s.rights} · ${s.reviewStatus}`);for(const c of h.counterexamples)for(const s of c.sources)line(d,'반대 근거',`${c.kind} · ${s.title} · ${s.locator} · ${s.url}`);const details=make('details'),summary=make('summary','구조화된 가설·증명 JSON');const ta=make('textarea');ta.rows=10;ta.readOnly=true;ta.setAttribute('aria-label','선택 가설 JSON');ta.value=JSON.stringify(h,null,2);details.append(summary,ta);d.append(details);$('hypDecision').value='held';$('hypDecision').querySelector('[value="review-approved"]').disabled=h.status!=='unverified';$('hypLearning').disabled=false;}
+ for(const id of fieldIds)$(id).addEventListener('change',()=>{clearSelection();if(id==='hypDate'){session.reset();renderList();}if(id==='hypPredicate'||id==='hypDate')choices();$('hypStatus').textContent='입력 변경 · 검토 권한 초기화';});
+ $('hypGenerate').addEventListener('click',()=>{clearSelection();const asOf=$('hypDate').value;const r=session.generate({source:$('hypSource').value,target:$('hypTarget').value,predicate:$('hypPredicate').value,purpose:$('hypPurpose').value},{asOf});$('hypStatus').textContent=r.ok?`${r.status} · 후보 ${r.candidates.length}개 · 세션 중복 ${r.sessionDuplicates.length}개 · 등록 중복 ${r.rejected.duplicate}개 · 반박 ${r.rejected.refuted}개 · 상충 ${r.rejected.conflict}개 · 검토 유보 ${r.rejected.noSharedClass+r.rejected.unverifiedPremise}개 · ${r.audit.status}`:`판단 유보 · ${r.reason}`;renderList();});
+ $('hypDecision').addEventListener('change',()=>{$('hypReviewConsent').checked=false;$('hypReview').disabled=true;});
+ $('hypReviewConsent').addEventListener('change',()=>{$('hypReview').disabled=!(selected&&$('hypReviewConsent').checked);});
+ $('hypReview').addEventListener('click',()=>{if(!selected)return;const id=selected.hypothesis.id,ok=session.decide(selected.ticket,$('hypDecision').value,$('hypReviewConsent').checked);if(ok){renderList();select(id);$('hypStatus').textContent='검토 결정 기록 · 사실 또는 등록 승인 아님';}else{clearSelection();renderList();$('hypStatus').textContent='검토 실패 · 다시 생성하거나 선택하세요.';}});
+ $('hypExportConsent').addEventListener('change',()=>{$('hypExport').disabled=!(selected?.decision==='review-approved'&&$('hypExportConsent').checked);});
+ $('hypExport').addEventListener('click',()=>{const p=selected&&session.exportSelected(selected.hypothesis.id,$('hypExportConsent').checked);clearSelection();if(p){download('logos-hypothesis-review.json',JSON.stringify(p,null,2)+'\n','application/json');$('hypStatus').textContent='선택 가설 검토 파일 생성 · 공개 등록 없음';}else{renderList();$('hypStatus').textContent='내보내기 유보';}});
+ $('hypLearning').addEventListener('click',()=>{if(!selected)return;const h=selected.hypothesis;openLearning?.({example:`지식팩 논리: ${h.relation.subject} | ${h.relation.predicate} | ${h.relation.object}`,expected:'해당 분류의 공개 출처와 정의 조건, 반례를 별도로 검토한다. 미검증 가설을 공개 사실로 등록하지 않는다.'});});
+ $('hypGovernance').addEventListener('click',()=>openGovernance?.());
+ function reset(){session.reset();clearSelection();$('hypPredicate').value='instance_of';$('hypPurpose').value='classification';$('hypDate').value=currentKnowledgeCatalog().asOf;$('hypSource').value='';$('hypTarget').value='all';choices();$('hypStatus').textContent='새 세션 · 공개 지식 전용';renderList();}
+ reset();return {reset};
+}
+return {initHypothesisLab};
+})();
+
 // governance/contribution.js
 __modules["governance/contribution.js"] = (() => {
 const {safeReasoningData, reasoningFields, reasoningId, reasoningList, reasoningFingerprint, canonicalReasoning, deepFreezeReasoning} = __modules["reasoning/schema.js"];
@@ -6847,7 +7011,7 @@ function learningPayload(p){
  // Strict allowlisted PR16/17 export. Never trust its approval or frequency as
  // authenticated review, and never ingest raw chat or personal evidence fields.
  reasoningFields(p,['schemaVersion','release','kind','diagnostic','example','expectation','observation','affectedModules','evidence','acceptanceTests','risk','priority','source','review']);
- requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
+ requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
  requireOK(['manual-review','explicit-request','lexical-gap','morphology-gap','semantic-ambiguity','knowledge-gap','proof-conflict','proof-invalid','claim-mismatch','source-invalid','generation-conflict','generation-limit','budget-exhausted','partial-plan','verification-error'].includes(p.diagnostic),'learning-diagnostic');text(p.example,180);reasoningFields(p.expectation,['status','behavior','judgment']);requireOK(p.expectation.status==='hypothesis-unverified'&&['review','supported','refuted'].includes(p.expectation.judgment)&&(p.kind==='proposition'||p.expectation.judgment==='review'),'learning-hypothesis');text(p.expectation.behavior,240);
  reasoningFields(p.observation,['kind','behavior','count','frequencyScope']);requireOK(['session-category-count','manual-no-observation'].includes(p.observation.kind)&&Number.isSafeInteger(p.observation.count)&&p.observation.count>=0&&p.observation.count<=10000&&(p.observation.kind==='manual-no-observation'?p.observation.count===0:p.observation.count>0)&&p.observation.frequencyScope==='session-only; category count, not example frequency','learning-frequency');requireOK(p.observation.behavior===(p.observation.kind==='manual-no-observation'?'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.':'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.'),'learning-observation');
  reasoningList(p.affectedModules,8,1);for(const x of p.affectedModules)requireOK(['core','vocabulary','morphology','semantics','nlg','knowledge','knowledge-packs','logic','composition','meta'].includes(x),'learning-module');requireOK(new Set(p.affectedModules).size===p.affectedModules.length,'learning-module');reasoningFields(p.evidence,['kind','registeredCoverage','registeredJudgment','independentFactCheck']);requireOK(p.evidence.kind==='diagnostic-category-only'&&p.evidence.independentFactCheck===false&&(p.evidence.registeredJudgment===null||verdicts.includes(p.evidence.registeredJudgment)),'learning-evidence');requireOK(['not-checked','registered-lexeme','not-found','registered-concept','ambiguous-alias','inactive-source','registered-proof-supported','registered-proof-refuted','registered-proof-unknown','registered-proof-conflict','no-verified-proof'].includes(p.evidence.registeredCoverage),'learning-coverage');
@@ -7156,9 +7320,10 @@ const {initKnowledgePanel} = __modules["ui/knowledge-panel.js"];
 const {initContextPanel} = __modules["ui/context-panel.js"];
 const {initMetaPanel} = __modules["ui/meta-panel.js"];
 const {initLearningPanel} = __modules["ui/learning-panel.js"];
+const {initHypothesisLab} = __modules["ui/hypothesis-lab.js"];
 const {initGovernancePanel} = __modules["ui/governance-panel.js"];
 const {initEvaluationPanel} = __modules["ui/evaluation-panel.js"];
-let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null;
+let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null,hypothesisUi=null;
 const episodeStore=new EpisodeStore(createBrowserAdapter());
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const prefix='logos01.v1.';let storageOK=true;function read(key,fallback){try{const d=localStorage.getItem(prefix+key);return d?JSON.parse(d):fallback;}catch{storageOK=false;return fallback;}}function save(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}catch{storageOK=false;return false;}}
@@ -7168,7 +7333,7 @@ try{legacyStamp=localStorage.getItem(prefix+'memory');const raw=legacyStamp===nu
 async function saveLegacy(value){try{if(!legacyValid)throw Error('legacy-storage-invalid');const write=()=>{if(localStorage.getItem(prefix+'memory')!==legacyStamp)throw Error('legacy-stale');const raw=JSON.stringify(value);localStorage.setItem(prefix+'memory',raw);legacyStamp=raw;};if(navigator.locks?.request)await navigator.locks.request(prefix+'memory',write);else write();return true;}catch{storageOK=false;return false;}}
 let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore}),chat=[],working=false,generation=0,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length+currentKnowledgeCatalog().list.length;$('relationCount').textContent=relations.length+currentKnowledgeCatalog().snapshot.propositions.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
-function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();});
+function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();});
 function renderSemantics(frame) {
  const list=$('semanticList');
  list.replaceChildren();
@@ -7197,14 +7362,14 @@ function updateProposals(){const root=$('proposalList');root.replaceChildren();$
 function appendMessage(role,text,r){welcome.remove();const msg=el('article','msg '+role),meta=el('div','msg-meta');if(role==='ai')meta.append(el('span','msg-icon','◈'));meta.append(el('span','',role==='ai'?'LOGOS-01 / '+(r?.confidence||'rule').toUpperCase():'YOU'));msg.append(meta,el('div','bubble',text));if(r){const tools=el('div','msg-tools');const b=el('button','','추론 근거');b.addEventListener('click',()=>{trace(r);showTab('trace');});tools.append(b);for(const title of r.related||[]){const c=el('button','',title+' ↗');c.addEventListener('click',()=>submit(entries.find(e=>e.title===title)?.aliases[0]||title));tools.append(c);}if(r.learningHint||(r.unknown&&r.proposal)){const c=el('button','','+ 학습 제안 검토');c.addEventListener('click',()=>{learningUi?.open(r.learningHint?.groupId);showTab('learning');});tools.append(c);}msg.append(tools);}$('messages').append(msg);$('messages').scrollTop=$('messages').scrollHeight;}
 function submit(raw){const input=String(raw).trim();if(!input||input.length>1200||working)return;working=true;const metadata={referenceInstant:new Date().toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};if(!/^기억\s*(?:승인|취소)\s*[:：]/u.test(input)){engine.episodes.invalidate();memoryUi?.render();}const ticket=++generation;$('question').value='';appendMessage('user',input);chat.push({role:'user',text:input});setState('thinking','PROCESSING · 규칙 선택');$('chatForm').querySelector('button').disabled=true;setTimeout(async()=>{if(ticket!==generation)return;const active=engine,before=JSON.stringify(active.ctx.memory);const r=await active.respondAsync(input,metadata);if(ticket!==generation)return;if(r.rule==='episode.committed')queryPlanUi?.invalidatePersonal();if(before!==JSON.stringify(active.ctx.memory)){const ok=await saveLegacy(active.ctx.memory);if(!ok)r.text+='\n저장소 오류 또는 다른 탭 변경 · 현재 세션에서만 기억합니다.';}else if(r.rule==='memory.set'){let persisted=false;try{persisted=legacyValid&&localStorage.getItem(prefix+'memory')===legacyStamp&&JSON.stringify(JSON.parse(legacyStamp??'{}'))===before;}catch{}if(!persisted)r.text+='\n지속 저장을 확인하지 못했습니다 · 현재 세션 전용';}if(ticket!==generation)return;if(r.queryPlan&&!currentQueryReport(active.episodes,r.queryPlan)){r.text='개인 기록 또는 계획 범위가 변경되어 이전 답변을 표시하지 않습니다. 다시 조회해 주세요.';r.confidence='unknown';r.unknown=true;r.rule='composition.stale';r.trace=['stale-plan-context'];r.queryPlan=null;r.metaAudit=null;active.ctx.lastResult=null;}appendMessage('ai',r.text,r);// The existing explicit conversation export retains visible text, not the new plan/report payload.
 const {queryPlan,contextEvidence,metaAudit,learningHint,...exportable}=r;if(queryPlan?.plan.context.memory)exportable.trace=['개인 복합 질의 상세 근거는 내보내지 않습니다.'];chat.push({role:'assistant',...exportable});trace(r);learningUi?.render();showTab(r.memoryPreview?'memory':r.module==='context'?'context':r.module==='meta'?'meta':'trace');memoryUi?.render();updateMemory();setState(r.unknown?'unknown':'speaking',r.unknown?'KNOWLEDGE GAP · 학습 필요':'RESPONSE READY · 응답 완료');stateTimer=setTimeout(()=>setState('idle','STANDBY · 입력 대기'),2300);working=false;$('chatForm').querySelector('button').disabled=false;$('question').focus({preventScroll:true});},180);}
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine.episodes.reset();engine=new Engine(engine.ctx.memory,{store:episodeStore});learningUi?.reset();governanceUi?.reset();memoryUi?.reset();chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();reasoningUi?.reset();queryPlanUi?.reset();knowledgeUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine.episodes.reset();engine=new Engine(engine.ctx.memory,{store:episodeStore});learningUi?.reset();governanceUi?.reset();hypothesisUi?.reset();memoryUi?.reset();chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();reasoningUi?.reset();queryPlanUi?.reset();knowledgeUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
 function download(name,data,compact=false){const blob=new Blob([JSON.stringify(data,null,compact?0:2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}$('exportChat').addEventListener('click',()=>download('logos-conversation.json',{schema:1,release,messages:chat}));$('exportProposals').addEventListener('click',()=>{learningUi?.render();showTab('learning');});$('clearMemory').addEventListener('click',async()=>{if(!confirm('이 브라우저의 이름·키값 기억만 지울까요? 사건 기억은 유지됩니다.'))return;engine.episodes.invalidate();engine.ctx.memory=Object.create(null);const ok=await saveLegacy({});memoryUi?.render();updateMemory();toast(ok?'로컬 기억 초기화 완료':'세션 기억 초기화 · 저장소 접근 오류');});$('clearProposals').addEventListener('click',()=>{if(!confirm('저장된 학습 제안을 모두 지울까요?'))return;proposals=[];const ok=save('proposals',[]);updateProposals();toast(ok?'학습 제안 초기화 완료':'세션 제안 초기화 · 저장소 접근 오류');});$('resetRobot').addEventListener('click',()=>robot.reset());$('motion').addEventListener('click',()=>{const on=robot.toggle();$('motion').textContent=on?'Ⅱ':'▶';$('motion').setAttribute('aria-pressed',String(on));});$('info').addEventListener('click',()=>$('about').showModal());$('closeInfo').addEventListener('click',()=>$('about').close());updateMemory();updateProposals();
 
 const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleString('ko-KR')}개 용언 기본형 · ${ms.surfaces.toLocaleString('ko-KR')}개 활용 표면형 후보`;
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":293};
+const buildMetrics={"testCount":317};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));
@@ -7229,6 +7394,8 @@ queryPlanUi=initQueryPlanUI($('plan'),$('trace'),()=>engine,()=>{engine.episodes
 window.addEventListener('storage',e=>{if(e.key===EPISODE_KEY||e.key===null){memoryUi.externalChange();queryPlanUi?.invalidatePersonal();}});
 $('trace').addEventListener('input',e=>{if(e.target.closest('.nlg-section')){engine.episodes.invalidate();memoryUi.render();}});
 $('trace').addEventListener('click',e=>{if(e.target.closest('.nlg-section button')){engine.episodes.invalidate();memoryUi.render();}});
+
+hypothesisUi=initHypothesisLab($('hypothesis'),(name,text,mime)=>{const url=URL.createObjectURL(new Blob([text],{type:mime})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},draft=>{learningUi.open('manual');$('learningKind').value='knowledge';$('learningExample').value=draft.example;$('learningExpected').value=draft.expected;showTab('learning');},()=>showTab('governance'));
 return {};
 })();
 })();

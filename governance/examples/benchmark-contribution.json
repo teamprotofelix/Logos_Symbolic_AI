@@ -8,7 +8,7 @@
         },
         "base": {
           "catalogSha256": "c3ca0aee3e8fcbccdc71396822ec97532dc31748df7c1ca7c86fec1ae8397271",
-          "release": "0.2.6"
+          "release": "0.3.0"
         },
         "dependencies": [
           {
@@ -71,7 +71,7 @@
           }
         ]
       },
-      "bodySha256": "3d156b85cfd397c777679c370baff8a41eb2b9168b8a264a73ea4dc44585cf6e",
+      "bodySha256": "703ac5756c1d77f6ed4fe8666b6553f153255d2367628b85b79913ae4b95ffee",
       "reviews": []
     }
   ]

@@ -48,8 +48,8 @@ test('untrusted metadata is retained as bounded data, not executed',()=>{
 });
 test('app, registry, templates and generated assets use coordinated version and CSP',()=>{
  const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');const pkg=JSON.parse(read('package.json'));
- assert.equal(pkg.version,'0.2.6');assert.ok(read('src/modules/registry.js').includes("export const release='0.2.6'"));
- for(const p of ['index.template.html','index.html']){const html=read(p);assert.match(html,/V0\.2\.6 \/ GENESIS/);assert.match(html,/GENESIS 0\.2\.6/);assert.match(html,/id="evaluationPanel"/);}
+ assert.equal(pkg.version,'0.3.0');assert.ok(read('src/modules/registry.js').includes("export const release='0.3.0'"));
+ for(const p of ['index.template.html','index.html']){const html=read(p);assert.match(html,/V0\.3\.0 \/ GENESIS/);assert.match(html,/GENESIS 0\.3\.0/);assert.match(html,/id="evaluationPanel"/);}
  for(const p of ['index.html','benchmarks/dashboard.html']){const html=read(p);const js=html.match(/<script>([\s\S]*?)<\/script>/)[1],css=html.match(/<style>([\s\S]*?)<\/style>/)[1];for(const content of [js,css])assert.ok(html.includes('sha256-'+createHash('sha256').update(content).digest('base64')));assert.match(html,/connect-src 'none'/);}
  const panel=read('src/ui/evaluation-panel.js');assert.doesNotMatch(panel,/\.innerHTML|\.outerHTML|insertAdjacentHTML|\beval\(|new Function|\bfetch\(|XMLHttpRequest|localStorage|sessionStorage/);
 });
