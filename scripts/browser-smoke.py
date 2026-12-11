@@ -806,6 +806,14 @@ def hypothesis_gate(page, passed):
     assert 'astronomy.gasgiant' in page.locator('#learningExample').input_value()
     expect(page.locator('#learningApprove')).to_be_disabled()
     page.locator('#tab-hypothesis').click()
+    page.locator('#hypTarget').select_option('astronomy.jupiter')
+    page.locator('#hypGenerate').click()
+    expect(page.locator('#hypStatus')).to_contain_text('distinct-concepts-required')
+    expect(page.locator('#hypList button')).to_contain_text('미검토')
+    page.locator('#hypList button').click()
+    page.locator('#hypExportConsent').check()
+    expect(page.locator('#hypExport')).to_be_disabled()
+    passed('creativity: failed generation revokes prior approval in the hypothesis lab')
     assert page.evaluate(storage)==before, 'hypothesis actions mutated storage'
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'hypothesis horizontal overflow'
     page.locator('#newChat').click()

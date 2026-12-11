@@ -171,8 +171,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 685648,
-      "sha256": "7189f8786ca5a4525c77fffdd2bd991c9e124fbe88619200c1bfc68e51305e31"
+      "bytes": 686112,
+      "sha256": "a3d19257acd0c6b5538f14bb1e373109489c6f57756dcc70eabe1f78f893908b"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -341,8 +341,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 744898,
-      "sha256": "2f28cdb95a1d7a0414dee0a82595b0eea123cd4a6204fb07136b25c60e6d917a"
+      "bytes": 745362,
+      "sha256": "55b827fd698bf92b977b7c481f1f095864f3de4fbb5d2aec58fa303cd5a327ac"
     },
     {
       "path": "index.template.html",
@@ -411,8 +411,8 @@
     },
     {
       "path": "scripts/browser-smoke.py",
-      "bytes": 60291,
-      "sha256": "da40680ca8d20ddae7484410433a1aa135119832552931736d489533c9d027ca"
+      "bytes": 60791,
+      "sha256": "1eef282520eb73d4d8f8c6092b51d7554a7559138692ad0987f295fb92a84322"
     },
     {
       "path": "scripts/build.mjs",
@@ -461,8 +461,8 @@
     },
     {
       "path": "src/creativity/session.js",
-      "bytes": 2841,
-      "sha256": "2536665a4fa736fbf096d9003c236b18dd1a5c5e571712f51dcca3990d4feb8b"
+      "bytes": 3278,
+      "sha256": "f44c705924178adedc3ef14903f1d12c7028528de32297da98a9f628483e69d3"
     },
     {
       "path": "src/data/korean-dialogue-strategies.js",
@@ -771,8 +771,8 @@
     },
     {
       "path": "src/ui/hypothesis-lab.js",
-      "bytes": 7474,
-      "sha256": "4ddf67c79d024c1fea349dba20cd957a4e88ccab1910ae739f1f70e1357bd5af"
+      "bytes": 7501,
+      "sha256": "52293c57860856e39d870d7e099bbb854ecf9b49d414ce0616fbfb5219970620"
     },
     {
       "path": "src/ui/knowledge-panel.js",
@@ -836,8 +836,8 @@
     },
     {
       "path": "tests/creativity.test.js",
-      "bytes": 12178,
-      "sha256": "0dded93545aad0aacb83b50037a2ee7aa46c7dcdea66ab61ba598a0881524611"
+      "bytes": 14424,
+      "sha256": "00f52726874248130e428f6fe5b168975f00fa76e02e1fd58c0f08a4b037b4da"
     },
     {
       "path": "tests/engine.test.js",
@@ -935,5 +935,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "1f160d3b192fbd3f36fac5452d9b3abf63a4949ba2203c7582b886339bb5a3b7"
+  "manifestSha256": "792700f2d293331a5678b4b1ce7e22372accc61a6227b988d7db27129548b382"
 }
