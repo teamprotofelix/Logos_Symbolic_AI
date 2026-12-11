@@ -6899,7 +6899,7 @@ const {ScaleRunner} = __modules["performance/runner.js"];
 function initPerformancePanel(root,download,runner=new ScaleRunner()){
  const $=id=>root.querySelector('#'+id);let selected=null;
  function clear(message){runner.cancel();selected=null;$('scaleStatus').textContent=message;$('scaleReport').value='';$('scaleCancel').disabled=true;$('scaleExport').disabled=true;}
- function render(r){const status=$('scaleStatus');if(r.status==='building'){status.textContent='합성 그래프 구축 중 · '+r.n+' 명제';return;}if(r.status==='running'){status.textContent=`검증 중 · ${r.done}/${r.total}`;return;} $('scaleCancel').disabled=true;if(r.status!=='complete'){status.textContent='검증 유보 · '+r.reason;return;}
+ function render(r){const status=$('scaleStatus');if(r.status==='building'){status.textContent='합성 그래프 구축 중 · '+r.n+' 명제';return;}if(r.status==='running'){status.textContent=`검증 중 · ${r.done}/${r.total}`;return;} if(r.status!=='complete'){clear('검증 유보 · '+r.reason);return;}
  selected=r;status.textContent=`${r.passed===r.total?'검증 완료':'검증 실패 포함'} · ${r.passed}/${r.total} · 합성 데이터 전용`;const fmt=v=>v.toFixed(3);$('scaleReport').value=JSON.stringify({fixture:r.fixtureVersion,propositions:r.n,expectedCases:r.total,passed:r.passed,buildMs:fmt(r.buildMs),p50Ms:fmt(r.latencyMs.p50),p95Ms:fmt(r.latencyMs.p95),snapshotId:r.snapshotId,confirmed:false},null,2);$('scaleExport').disabled=false;}
  $('scaleRun').addEventListener('click',()=>{clear('새 실험');$('scaleCancel').disabled=false;runner.start(Number($('scaleSize').value),render);});
  $('scaleSize').addEventListener('change',()=>clear('규모 변경 · 이전 결과 폐기'));
@@ -7690,7 +7690,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":358};
+const buildMetrics={"testCount":360};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));

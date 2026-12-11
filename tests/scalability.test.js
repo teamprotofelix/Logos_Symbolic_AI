@@ -28,4 +28,89 @@ test('scale: normalized trigram search exact equivalence for all actual aliases,
 test('scale: trigram intersections never imply a substring across different aliases',()=>{const entries=[{id:'a',label:'abcd',aliases:['cdef'],category:'one'},{id:'b',label:'abcdef',aliases:[],category:'two'},{id:'c',label:'nothing',aliases:[],category:'abcdef'}];const ix=createCatalogSearchIndex(entries,packAlias);assert.deepEqual(ids(ix.search('abcdef',10)),['b','c']);assert.deepEqual(ids(ix.search('abc',10)),['a','b','c']);});
 test('scale: related concepts preserve full-scan semantics for active pack only',()=>{const c=createKnowledgeCatalog(undefined,{asOf:date,enabled:['astronomy']});for(const e of c.list){const expected=new Set();for(const p of c.snapshot.propositions)if(p.polarity==='positive'){const [a,b]=p.typedArguments;if(a===e.id)expected.add(b);if(b===e.id)expected.add(a);}assert.deepEqual(ids(c.related(e.id)),[...expected].sort());}assert.deepEqual(c.related('computing.array'),[]);});
 test('scale: cooperative runner publishes only current generation; cancel/reset and copies',()=>{const r=new ScaleRunner(),queue=[],out=[],schedule=fn=>queue.push(fn);r.start(1000,x=>out.push(x),schedule);r.cancel();while(queue.length)queue.shift()();assert.equal(out.length,1);assert.equal(r.report(),null);r.start(1000,x=>out.push(x),schedule);queue.shift()();queue.shift()();assert.equal(out.at(-1).status,'running');r.start(1000,x=>out.push(x),schedule);while(queue.length)queue.shift()();const complete=out.filter(x=>x.status==='complete');assert.equal(complete.length,1);assert.equal(complete[0].passed,120);complete[0].rows.pop();assert.equal(r.report().rows.length,120);r.reset();assert.equal(r.report(),null);r.start(100000,x=>out.push(x),schedule);assert.equal(out.at(-1).reason,'browser-size-limit');});
-test('scale: UI controller resets stale result and export on input change (DOM adapter)',()=>{const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{value:'',textContent:'',disabled:false,handlers:{},addEventListener(e,f){this.handlers[e]=f;}});return elements.get(id);},downloads=[],queue=[],real=new ScaleRunner(),runner={cancel:()=>real.cancel(),report:()=>real.report(),start:(n,f)=>real.start(n,f,x=>queue.push(x))};const ui=initPerformancePanel({querySelector:x=>get(x.slice(1))},(...x)=>downloads.push(x),runner);get('scaleRun').handlers.click();while(queue.length)queue.shift()();assert.match(get('scaleStatus').textContent,/120\/120/);get('scaleExport').handlers.click();assert.equal(downloads.length,1);get('scaleSize').value='10000';get('scaleSize').handlers.change();assert.equal(get('scaleReport').value,'');assert.equal(get('scaleExport').disabled,true);get('scaleExport').handlers.click();assert.equal(downloads.length,1);ui.reset();assert.equal(get('scaleSize').value,'1000');});
+function performancePanelHarness() {
+  const elements = new Map();
+  const queue = [];
+  const downloads = [];
+  const runner = new ScaleRunner();
+  const get = id => {
+    if (!elements.has(id)) {
+      elements.set(id, {
+        value: '', textContent: '', disabled: false, handlers: {},
+        addEventListener(event, handler) { this.handlers[event] = handler; }
+      });
+    }
+    return elements.get(id);
+  };
+  const panel = initPerformancePanel(
+    {querySelector: selector => get(selector.slice(1))},
+    (...download) => downloads.push(download),
+    {
+      cancel: () => runner.cancel(),
+      report: () => runner.report(),
+      start: (size, notify) => runner.start(size, notify, callback => queue.push(callback))
+    }
+  );
+  const flush = () => {
+    while (queue.length) queue.shift()();
+  };
+  return {get, queue, flush, downloads, runner, panel};
+}
+
+test('scale: UI controller resets stale result and export on input change', () => {
+  const {get, flush, downloads, panel} = performancePanelHarness();
+  get('scaleRun').handlers.click();
+  flush();
+  assert.match(get('scaleStatus').textContent, /120\/120/);
+  get('scaleExport').handlers.click();
+  assert.equal(downloads.length, 1);
+  get('scaleSize').value = '10000';
+  get('scaleSize').handlers.change();
+  assert.equal(get('scaleReport').value, '');
+  assert.equal(get('scaleExport').disabled, true);
+  get('scaleExport').handlers.click();
+  assert.equal(downloads.length, 1);
+  panel.reset();
+  assert.equal(get('scaleSize').value, '1000');
+});
+
+test('scale: completed result can be discarded from the report, runner and export', () => {
+  const {get, flush, downloads, runner} = performancePanelHarness();
+  get('scaleRun').handlers.click();
+  flush();
+  assert.equal(runner.report().passed, 120);
+  assert.equal(JSON.parse(get('scaleReport').value).passed, 120);
+  assert.equal(get('scaleCancel').disabled, false);
+  assert.equal(get('scaleExport').disabled, false);
+
+  get('scaleCancel').handlers.click();
+
+  assert.match(get('scaleStatus').textContent, /이전 결과 폐기/);
+  assert.equal(get('scaleReport').value, '');
+  assert.equal(runner.report(), null);
+  assert.equal(get('scaleCancel').disabled, true);
+  assert.equal(get('scaleExport').disabled, true);
+  get('scaleExport').handlers.click();
+  assert.equal(downloads.length, 0);
+});
+
+test('scale: cancelling during replay ignores the final queued batch', () => {
+  const {get, queue, flush, downloads, runner} = performancePanelHarness();
+  get('scaleRun').handlers.click();
+  queue.shift()(); // Build the graph.
+  for (let batch = 0; batch < 23; batch++) queue.shift()();
+  assert.match(get('scaleStatus').textContent, /검증 중 · 115\/120/);
+  assert.equal(get('scaleCancel').disabled, false);
+  assert.equal(queue.length, 1);
+
+  get('scaleCancel').handlers.click();
+  flush();
+
+  assert.match(get('scaleStatus').textContent, /취소/);
+  assert.equal(get('scaleReport').value, '');
+  assert.equal(runner.report(), null);
+  assert.equal(get('scaleCancel').disabled, true);
+  assert.equal(get('scaleExport').disabled, true);
+  get('scaleExport').handlers.click();
+  assert.equal(downloads.length, 0);
+});
