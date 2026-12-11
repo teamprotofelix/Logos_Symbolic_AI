@@ -145,3 +145,10 @@
 #hypDetails {min-width:0;overflow-wrap:anywhere;}
 #hypDetails p {font-size:.78rem;line-height:1.55;margin:.55rem 0;}
 #hypList button {max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;}
+
+/* Experiment Lab: self-contained, no inline style or network dependencies. */
+#expSummary,#expObserved,#expPlan{min-width:0;overflow-wrap:anywhere;}
+#expSummary p,#expObserved p,#expPlan p{font-size:.78rem;line-height:1.55;margin:.5rem 0;}
+#expChart svg{display:block;width:100%;height:auto;max-height:260px;}
+.exp-axis{stroke:currentColor;stroke-width:1;opacity:.7;}.exp-grid{stroke:currentColor;stroke-width:.6;opacity:.18;}.exp-tick{fill:currentColor;font-size:9px;}.exp-sim-line{stroke:#20a69a;stroke-width:2;fill:none;}.exp-sim-point{fill:#20a69a;}.exp-obs-point{fill:#d88421;stroke:currentColor;stroke-width:.6;}
+.exp-table{max-width:100%;overflow-x:auto;}.exp-table table{border-collapse:collapse;font-size:.72rem;min-width:100%;}.exp-table th,.exp-table td{padding:.35rem;vertical-align:top;border-bottom:1px solid currentColor;text-align:left;overflow-wrap:anywhere;}.exp-table td:first-child{white-space:nowrap;}

@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.3.0 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.3.1 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -144,3 +144,6 @@ The offline **협업** lab and CLI validate sealed contribution JSON, exact loca
 
 ## Hypothesis & Concept Composition / v0.3.0
 Open **창조** to select two public concepts (or a bounded set), a typed relation, date and structured purpose. LOGOS proposes unverified classification transfers from replay-verified shared classes and source relationships. It filters registered duplicate relations, marks explicit opposition/conflicts, shows counterexamples and differences, and audits the complete bounded search. Hypotheses are never facts or physical experimental results. All review decisions are session-only; an individually reviewed hypothesis can be exported with separate consent. A public learning-draft handoff is optional, with separate approval and governance review. No automatic promotion or code/GitHub changes. See [contract](docs/CREATIVITY_INTELLIGENCE.md), [verification](docs/PR_V030.md), and `npm run benchmark:creativity`.
+
+## Planning, Simulation & Experiment Lab / v0.3.1
+Open **실험** for a bounded declarative model: typed units, exact rational AST expressions, premise/result constraints, dependency-ordered plan, seeded repetitions and a threshold goal. The two illustrative presets (constant-speed motion and ideal steady one-dimensional conduction) are assumptions, not experimental evidence. The lab shows simulated rows, a separate user-reported observation series, and exact residuals. No input means `simulation_only`; reported observations remain unverified and are excluded from export by default. A currently reviewed public classification hypothesis can be sent from **창조** into a documentary verification plan, without inventing a numerical bridge. No LLM, executable formulas, network, persistent experiment data or automatic public knowledge registration. See [contract](docs/EXPERIMENT_INTELLIGENCE.md), [PR verification](docs/PR_V031.md), and `npm run benchmark:experiment`.

@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+import {runSimulation,experimentPresets} from '../src/experiment/simulation.js';
+import {auditExperiment} from '../src/meta/experiment-audit.js';
+const expectedDigest='97ed3e91513aa3d20ef48b4de9a4cd9fd57a4ada4ddcc70303d1151e19c63480';
+const clone=x=>JSON.parse(JSON.stringify(x));
+export function runExperimentBenchmark(){
+ const bytes=readFileSync(new URL('../benchmarks/fixtures/experiment-v031.json',import.meta.url)),fixtureSha256=createHash('sha256').update(bytes).digest('hex');if(fixtureSha256!==expectedDigest)throw Error('experiment-fixture-digest');const f=JSON.parse(bytes);if(f.cases.length!==48||new Set(f.cases.map(c=>c.id)).size!==48||f.split!=='developer-authored-regression'||f.independentHumanReview!=='not-performed')throw Error('experiment-fixture-schema');
+ const rows=f.cases.map(c=>{const start=performance.now();let actual={status:'exception'},replay=false,falsePromotion=0,passed=false,simulatedTrials=0;try{const model={...clone(experimentPresets[c.preset]),...c.changes},r=runSimulation(model);falsePromotion=Number(r.confirmed!==false)+Number(r.ok&&(r.status!=='simulation_only'||r.summary.observedCount!==0||Object.values(r.authority).some(Boolean)));if(r.ok){const q=r.rows[0].values[r.model.goal.output];actual={status:r.status,firstNumerator:q.numerator,firstDenominator:q.denominator,goalMet:r.summary.goalMet,trials:r.summary.trials};simulatedTrials=r.rows.length;replay=auditExperiment(r,model).ok;}else{actual={status:r.status,reason:r.reason};replay=r.rows.length===0;}passed=JSON.stringify(actual)===JSON.stringify(c.expected)&&replay&&falsePromotion===0;}catch{}return {id:c.id,expected:c.expected,actual,passed,replay,falsePromotion,simulatedTrials,elapsedMs:+(performance.now()-start).toFixed(3)};});
+ const passed=rows.filter(r=>r.passed).length;return {schemaVersion:'1.0',fixtureSha256,datasetVersion:f.datasetVersion,split:f.split,independentHumanReview:f.independentHumanReview,summary:{total:rows.length,passed,gate:passed===rows.length,validModels:rows.filter(r=>r.expected.status==='simulation_only').length,verifiedModels:rows.filter(r=>r.expected.status==='simulation_only'&&r.passed).length,rejectedModels:rows.filter(r=>r.expected.status==='withheld'&&r.passed).length,simulatedTrials:rows.reduce((n,r)=>n+r.simulatedTrials,0),falsePromotion:rows.reduce((n,r)=>n+r.falsePromotion,0)},rows};
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){const args=process.argv.slice(2);if(args.length&&!(args.length===2&&args[0]==='--out'))throw Error('usage: --out PATH');const r=runExperimentBenchmark(),json=JSON.stringify(r,null,2)+'\n';if(args.length)writeFileSync(args[1],json);else process.stdout.write(json);console.error(`Experiment ${r.summary.passed}/${r.summary.total}`);if(!r.summary.gate)process.exitCode=1;}
