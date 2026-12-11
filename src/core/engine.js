@@ -17,35 +17,44 @@ function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`
 export class Engine{
  constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;this.learning=new LearningSession({clock:options.clock});}
  contextView(){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}return this.ctx.dialogueState.conversation.view();}
- audit(raw,r,previous,priorTopic,metadata){const report=auditResponse(raw,r,{episodes:this.episodes,previous,priorTopic,definitionAlternative:compact(raw).replace(defSuffix,''),metadata});const out=applyAudit(r,report);if(report.action==='withhold'){this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.dialogueState.conversation.clearThread('meta-withheld');}else if(this.ctx.lastResult===r)this.ctx.lastResult=out;let hint=null;try{hint=this.learning.observe(String(raw??''),out,{module:r.module,privatePlan:!!r.queryPlan?.plan?.context?.memory,privateContext:!!r.contextEvidence||r.semantics?.epistemicStatus==='user_report'});}catch{/* Optional learning diagnostics cannot block chat. */}return hint?{...out,learningHint:hint}:out;}
+ audit(raw,r,previous,priorTopic,metadata){metadata.mark?.('audit-start');const report=auditResponse(raw,r,{episodes:this.episodes,previous,priorTopic,definitionAlternative:compact(raw).replace(defSuffix,''),metadata});const out=applyAudit(r,report);metadata.mark?.('audit-end');if(report.action==='withhold'){this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.dialogueState.conversation.clearThread('meta-withheld');}else if(this.ctx.lastResult===r)this.ctx.lastResult=out;let hint=null;try{hint=this.learning.observe(String(raw??''),out,{module:r.module,privatePlan:!!r.queryPlan?.plan?.context?.memory,privateContext:!!r.contextEvidence||r.semantics?.epistemicStatus==='user_report'});}catch{/* Optional learning diagnostics cannot block chat. */}return hint?{...out,learningHint:hint}:out;}
  async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return this.audit(raw,r,previous,priorTopic,metadata);}
  respond(raw,metadata={}){const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;return this.audit(raw,this.respondCandidate(raw,metadata),previous,priorTopic,metadata);}
  respondCandidate(raw,metadata={}){const state=this.ctx.dialogueState;if(state.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();state.conversation.clearThread('invalid-input');return this.respondLegacy(raw);}
  if(isEpisodeCommand(input)){state.conversation.clearThread('memory-command');const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
  this.episodes.invalidate();
  // Explicit memory/analysis/knowledge commands retain their original dispatch.
+ metadata.mark?.('context-start');
  const contextual=state.conversation.handle(input,turnId);
+ metadata.mark?.('context-end');
  if(contextual){if(contextual.rule==='context.reset'){state.removeReferences();this.ctx.topic=null;this.ctx.lastResult=null;}else{this.ctx.lastResult=contextual;this.ctx.topic=null;state.track('[문맥 명령]',contextual,turnId);}return contextual;}
  let r=this.respondLegacy(raw,metadata);r=state.conversation.observe(input,r,turnId,metadata,this.episodes.zone());state.track(r.module==='composition'?'[복합 질의]':input,r,turnId);if(r.contextEvidence&&r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;}
  respondLegacy(raw,metadata={}){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
+ metadata.mark?.('analysis-start');
  const target=semanticTarget(input);
  let r=nlgRule(input)||morphologyRule(input);
  // A question in a memory command is data. Keep the legacy parser responsible
  // for validating the command and handling its payload.
+ metadata.mark?.('analysis-end');
  const legacyMemoryCommand=/^(?:기억(?:\s*조회)?\s*[:：]|내\s*이름은\s+)/u.test(input);
- if(target===null&&!r&&isPackCommand(input))r=knowledgePackRule(input);
+ if(target===null&&!r&&isPackCommand(input)){
+  metadata.mark?.('catalog-start');r=knowledgePackRule(input);metadata.mark?.('catalog-end');
+ }
  if(target===null&&!r&&!legacyMemoryCommand&&!/^학습\s*제안\s*[:：]/.test(input)){
   const prior=this.ctx.lastResult?.queryPlan;
   if(prior&&isCompositeFollowup(input)){r=compositionalFollowup(this.episodes,prior);if(r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;}
-  r=compositionalRule(input,this.episodes,metadata);if(r){this.ctx.lastResult=r;this.ctx.topic=null;return r;}
+  metadata.mark?.('composite-start');
+  r=compositionalRule(input,this.episodes,metadata);metadata.mark?.('composite-end');if(r){this.ctx.lastResult=r;this.ctx.topic=null;return r;}
  }
- if(target===null&&!r&&isExplicitReasoning(input))r=logicRule(input);
+ if(target===null&&!r&&isExplicitReasoning(input)){
+  metadata.mark?.('logic-start');r=logicRule(input);metadata.mark?.('logic-end');
+ }
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}
  if(target===null&&!r)for(const mod of modules){if(!mod.run)continue;try{r=mod.run(input,this.ctx);if(r)break;}catch{r=result('모듈 처리 중 오류가 발생했습니다. 현재 질문의 응답을 확정하지 않습니다.','core.module-error',[mod.id],{module:mod.id,confidence:'unknown'});break;}}
  if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic){const e=entries.find(x=>x.id===this.ctx.topic);if(e){const related=e.related.map(id=>entries.find(x=>x.id===id)).filter(Boolean);r=result(related.length?related.map(x=>`${x.title}: ${x.answer}`).join('\n\n'):'등록된 관련 개념이 아직 없습니다.','knowledge.related',[`이전 주제: ${e.id}`,...related.map(x=>`관계: ${e.id} → ${x.id}`)],{module:'knowledge',confidence:'curated',topic:e.id,related:related.map(x=>x.title)});}}
  if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic)r=packRelated(this.ctx.topic);
  if(target===null&&!r){const m=matchKnowledge(input);if(m)r=knowledgeResult(m.e,'knowledge.lookup',[`별칭 일치: ${m.alias}`,`지식 ID: ${m.e.id}`,`분야: ${m.e.category}`]);}
- if(target===null&&!r){const q=compact(input);r=packDefinition(input.replace(/[?？.!！。]+$/u,'').trim(),q.replace(defSuffix,''));}
+ if(target===null&&!r){const q=compact(input);metadata.mark?.('catalog-start');r=packDefinition(input.replace(/[?？.!！。]+$/u,'').trim(),q.replace(defSuffix,''));metadata.mark?.('catalog-end');}
  if(target===null&&!r)r=vocabularyRule(input);
  const analysisInput=target??morphologyTarget(input)??nlgTarget(input)??input;
  const morphology=r?.morphology||analyzeMorphology(analysisInput);
@@ -59,7 +68,9 @@ export class Engine{
  }
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
- if(!r&&semantics)r=nlgDialogue(input,semantics,this.ctx);
+ if(!r&&semantics){
+  metadata.mark?.('nlg-start');r=nlgDialogue(input,semantics,this.ctx);metadata.mark?.('nlg-end');
+ }
  if(!r)r=unknownResponse(input);
  r.morphology=morphology;
  r.semantics=semantics;

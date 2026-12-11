@@ -948,11 +948,326 @@ def scale_gate(page, passed):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'performance horizontal overflow'
     passed('performance: synthetic graph, exact replay, export, completed result discard, scope change and reset')
 
+# Input and presentation are sampled in the browser clock. Two animation frames
+# after message insertion give a presentation opportunity without claiming compositor timing.
+CHAT_OBSERVER = """() => {
+    const samples = window.chatSamples = {longTasks: [], turns: [], dom: [], input: 0};
+    samples.longTasksSupported = PerformanceObserver.supportedEntryTypes?.includes('longtask') ?? false;
+    if (samples.longTasksSupported) {
+        new PerformanceObserver(list => {
+            for (const {startTime, duration} of list.getEntries()) {
+                samples.longTasks.push([startTime, duration]);
+            }
+        }).observe({type: 'longtask', buffered: true});
+    }
+    addEventListener('input', e => {
+        if (e.target.id === 'question') samples.input = performance.now();
+    }, true);
+    function record(e) {
+        if (e.type === 'click' && !e.target.closest('#chatForm button[type=submit]')) return;
+        if (e.type === 'keydown' && (e.target.id !== 'question' || e.key !== 'Enter')) return;
+        if (e.type === 'submit' && e.target.id !== 'chatForm') return;
+        const turn = samples.turns.at(-1);
+        if (e.type === 'submit' && turn && !turn.submit) turn.submit = performance.now();
+        else if (e.type !== 'submit') {
+            samples.turns.push({input: samples.input, event: e.timeStamp, dispatch: performance.now()});
+        }
+    }
+    for (const type of ['click', 'keydown', 'submit']) addEventListener(type, record, true);
+    const observer = new MutationObserver(records => {
+        for (const {addedNodes} of records) for (const node of addedNodes) {
+            if (!node.matches?.('.msg.ai')) continue;
+            const item = {id: node.dataset.chatRequest || null, inserted: performance.now()};
+            samples.dom.push(item);
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                item.presented = performance.now();
+            }));
+        }
+    });
+    addEventListener('DOMContentLoaded', () => observer.observe(document.querySelector('#messages'), {childList: true}));
+}"""
+CHAT_STORAGE = """() => {
+    try { return JSON.stringify([Object.entries(localStorage).sort(), Object.entries(sessionStorage).sort()]); }
+    catch { return null; }
+}"""
+
+
+def ask_chat(page, case, text, mode='click'):
+    form = page.locator('#chatForm')
+    question = page.locator('#question')
+    button = form.locator('button[type=submit]')
+    users = page.locator('#messages .msg.user')
+    replies = page.locator('#messages .msg.ai')
+    step = case['chat_step'] = {'operation': 'ready', 'mode': mode}
+    start = time.perf_counter()
+    expect(page.locator('#engineStatus')).to_have_text('LOCAL ENGINE ONLINE')
+    expect(form).to_have_attribute('aria-busy', 'false')
+    expect(question).to_be_visible()
+    expect(button).to_be_visible()
+    expect(button).to_be_enabled()
+    n_users, n_replies = users.count(), replies.count()
+    case['chat_step'].update(users_before=n_users, replies_before=n_replies)
+    question.fill(text)
+    expect(question).to_have_value(text)
+    probe = page.evaluate('window.chatSamples.turns.length')
+    step['operation'] = 'dispatch'
+    if mode == 'enter':
+        question.press('Enter')
+    else:
+        button.click()
+    step['operation'] = 'user message'
+    expect(users).to_have_count(n_users + 1)
+    expect(users.last.locator('.bubble')).to_have_text(text)
+    ticket = users.last.get_attribute('data-chat-request')
+    assert ticket and ticket.isdecimal()
+    step['ticket'] = ticket
+    step['operation'] = 'response completion'
+    reply = replies.and_(page.locator(f'[data-chat-request="{ticket}"]'))
+    expect(reply).to_have_count(1)
+    expect(form).to_have_attribute('aria-busy', 'false')
+    expect(replies).to_have_count(n_replies + 1)
+    step['operation'] = 'presentation'
+    page.wait_for_function('(id) => window.chatSamples.dom.some(x => x.id === id && x.presented)', arg=ticket, timeout=5000)
+    timing = page.evaluate("""([index, id]) => ({
+       ...window.chatSamples.turns[index],
+       ...window.chatSamples.dom.find(x => x.id === id),
+       stages: Object.fromEntries(performance.getEntriesByType('mark')
+          .filter(x => x.name.startsWith('logos-chat:' + id + ':'))
+          .map(x => [x.name.split(':').at(-1), x.startTime]))
+    })""", [probe, ticket])
+    assert 'submit' in timing and 'dom-end' in timing['stages'], timing
+    timing['wall_ms'] = round((time.perf_counter() - start) * 1000, 1)
+    case.setdefault('chat_timings', []).append(timing)
+    step['operation'] = 'complete'
+    return reply.locator('.bubble').inner_text()
+
+
+def ask_reference_chat(page, case, text, mode='click'):
+    # v0.3.2 reference HTML predates request IDs and app timing marks. Both
+    # builds still use the same browser input observer and presentation proxy.
+    question = page.locator('#question')
+    button = page.locator('#chatForm button[type=submit]')
+    users = page.locator('#messages .msg.user')
+    replies = page.locator('#messages .msg.ai')
+    n_users, n_replies = users.count(), replies.count()
+    expect(button).to_be_enabled()
+    question.fill(text)
+    expect(question).to_have_value(text)
+    turn, dom = page.evaluate('[window.chatSamples.turns.length, window.chatSamples.dom.length]')
+    case['chat_step'] = {'mode': mode, 'operation': 'dispatch'}
+    if mode == 'enter':
+        question.press('Enter')
+    else:
+        button.click()
+    case['chat_step']['operation'] = 'response'
+    expect(users).to_have_count(n_users + 1)
+    expect(users.last.locator('.bubble')).to_have_text(text)
+    expect(replies).to_have_count(n_replies + 1)
+    expect(button).to_be_enabled()
+    case['chat_step']['operation'] = 'presentation'
+    page.wait_for_function('(i) => window.chatSamples.dom[i]?.presented', arg=dom, timeout=5000)
+    timing = page.evaluate("""([turn, dom]) => ({
+        ...window.chatSamples.turns[turn], ...window.chatSamples.dom[dom]
+    })""", [turn, dom])
+    case.setdefault('chat_timings', []).append(timing)
+    return replies.last.locator('.bubble').inner_text()
+
+
+def chat_failure(page, case):
+    case['chat_failure'] = {}
+    try:
+        case['chat_failure'] = page.locator('#chatForm').evaluate("""form => ({
+            busy: form.getAttribute('aria-busy'),
+            disabled: form.querySelector('button').disabled,
+            draftLength: form.querySelector('#question').value.length,
+            users: document.querySelectorAll('#messages .msg.user').length,
+            replies: document.querySelectorAll('#messages .msg.ai').length,
+            robot: document.querySelector('#robotState').textContent,
+            lastTimings: performance.getEntriesByType('mark').filter(x => x.name.startsWith('logos-chat:'))
+                .slice(-20).map(x => [x.name, x.startTime]),
+            lastInput: window.chatSamples.turns.at(-1)
+        })""", timeout=3000)
+    except Exception as error:
+        case['chat_failure']['snapshot_error'] = str(error)
+
+
+def chat_statistics(page, case):
+    timings = case.get('chat_timings', [])
+    totals = sorted(row['presented'] - row['input'] for row in timings)
+    if totals:
+        case['input_to_presentation_ms'] = {
+            'count': len(totals),
+            'p50': round(totals[(len(totals)-1)//2], 1),
+            'p95': round(totals[(95*len(totals)-1)//100], 1),
+            'max': round(totals[-1], 1)
+        }
+    case['browser_metrics'] = page.evaluate("""() => ({
+        long_tasks_supported: window.chatSamples.longTasksSupported,
+        long_tasks: window.chatSamples.longTasks,
+        used_heap_bytes: performance.memory?.usedJSHeapSize ?? null
+    })""")
+
+
+def recent_chat_gate(page, passed, ask):
+    page.locator('#newChat').click()
+    expect(page.locator('#messages .msg')).to_have_count(0)
+    assert '성립' in ask('고래는 동물인가?', mode='enter')
+    ask('나는 어제 도서관에서 책을 읽었어.')
+    assert '도서관' in ask('거기는 어디야?')
+    passed('chat: first response after reset, Enter/click and context reference')
+
+
+def chat_recovery_gate(page, passed, ask):
+    page.locator('#newChat').click()
+    # Hold one real scheduled inference callback across reset. A second Enter
+    # goes through the ordinary UI with the existing request still busy.
+    page.evaluate("""() => {
+        const schedule = window.setTimeout;
+        window.setTimeout = function(callback, delay, ...args) {
+            if (delay === 0 && document.querySelector('#chatForm').getAttribute('aria-busy') === 'true') {
+                window.setTimeout = schedule;
+                window.releasePendingChat = () => schedule(() => {
+                    callback(...args);
+                    window.pendingChatReleased = true;
+                }, 0);
+                return 0;
+            }
+            return schedule(callback, delay, ...args);
+        };
+    }""")
+    question = page.locator('#question')
+    question.fill('2+3*2')
+    question.press('Enter')
+    expect(page.locator('#chatForm')).to_have_attribute('aria-busy', 'true')
+    expect(page.locator('#chatForm button')).to_be_disabled()
+    question.fill('고래는 동물인가?')
+    question.press('Enter')
+    expect(question).to_have_value('고래는 동물인가?')
+    expect(page.locator('#messages .msg.user')).to_have_count(1)
+    expect(page.locator('#messages .msg.ai')).to_have_count(0)
+    page.locator('#newChat').click()
+    assert '성립' in ask('고래는 동물인가?')
+    page.evaluate('() => { window.releasePendingChat(); delete window.releasePendingChat; }')
+    page.wait_for_function('window.pendingChatReleased === true')
+    expect(page.locator('#messages .msg.user')).to_have_count(1)
+    expect(page.locator('#messages .msg.ai')).to_have_count(1)
+    passed('chat: busy keeps draft, blocks duplicate Enter, and rejects callbacks from a previous conversation')
+
+    # Inject one local environment error at the start of the real inference path.
+    page.evaluate("""() => {
+        const original = Intl.DateTimeFormat.prototype.resolvedOptions;
+        Intl.DateTimeFormat.prototype.resolvedOptions = function() {
+            Intl.DateTimeFormat.prototype.resolvedOptions = original;
+            throw new Error('synthetic chat timing failure');
+        };
+    }""")
+    expect(question).to_be_empty()
+    question.fill('2+3*2')
+    question.press('Enter')
+    expect(page.locator('#messages .msg.ai').last).to_contain_text('질문을 다시 보내 주세요')
+    expect(page.locator('#chatForm')).to_have_attribute('aria-busy', 'false')
+    expect(question).to_have_value('2+3*2')
+    assert '8' in ask('2+3*2')
+    passed('chat: error restores input and following submission recovers')
+
+
+def chat_rendering_gate(page, passed, ask, webgl):
+    page.locator('#newChat').click()
+    if webgl:
+        page.locator('#motion').click()
+        expect(page.locator('#motion')).to_have_attribute('aria-pressed', 'true')
+    try:
+        for index in range(12):
+            assert str(200 + index) in ask(f'200+{index}', mode='enter')
+    finally:
+        if webgl:
+            page.locator('#motion').click()
+            expect(page.locator('#motion')).to_have_attribute('aria-pressed', 'false')
+    expect(page.locator('#messages .msg.ai')).to_have_count(12)
+    assert page.locator('#messages').evaluate('(x) => x.scrollHeight-x.scrollTop-x.clientHeight <= 2')
+    passed('chat: long conversation and automatic scroll while the robot is active where supported')
+
+
+def catalog_chat_gate(page, passed, ask):
+    # Both dates have different keys from the preceding knowledge test.
+    for year in (2098, 2099):
+        page.clock.set_fixed_time(datetime.fromisoformat(f'{year}-02-01T12:00:00+00:00'))
+        assert '정렬된 배열' in ask('지식팩: 이진 탐색')
+        assert '정렬된 배열' in ask('지식팩: 이진 탐색', mode='enter')
+        page.locator('#tab-knowledgePack').click()
+        page.locator('#packSelection').select_option('none')
+        expect(page.locator('#packStatus')).to_contain_text('0개 유효 개념')
+        page.locator('#packSelection').select_option('all')
+        assert '정렬된 배열' in ask('지식팩: 이진 탐색')
+    passed('chat: first catalog request for each date, repeated lookup, and knowledge panel selection')
+
+
+def focused_chat(browser, label, url, options, origin, out, index, reference=False):
+    case = {'name': label, 'iteration': index, 'passed': False, 'checks': []}
+    restricted = label.endswith('desktop-file') and index == 5
+    case['storage_restricted'] = restricted
+    ctx = browser.new_context(**options)
+    page = ctx.new_page()
+    page.set_default_timeout(10000)
+    page.add_init_script(f'({CHAT_OBSERVER})()')
+    if restricted:
+        page.add_init_script("""Object.defineProperty(window, 'localStorage', {
+            get() { throw new DOMException('synthetic storage denial', 'SecurityError'); }
+        });""")
+    errors, external = [], []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and re.search(r'Content Security Policy|Refused to', m.text, re.I) else None)
+    def record_request(request):
+        u = urlsplit(request.url)
+        if u.scheme in ('http', 'https') and f'{u.scheme}://{u.netloc}' != origin:
+            external.append(request.url)
+    page.on('request', record_request)
+    try:
+        start = time.perf_counter()
+        page.goto(url, wait_until='domcontentloaded', timeout=15000)
+        expect(page.locator('#engineStatus')).to_have_text('LOCAL ENGINE ONLINE')
+        case['startup_ms'] = round((time.perf_counter() - start) * 1000, 1)
+        stored = page.evaluate(CHAT_STORAGE)
+        ask = functools.partial(ask_reference_chat if reference else ask_chat, page, case)
+        recent_chat_gate(page, case['checks'].append, ask)
+        if restricted:
+            expect(page.locator('#memoryStatus')).to_contain_text('세션 전용')
+            assert '세션' in ask('기억: 색=파랑')
+            assert '파랑' in ask('기억 조회: 색')
+            assert page.evaluate(CHAT_STORAGE) is None
+        case['storage_changed'] = page.evaluate(CHAT_STORAGE) != stored
+        assert not case['storage_changed'] and not errors and not external
+        case['passed'] = True
+    except Exception:
+        case['error'] = traceback.format_exc()
+        chat_failure(page, case)
+        try:
+            page.screenshot(path=str(out / f'{label}-focus-{index}-failure.png'), timeout=3000)
+        except Exception:
+            pass
+    finally:
+        case['page_errors'] = errors
+        case['external_requests'] = external
+        try:
+            chat_statistics(page, case)
+        except Exception as error:
+            case['diagnostics_error'] = str(error)
+        finally:
+            ctx.close()
+    print(json.dumps(case, ensure_ascii=False), flush=True)
+    return case
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--artifacts', type=Path, default=ROOT.parent / 'logos-browser-smoke-results')
+    parser.add_argument('--focus-repeats', type=int, default=5, choices=range(0, 11))
     parser.add_argument('--executable', help='Optional locally installed Chromium executable')
+    parser.add_argument('--reference-html', type=Path, help='Optional prior built HTML in the repository root')
     args = parser.parse_args()
+    reference = args.reference_html.resolve() if args.reference_html else None
+    if reference and (reference.parent != ROOT or not reference.is_file()):
+        parser.error('--reference-html must point to an existing file in the repository root')
     out = args.artifacts.resolve()
     out.mkdir(parents=True, exist_ok=True)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=str(ROOT)))
@@ -960,7 +1275,7 @@ def main():
     thread.start()
     origin = f'http://127.0.0.1:{server.server_port}'
     tests = sum(len(re.findall(r'^test\(', p.read_text(encoding='utf-8'), re.M)) for p in (ROOT / 'tests').glob('*.test.js'))
-    report = {'cases': [], 'test_count_in_build': tests}
+    report = {'cases': [], 'focused': [], 'reference': [], 'test_count_in_build': tests}
     try:
         with sync_playwright() as pw:
             launch = {'headless': True, 'args': ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']}
@@ -969,15 +1284,20 @@ def main():
             browser = pw.chromium.launch(**launch)
             report['browser'] = browser.version
             for label, url, width, height in [
-                ('desktop-http', origin + '/index.html', 1440, 900),
-                ('mobile-http', origin + '/index.html', 390, 844),
-                ('desktop-file', (ROOT / 'index.html').as_uri(), 1440, 900),
+                ('desktop-http', origin + '/index.html?chatTiming=1', 1440, 900),
+                ('mobile-http', origin + '/index.html?chatTiming=1', 390, 844),
+                ('desktop-file', (ROOT / 'index.html').as_uri() + '?chatTiming=1', 1440, 900),
             ]:
                 case = {'name': label, 'viewport': [width, height], 'passed': False, 'checks': []}
                 report['cases'].append(case)
-                ctx = browser.new_context(viewport={'width': width, 'height': height}, color_scheme='dark', reduced_motion='reduce', is_mobile=label == 'mobile-http', has_touch=label == 'mobile-http')
+                options = dict(viewport={'width': width, 'height': height}, color_scheme='dark',
+                               reduced_motion='reduce', is_mobile=label == 'mobile-http', has_touch=label == 'mobile-http')
+                ctx = browser.new_context(**options)
+                ctx.tracing.start(screenshots=True, snapshots=True)
+                suite_start = time.perf_counter()
                 page = ctx.new_page()
                 page.set_default_timeout(10000)
+                page.add_init_script(f'({CHAT_OBSERVER})()')
                 errors, external = [], []
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and re.search(r'Content Security Policy|Refused to', m.text, re.I) else None)
@@ -989,12 +1309,7 @@ def main():
                 is_http = url.startswith('http:')
                 def passed(name):
                     case['checks'].append(name)
-                def ask(text):
-                    n = page.locator('.msg.ai').count()
-                    page.locator('#question').fill(text)
-                    page.locator('#chatForm button').click()
-                    expect(page.locator('.msg.ai')).to_have_count(n + 1)
-                    return page.locator('.msg.ai .bubble').last.inner_text()
+                ask = functools.partial(ask_chat, page, case)
                 def memory():
                     return page.evaluate("JSON.parse(localStorage.getItem('logos01.v1.memory') || '{}')")
                 try:
@@ -1118,6 +1433,11 @@ def main():
                     context_gate(page,passed,ask)
                     meta_gate(page,passed,ask)
                     learning_gate(page,passed,ask)
+                    assert '8' in ask('2+3*2')
+                    recent_chat_gate(page, passed, ask)
+                    chat_recovery_gate(page, passed, ask)
+                    catalog_chat_gate(page, passed, ask)
+                    chat_rendering_gate(page, passed, ask, case['webgl'])
                     page.screenshot(
                         path=str(out / (label + '-reasoning.png')),
                         full_page=True,
@@ -1130,6 +1450,7 @@ def main():
                     case['passed'] = True
                 except Exception:
                     case['error'] = traceback.format_exc()
+                    chat_failure(page, case)
                     try:
                         page.screenshot(path=str(out / (label + '-failure.png')), full_page=True, timeout=3000)
                     except Exception:
@@ -1137,14 +1458,27 @@ def main():
                 finally:
                     case['page_errors'] = errors
                     case['external_requests'] = external
-                    print(json.dumps(case, ensure_ascii=False), flush=True)
-                    ctx.close()
+                    case['duration_ms'] = round((time.perf_counter() - suite_start) * 1000, 1)
+                    try:
+                        chat_statistics(page, case)
+                        ctx.tracing.stop(path=str(out / f'{label}-trace.zip') if not case['passed'] else None)
+                    except Exception as error:
+                        case['diagnostics_error'] = str(error)
+                    finally:
+                        ctx.close()
+                    print(json.dumps({k: v for k, v in case.items() if k not in ('chat_timings', 'browser_metrics')}, ensure_ascii=False), flush=True)
+                for index in range(1, args.focus_repeats + 1):
+                    if reference:
+                        old_url = origin + '/' + reference.name if is_http else reference.as_uri()
+                        report['reference'].append(focused_chat(browser, 'reference-'+label, old_url, options, origin, out, index, reference=True))
+                    report['focused'].append(focused_chat(browser, label, url, options, origin, out, index))
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
         (out / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
-    if len(report['cases']) != 3 or not all(c['passed'] for c in report['cases']):
+    if (len(report['cases']) != 3 or len(report['focused']) != 3 * args.focus_repeats
+            or not all(c['passed'] for c in report['cases'] + report['focused'])):
         raise SystemExit('Browser gate failed or could not run; inspect report.json.')
 
 
