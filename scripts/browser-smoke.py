@@ -721,6 +721,7 @@ def learning_gate(page, passed, ask):
     passed('learning: anonymous grouping, redaction, edit invalidation, explicit approval, selected JSON/Markdown export, inert input, no storage writes and reset')
     governance_gate(page, passed, pkg)
     hypothesis_gate(page, passed)
+    experiment_gate(page, passed)
 
 def governance_gate(page, passed, pkg):
     page.locator('#tab-governance').click()
@@ -823,6 +824,95 @@ def hypothesis_gate(page, passed):
     expect(page.locator('#hypExport')).to_be_disabled()
     assert page.evaluate(storage)==before, 'hypothesis reset changed storage'
     passed('creativity: public typed hypothesis, verified-only structure, separate approval and export, duplicates, learning bridge and session reset')
+
+def experiment_gate(page, passed):
+    page.locator('#tab-experiment').click()
+    storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
+    before=page.evaluate(storage)
+    page.locator('#expPreset').select_option('motion')
+    model=page.locator('#expModel').input_value()
+    page.locator('#expRun').click()
+    expect(page.locator('#expStatus')).to_contain_text('simulation_only')
+    initial=json.loads(page.locator('#expRecord').input_value())
+    assert initial['report']['rows'][0]['values']['distance']['value']=='13.79'
+    assert initial['report']['summary']['goalMet']==8 and initial['observations']==[] and not initial['confirmed']
+    expect(page.locator('#expChart svg')).to_be_visible()
+    expect(page.locator('#expChart .exp-sim-point')).to_have_count(12)
+    expect(page.locator('#expRows tbody tr')).to_have_count(12)
+    expect(page.locator('#expExport')).to_be_disabled()
+    page.locator('#expTrial').select_option('1')
+    page.locator('#expUnit').select_option('cm')
+    page.locator('#expValue').fill('1300')
+    expect(page.locator('#expAddObservation')).to_be_disabled()
+    page.locator('#expSameConditions').check()
+    page.locator('#expAddObservation').click()
+    expect(page.locator('#expStatus')).to_contain_text('simulation_with_user_observations')
+    observed=json.loads(page.locator('#expRecord').input_value())
+    assert observed['report']==initial['report'] and len(observed['observations'])==1
+    assert not observed['observations'][0]['verified'] and observed['observations'][0]['residual']['value']=='-0.79'
+    expect(page.locator('#expChart .exp-obs-point')).to_have_count(1)
+    page.locator('#expExportConsent').check()
+    with page.expect_download() as result:
+        page.locator('#expExport').click()
+    exported=json.loads(Path(result.value.path()).read_text(encoding='utf-8'))
+    assert exported['status']=='simulation_only' and exported['observations']==[] and exported['observationState']=='omitted-by-export-choice'
+    expect(page.locator('#expExport')).to_be_disabled()
+    page.locator('#expIncludeObservations').check()
+    page.locator('#expExportConsent').check()
+    with page.expect_download() as result:
+        page.locator('#expExport').click()
+    exported=json.loads(Path(result.value.path()).read_text(encoding='utf-8'))
+    assert len(exported['observations'])==1 and not exported['confirmed'] and not exported['authority']['empiricalValidation']
+    page.locator('#expExportConsent').check()
+    bad=json.loads(model)
+    bad['outputs'][0]['expr']={'op':'div','left':{'var':'duration'},'right':{'value':'0','unit':'1'}}
+    bad['outputs'][0]['unit']='s'
+    bad['goal']['threshold']['unit']='s'
+    page.locator('#expModel').fill(json.dumps(bad))
+    expect(page.locator('#expExport')).to_be_disabled()
+    page.locator('#expRun').click()
+    expect(page.locator('#expStatus')).to_contain_text('division-by-zero')
+    expect(page.locator('#expRecord')).to_have_value('')
+    expect(page.locator('#expChartPanel')).to_be_hidden()
+    page.locator('#expPreset').select_option('conduction')
+    page.locator('#expRun').click()
+    second=json.loads(page.locator('#expRecord').input_value())
+    assert second['report']['rows'][0]['values']['heat_rate']['value']=='2000/2379'
+    assert second['observations']==[]
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'experiment horizontal overflow'
+    page.locator('#tab-hypothesis').click()
+    page.locator('#hypDate').fill('2026-12-10')
+    page.locator('#hypPredicate').select_option('instance_of')
+    page.locator('#hypSource').select_option('astronomy.jupiter')
+    page.locator('#hypTarget').select_option('astronomy.earth')
+    page.locator('#hypGenerate').click()
+    page.locator('#hypList button').click()
+    expect(page.locator('#hypExperiment')).to_be_disabled()
+    page.locator('#hypDecision').select_option('review-approved')
+    page.locator('#hypReviewConsent').check()
+    page.locator('#hypReview').click()
+    page.locator('#hypExperiment').click()
+    expect(page.locator('#experiment')).to_be_visible()
+    expect(page.locator('#expStatus')).to_contain_text('planning_only')
+    link=json.loads(page.locator('#expRecord').input_value())
+    assert link['report']['hypothesis']['relation']['object']=='astronomy.gasgiant'
+    assert link['report']['simulation'] is None and link['report']['missingQuantitativeBridge']
+    expect(page.locator('#expObservationPanel')).to_be_hidden()
+    page.locator('#expExportConsent').check()
+    page.locator('#tab-hypothesis').click()
+    page.locator('#hypTarget').select_option('astronomy.jupiter')
+    page.locator('#hypGenerate').click()
+    expect(page.locator('#hypStatus')).to_contain_text('distinct-concepts-required')
+    page.locator('#tab-experiment').click()
+    expect(page.locator('#expRecord')).to_have_value('')
+    expect(page.locator('#expExport')).to_be_disabled()
+    assert page.evaluate(storage)==before, 'experiment modified storage'
+    page.locator('#newChat').click()
+    page.locator('#tab-experiment').click()
+    expect(page.locator('#expRecord')).to_have_value('')
+    expect(page.locator('#expExport')).to_be_disabled()
+    assert page.evaluate(storage)==before, 'experiment reset modified storage'
+    passed('experiment: exact simulation, graph, explicit user observation, separate export, model edit and constraint failure, reviewed hypothesis planning, revocation and reset')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

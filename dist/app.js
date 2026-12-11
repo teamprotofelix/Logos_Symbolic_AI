@@ -5318,8 +5318,9 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.3.0';
+const release='0.3.1';
 const modules=[
+ {id:'experiment',name:'Planning, simulation & experiment',description:'선언형 모형·단위 검증·결정론적 계산·사용자 관찰 격리',version:'1.0.0',source:'src/experiment/simulation.js'},
  {id:'creativity',name:'Hypothesis & concept composition',description:'공개 타입 분류 유추·가설 재검증 및 검토 전용',version:'1.0.0',source:'src/creativity/hypotheses.js'},
  {id:'governance',name:'Collaborative knowledge governance',description:'기여 구조·해시·충돌·검토 이력 검증 (검토 전용)',version:'1.0.0',source:'src/governance/contribution.js'},
  {id:'learning',name:'Learning proposal intelligence',description:'메타인지 진단 기반 세션 유형 집계·익명화·검토 승인',version:'1.0.0',source:'src/learning/proposals.js'},
@@ -5576,7 +5577,7 @@ class LearningSession{
   if(existing){const same=normalizeExample(existing.expectation.behavior)===normalizeExample(edited.expected)&&existing.expectation.judgment===draft.judgment;return fail(same?'duplicate-approved':'conflicting-proposal',{edited,redactions,registered});}
   if(this.approved.size>=40)return fail('approved-limit');
   const kind=draft.kind,k=learningKinds[kind],token=this.sessionId+'-preview-'+(++this.serial);
-  const pkg=deepFreezeReasoning({schemaVersion:'1.0',release:'0.3.0',kind,diagnostic:group?.issue??'manual-review',example:edited.example,expectation:{status:'hypothesis-unverified',behavior:edited.expected,judgment:draft.judgment},observation:{kind:group?'session-category-count':'manual-no-observation',behavior:group?'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.':'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.',count:group?.count??0,frequencyScope:'session-only; category count, not example frequency'},affectedModules:[...k.modules],evidence:{kind:'diagnostic-category-only',registeredCoverage:registered.known,registeredJudgment:registered.proofStatus,independentFactCheck:false},acceptanceTests:[...k.tests],risk:k.risk,priority:priority(kind,group?.count??0),source:{title:edited.source||null,license:draft.license,verified:false},review:{required:true,automaticApply:false,publicSubmission:false}});
+  const pkg=deepFreezeReasoning({schemaVersion:'1.0',release:'0.3.1',kind,diagnostic:group?.issue??'manual-review',example:edited.example,expectation:{status:'hypothesis-unverified',behavior:edited.expected,judgment:draft.judgment},observation:{kind:group?'session-category-count':'manual-no-observation',behavior:group?'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.':'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.',count:group?.count??0,frequencyScope:'session-only; category count, not example frequency'},affectedModules:[...k.modules],evidence:{kind:'diagnostic-category-only',registeredCoverage:registered.known,registeredJudgment:registered.proofStatus,independentFactCheck:false},acceptanceTests:[...k.tests],risk:k.risk,priority:priority(kind,group?.count??0),source:{title:edited.source||null,license:draft.license,verified:false},review:{required:true,automaticApply:false,publicSubmission:false}});
   this.pending={token,groupId:draft.groupId,package:pkg,expiresAt:+this.clock()+300000};return {ok:true,token,package:copy(pkg),edited,redactions};
  }
  approve(token,consent){this.prune();const p=this.pending;if(consent!==true||!p||p.token!==token||this.approved.size>=40)return null;const current=currentCheck(p.package.kind,p.package.example,p.package.expectation.judgment);if(current.block||current.known!==p.package.evidence.registeredCoverage||current.proofStatus!==p.package.evidence.registeredJudgment){this.invalidate();return null;}const id=this.sessionId+'-approved-'+(++this.serial);const record=deepFreezeReasoning({id,...copy(p.package),review:{...p.package.review,userApprovedExport:true}});this.approved.set(id,record);this.invalidate();return copy(record);}
@@ -6788,6 +6789,199 @@ function initLearningPanel(root,getSession,download,notify=()=>{}){
 return {initLearningPanel};
 })();
 
+// experiment/quantities.js
+__modules["experiment/quantities.js"] = (() => {
+
+// Exact bounded rational arithmetic in SI base units. No coercion, eval or
+// executable user formulas. K below means a temperature difference, never Celsius.
+const MAX=10n**12n,PART=10n**42n;
+const abs=n=>n<0n?-n:n;
+function gcd(a,b){a=abs(a);b=abs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function rational(n,d=1n){if(!d)throw Error('division-by-zero');if(d<0n){n=-n;d=-d;}const g=gcd(n,d);n/=g;d/=g;if(abs(n)>MAX*d||abs(n)>PART||d>PART)throw Error('numeric-range');return [n,d];}
+const definitions={
+ '1':[[0,0,0,0],1n,1n],mm:[[1,0,0,0],1n,1000n],cm:[[1,0,0,0],1n,100n],m:[[1,0,0,0],1n,1n],km:[[1,0,0,0],1000n,1n],
+ g:[[0,1,0,0],1n,1000n],kg:[[0,1,0,0],1n,1n],s:[[0,0,1,0],1n,1n],min:[[0,0,1,0],60n,1n],h:[[0,0,1,0],3600n,1n],deltaK:[[0,0,0,1],1n,1n],
+ m2:[[2,0,0,0],1n,1n],'m/s':[[1,0,-1,0],1n,1n],J:[[2,1,-2,0],1n,1n],W:[[2,1,-3,0],1n,1n],'W/m/K':[[1,1,-3,-1],1n,1n]
+};
+const experimentUnits=Object.freeze(Object.keys(definitions));
+function unit(id){if(typeof id!=='string'||!Object.hasOwn(definitions,id))throw Error('unknown-unit');return definitions[id];}
+function dimension(id){return [...unit(id)[0]];}
+function sameDimension(a,b){return a.length===b.length&&a.every((x,i)=>x===b[i]);}
+function combineDimensions(op,a,b){if(op==='add'||op==='sub'){if(!sameDimension(a,b))throw Error('dimension-mismatch');return [...a];}if(op!=='mul'&&op!=='div')throw Error('unsupported-operator');const d=a.map((x,i)=>x+(op==='mul'?1:-1)*b[i]);if(d.some(x=>Math.abs(x)>8))throw Error('dimension-range');return d;}
+function decimal(raw){if(typeof raw==='number'&&Number.isSafeInteger(raw))raw=String(raw);if(typeof raw!=='string'||! /^-?(?:0|[1-9]\d{0,12})(?:\.\d{1,9})?$/.test(raw))throw Error('invalid-quantity');const [a,b='']=raw.replace(/^-/,'').split('.');return rational(BigInt(a+b)*(raw.startsWith('-')?-1n:1n),10n**BigInt(b.length));}
+function q(n,d,dim){const [a,b]=rational(n,d);return {n:a,d:b,dim};}
+function quantity(value,id){const [dim,a,b]=unit(id),[n,d]=decimal(value);return q(n*a,d*b,[...dim]);}
+function operate(op,a,b){const dim=combineDimensions(op,a.dim,b.dim);if(op==='add'||op==='sub')return q(a.n*b.d+(op==='add'?1n:-1n)*b.n*a.d,a.d*b.d,dim);if(op==='mul')return q(a.n*b.n,a.d*b.d,dim);return q(a.n*b.d,a.d*b.n,dim);}
+function compare(op,a,b){if(!sameDimension(a.dim,b.dim))throw Error('dimension-mismatch');const d=a.n*b.d-b.n*a.d;switch(op){case 'lt':return d<0n;case 'le':return d<=0n;case 'eq':return d===0n;case 'ne':return d!==0n;case 'ge':return d>=0n;case 'gt':return d>0n;default:throw Error('unsupported-comparison');}}
+function display(n,d){let v=d,two=0,five=0;while(v%2n===0n){v/=2n;two++;}while(v%5n===0n){v/=5n;five++;}const places=Math.max(two,five);if(v!==1n||places>12)return `${n}/${d}`;const s=(abs(n)*10n**BigInt(places)/d).toString().padStart(places+1,'0');return (n<0n?'-':'')+(places?s.slice(0,-places)+'.'+s.slice(-places):s);}
+function serializeQuantity(a,id){const [dim,x,y]=unit(id);if(!sameDimension(a.dim,dim))throw Error('dimension-mismatch');const [n,d]=rational(a.n*y,a.d*x);return {value:display(n,d),unit:id,numerator:String(n),denominator:String(d),exact:true};}
+// Used only for previously generated, replay-verified quantities.
+function restoreQuantity(raw){const [dim,x,y]=unit(raw.unit);if(typeof raw.numerator!=='string'||typeof raw.denominator!=='string'||! /^-?\d{1,43}$/.test(raw.numerator)||! /^\d{1,43}$/.test(raw.denominator))throw Error('invalid-quantity');return q(BigInt(raw.numerator)*x,BigInt(raw.denominator)*y,[...dim]);}
+return {experimentUnits, dimension, sameDimension, combineDimensions, quantity, operate, compare, serializeQuantity, restoreQuantity};
+})();
+
+// experiment/simulation.js
+__modules["experiment/simulation.js"] = (() => {
+const {safeReasoningData, reasoningFields, reasoningList, reasoningFingerprint, deepFreezeReasoning} = __modules["reasoning/schema.js"];
+const {dimension, sameDimension, combineDimensions, quantity, operate, compare, serializeQuantity} = __modules["experiment/quantities.js"];
+const experimentVersion='1.0.0';
+const simulationRule='bounded-rational-grid-v1';
+const requireOK=(x,code)=>{if(!x)throw Error(code);};
+const comparisons=['lt','le','eq','ne','ge','gt'];
+const fail=(reason,extra={})=>deepFreezeReasoning({ok:false,status:'withheld',reason,confirmed:false,rows:[],...extra});
+const code=e=>/^[a-z0-9-]{1,80}$/.test(String(e?.message))?e.message:'invalid-model';
+const id=x=>{requireOK(typeof x==='string'&&/^[a-z][a-z0-9_]{0,31}$/.test(x)&&!['constructor','prototype','__proto__'].includes(x),'invalid-variable-id');return x;};
+const budget=n=>{let steps=0;return {tick(){if(steps>=n)throw Error('step-limit');steps++;},used:()=>steps};};
+const reference=(v)=>({var:v});
+const constant=(value,unit)=>({value,unit});
+const pair=(op,left,right)=>({op,left,right});
+// Frozen illustrative models: assumptions, not measurements or verified physical laws.
+const models={
+ motion:{schemaVersion:experimentVersion,variables:[{id:'speed',role:'independent',unit:'m/s',value:'2',spread:'1'},{id:'duration',role:'control',unit:'s',value:'5'}],outputs:[{id:'distance',unit:'m',expr:pair('mul',reference('speed'),reference('duration'))}],constraints:[{phase:'premise',op:'ge',left:reference('speed'),right:constant('0','m/s')},{phase:'premise',op:'gt',left:reference('duration'),right:constant('0','s')}],goal:{output:'distance',op:'ge',threshold:constant('10','m')},seed:42,trials:12,maxSteps:10000},
+ conduction:{schemaVersion:experimentVersion,variables:[{id:'thickness',role:'independent',unit:'cm',value:'4',spread:'1'},{id:'conductivity',role:'control',unit:'W/m/K',value:'0.04'},{id:'area',role:'control',unit:'m2',value:'0.1'},{id:'delta_t',role:'control',unit:'deltaK',value:'10'}],outputs:[{id:'heat_rate',unit:'W',expr:pair('div',pair('mul',pair('mul',reference('conductivity'),reference('area')),reference('delta_t')),reference('thickness'))}],constraints:[{phase:'premise',op:'gt',left:reference('thickness'),right:constant('0','m')},{phase:'premise',op:'ge',left:reference('conductivity'),right:constant('0','W/m/K')},{phase:'premise',op:'gt',left:reference('area'),right:constant('0','m2')},{phase:'premise',op:'ge',left:reference('delta_t'),right:constant('0','deltaK')},{phase:'result',op:'ge',left:reference('heat_rate'),right:constant('0','W')}],goal:{output:'heat_rate',op:'le',threshold:constant('1','W')},seed:42,trials:12,maxSteps:10000}
+};
+const experimentPresets=deepFreezeReasoning(models);
+// A closed AST grammar: {var}, {value,unit}, or {op,left,right}. Compile all
+// expressions and units before evaluation, including constraints and dead branches.
+function compile(raw){
+ const m=safeReasoningData(raw,{bytes:48000,items:3000,depth:16});
+ reasoningFields(m,['schemaVersion','variables','outputs','constraints','goal','seed','trials','maxSteps']);
+ requireOK(m.schemaVersion===experimentVersion,'model-version');
+ requireOK(Number.isSafeInteger(m.seed)&&m.seed>=1&&m.seed<=0xffffffff,'invalid-seed');
+ requireOK(Number.isSafeInteger(m.trials)&&m.trials>=1&&m.trials<=128,'trial-limit');
+ requireOK(Number.isSafeInteger(m.maxSteps)&&m.maxSteps>=1&&m.maxSteps<=50000,'invalid-budget');
+ reasoningList(m.variables,12,1);reasoningList(m.outputs,8,1);reasoningList(m.constraints,12);
+ const inputs=new Map(),outputs=new Map(),all=new Map(),compiled=new Map(),visiting=new Set(),order=[];
+ for(const v of m.variables){reasoningFields(v,['id','role','unit','value'],['spread']);id(v.id);requireOK(!all.has(v.id),'duplicate-variable');requireOK(['independent','control'].includes(v.role),'invalid-role');requireOK(v.role==='independent'||!Object.hasOwn(v,'spread'),'control-variation');const base=quantity(v.value,v.unit),spread=quantity(v.spread??'0',v.unit);requireOK(compare('ge',spread,quantity('0',v.unit)),'negative-spread');const x={...v,base,spread,dim:base.dim};inputs.set(v.id,x);all.set(v.id,x);}
+ requireOK([...inputs.values()].some(v=>v.role==='independent'),'no-independent-variable');
+ for(const o of m.outputs){reasoningFields(o,['id','unit','expr']);id(o.id);requireOK(!all.has(o.id),'duplicate-variable');const x={...o,dim:dimension(o.unit)};outputs.set(o.id,x);all.set(o.id,x);}
+ function expression(e,level=0,onlyInputs=false){requireOK(level<=8,'expression-depth');requireOK(e&&typeof e==='object'&&!Array.isArray(e),'invalid-expression');if(Object.hasOwn(e,'var')){reasoningFields(e,['var']);id(e.var);requireOK(all.has(e.var),'unknown-variable');requireOK(!onlyInputs||inputs.has(e.var),'premise-depends-on-output');if(outputs.has(e.var))visit(e.var);return {kind:'var',id:e.var,dim:all.get(e.var).dim,refs:[e.var]};}if(Object.hasOwn(e,'value')){reasoningFields(e,['value','unit']);const q=quantity(e.value,e.unit);return {kind:'constant',q,dim:q.dim,refs:[]};}reasoningFields(e,['op','left','right']);const left=expression(e.left,level+1,onlyInputs),right=expression(e.right,level+1,onlyInputs);return {kind:'operation',op:e.op,left,right,dim:combineDimensions(e.op,left.dim,right.dim),refs:[...new Set([...left.refs,...right.refs])].sort()};}
+ function visit(name){if(compiled.has(name))return;requireOK(!visiting.has(name),'dependency-cycle');visiting.add(name);const o=outputs.get(name),expr=expression(o.expr);requireOK(sameDimension(o.dim,expr.dim),'output-dimension-mismatch');compiled.set(name,{...o,compiled:expr});visiting.delete(name);order.push(name);}
+ for(const name of [...outputs.keys()].sort())visit(name);
+ const constraints=m.constraints.map((c,i)=>{reasoningFields(c,['phase','op','left','right']);requireOK(['premise','result'].includes(c.phase)&&comparisons.includes(c.op),'invalid-constraint');const left=expression(c.left,0,c.phase==='premise'),right=expression(c.right,0,c.phase==='premise');requireOK(sameDimension(left.dim,right.dim),'dimension-mismatch');return {id:'constraint-'+(i+1),phase:c.phase,op:c.op,left,right,refs:[...new Set([...left.refs,...right.refs])].sort()};});
+ reasoningFields(m.goal,['output','op','threshold']);requireOK(outputs.has(m.goal.output)&&comparisons.includes(m.goal.op),'invalid-goal');reasoningFields(m.goal.threshold,['value','unit']);const threshold=quantity(m.goal.threshold.value,m.goal.threshold.unit);requireOK(sameDimension(threshold.dim,outputs.get(m.goal.output).dim),'goal-dimension-mismatch');
+ return {m,inputs,outputs:compiled,order,constraints,threshold};
+}
+function plan(c){
+ const premises=c.constraints.filter(x=>x.phase==='premise'),results=c.constraints.filter(x=>x.phase==='result');
+ const p=[{id:'model',kind:'premise',depends:[],expected:'Valid bounded declarative model and unit-compatible formulas.'},{id:'sample',kind:'action',depends:['model'],expected:'Seeded grid varies independent variables only; controls stay fixed.'},...premises.map(x=>({id:x.id,kind:'premise',depends:['sample'],expected:'Input constraint must hold in every trial.'}))];
+ const pre=['sample',...premises.map(x=>x.id)];
+ for(const name of c.order)p.push({id:'compute-'+name,kind:'action',depends:[...new Set([...pre,...c.outputs.get(name).compiled.refs.filter(r=>c.outputs.has(r)).map(r=>'compute-'+r)])],expected:'Evaluate exact rational formula in declared output unit.'});
+ const computed=c.order.map(x=>'compute-'+x);for(const x of results)p.push({id:x.id,kind:'constraint',depends:computed,expected:'Output constraint must hold in every trial.'});
+ p.push({id:'goal',kind:'goal',depends:[...computed,...results.map(x=>x.id)],expected:'Compare the simulated output with the declared threshold, not empirical truth.'},{id:'report',kind:'expected-result',depends:['goal'],expected:'Simulation-only report; empirical observation requires separate user input.'});
+ return {schemaVersion:experimentVersion,goal:c.m.goal,rule:simulationRule,nodes:p};
+}
+function evaluate(e,env,b){b.tick();if(e.kind==='var'){requireOK(env.has(e.id),'missing-variable');return env.get(e.id);}if(e.kind==='constant')return e.q;return operate(e.op,evaluate(e.left,env,b),evaluate(e.right,env,b));}
+function seeded(seed){let x=seed>>>0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return x>>>0;};}
+// No time-based randomness. Each varied input draws a grid point from -1..1,
+// at 0.001 intervals. Grid sampling is not a confidence interval/distribution fit.
+function runSimulation(raw){
+ let c;try{c=compile(raw);}catch(e){return fail(code(e));}
+ const graph=plan(c),b=budget(c.m.maxSteps),next=seeded(c.m.seed),rows=[];let trial=0,stage='sample';
+ try{
+  const inputOrder=[...c.inputs.keys()].sort();for(trial=1;trial<=c.m.trials;trial++){
+   stage='sample';b.tick();const env=new Map(),conditions=Object.create(null),values=Object.create(null);
+   for(const name of inputOrder){b.tick();const v=c.inputs.get(name);let q=v.base;if(v.role==='independent'&&v.spread.n!==0n){const offset=String((next()%2001)-1000);q=operate('add',q,operate('mul',v.spread,operate('div',quantity(offset,'1'),quantity(1000,'1'))));}env.set(name,q);conditions[name]=serializeQuantity(q,v.unit);}
+   for(const x of c.constraints.filter(x=>x.phase==='premise')){stage=x.id;requireOK(compare(x.op,evaluate(x.left,env,b),evaluate(x.right,env,b)),'premise-failed');}
+   for(const name of c.order){stage='compute-'+name;const o=c.outputs.get(name),q=evaluate(o.compiled,env,b);env.set(name,q);values[name]=serializeQuantity(q,o.unit);}
+   for(const x of c.constraints.filter(x=>x.phase==='result')){stage=x.id;requireOK(compare(x.op,evaluate(x.left,env,b),evaluate(x.right,env,b)),'constraint-failed');}
+   stage='goal';b.tick();rows.push({trial,conditions,values,goalMet:compare(c.m.goal.op,env.get(c.m.goal.output),c.threshold)});
+  }
+  stage='report';b.tick();const modelDigest=reasoningFingerprint(c.m),body={schemaVersion:experimentVersion,kind:'simulation-report',status:'simulation_only',confirmed:false,rule:simulationRule,model:c.m,modelDigest,plan:graph,modelHypothesis:{kind:'model-assumption',id:'model-'+modelDigest,goal:c.m.goal,confirmed:false,scope:'under-declared-assumptions-only'},rows,summary:{trials:rows.length,goalMet:rows.filter(r=>r.goalMet).length,goalNotMet:rows.filter(r=>!r.goalMet).length,observedCount:0,steps:b.used(),complete:true},authority:{empiricalValidation:false,publicKnowledgeWrite:false,memoryWrite:false,automaticApply:false}};
+  return deepFreezeReasoning({ok:true,...body,id:'simulation-'+reasoningFingerprint(body)});
+ }catch(e){return fail(code(e),{plan:graph,failure:{trial:Math.min(trial,c.m.trials),stage,completedTrials:rows.length,steps:b.used()},complete:false});}
+}
+// A public classification hypothesis has no quantitative bridge in current packs.
+// The supplied link must be obtained from the trusted session resolver in the UI.
+function documentaryPlan(raw){try{const link=safeReasoningData(raw,{bytes:16000,items:300,depth:8});reasoningFields(link,['id','digest','relation','versions','missingPremises','expectedObservation','falsificationCondition','reviewRevision']);requireOK(Number.isSafeInteger(link.reviewRevision)&&link.reviewRevision>0,'invalid-hypothesis-review');requireOK(/^h-[a-f0-9]{40}$/.test(link.id)&&/^[a-f0-9]{64}$/.test(link.digest),'invalid-hypothesis-link');reasoningFields(link.relation,['subject','predicate','object','polarity']);requireOK(['is_a','instance_of'].includes(link.relation.predicate)&&link.relation.polarity==='positive','invalid-hypothesis-link');const body={schemaVersion:experimentVersion,kind:'documentary-plan',status:'planning_only',confirmed:false,hypothesis:link,plan:{schemaVersion:experimentVersion,goal:link.relation,nodes:[{id:'scope',kind:'premise',depends:[],expected:'Replay the selected local classification hypothesis; review approval is not truth.'},{id:'criteria',kind:'action',depends:['scope'],expected:'Obtain independent public class definitions and defining criteria.'},{id:'opposition',kind:'action',depends:['criteria'],expected:'Look for contrary classifications and counterexamples.'},{id:'compare',kind:'goal',depends:['criteria','opposition'],expected:'Compare the target against defining criteria using reviewed sources.'},{id:'record',kind:'expected-result',depends:['compare'],expected:'Record reviewed documentary evidence separately; withhold until available.'}]},simulation:null,observations:[],missingQuantitativeBridge:true,authority:{empiricalValidation:false,publicKnowledgeWrite:false,memoryWrite:false,automaticApply:false}};return deepFreezeReasoning({ok:true,...body,id:'documentary-'+reasoningFingerprint(body)});}catch(e){return fail(code(e));}}
+return {experimentVersion, simulationRule, experimentPresets, runSimulation, documentaryPlan};
+})();
+
+// meta/experiment-audit.js
+__modules["meta/experiment-audit.js"] = (() => {
+const {canonicalReasoning, safeReasoningData} = __modules["reasoning/schema.js"];
+const {runSimulation, documentaryPlan} = __modules["experiment/simulation.js"];
+// Full replay: caller flags, hashes, row omission and changed goals are insufficient.
+function auditExperiment(raw,source,kind='simulation'){
+ try{const actual=safeReasoningData(raw,{bytes:4000000,items:150000,depth:16}),expected=kind==='simulation'?runSimulation(source):kind==='documentary'?documentaryPlan(source):null;if(!expected?.ok||!actual.ok||canonicalReasoning(actual)!==canonicalReasoning(expected))return {ok:false,status:'withheld',reason:'experiment-replay-mismatch',confirmed:false};return {ok:true,status:'verified-structure-only',confirmed:false};}catch{return {ok:false,status:'withheld',reason:'experiment-invalid',confirmed:false};}
+}
+return {auditExperiment};
+})();
+
+// experiment/session.js
+__modules["experiment/session.js"] = (() => {
+const {safeReasoningData, reasoningFields, reasoningFingerprint, deepFreezeReasoning} = __modules["reasoning/schema.js"];
+const {runSimulation, documentaryPlan, experimentVersion} = __modules["experiment/simulation.js"];
+const {quantity, restoreQuantity, operate, serializeQuantity} = __modules["experiment/quantities.js"];
+const {auditExperiment} = __modules["meta/experiment-audit.js"];
+const clone=x=>JSON.parse(JSON.stringify(x));
+const fail=reason=>({ok:false,status:'withheld',reason,confirmed:false,rows:[]});
+class ExperimentSession{
+ #report=null;#observations=new Map();#ticket=null;#serial=0;#resolve;
+ constructor(resolveHypothesis=()=>null){this.#resolve=resolveHypothesis;}
+ reset(){this.#report=null;this.#observations.clear();this.#ticket=null;this.#serial++;}
+ invalidateExport(){this.#ticket=null;}
+ run(raw){this.reset();const r=runSimulation(raw);if(!r.ok)return clone(r);const a=auditExperiment(r,r.model);if(!a.ok)return fail(a.reason);this.#report=r;return this.view();}
+ planHypothesis(id){this.reset();try{const link=this.#resolve(id);if(!link||link.id!==id)return fail('hypothesis-not-current');const r=documentaryPlan(link),a=r.ok&&auditExperiment(r,link,'documentary');if(!a?.ok)return fail('hypothesis-plan-invalid');this.#report=r;return this.view();}catch{return fail('hypothesis-not-current');}}
+ #fresh(replay=true){const r=this.#report;if(!r)return false;try{if(r.kind==='documentary-plan'){const link=this.#resolve(r.hypothesis.id);if(link&&auditExperiment(r,link,'documentary').ok)return true;}else if(!replay||auditExperiment(r,r.model).ok)return true;}catch{}this.reset();return false;}
+ #record(include=true){const r=this.#report,observations=include?[...this.#observations.values()].sort((a,b)=>a.trial-b.trial):[];const status=r.kind==='documentary-plan'?'planning_only':observations.length?'simulation_with_user_observations':'simulation_only';const body={ok:true,schemaVersion:experimentVersion,kind:'experiment-review-only',status,confirmed:false,report:r,observations,observationState:r.kind==='documentary-plan'?'not-applicable':!include&&this.#observations.size?'omitted-by-export-choice':observations.length?'user-reported-unverified':'none',authority:{empiricalValidation:false,authenticated:false,publicKnowledgeWrite:false,memoryWrite:false,automaticApply:false,publicSubmission:false}};return deepFreezeReasoning({...body,recordId:'experiment-'+reasoningFingerprint(body)});}
+ view(){return this.#fresh(false)?clone(this.#record()):null;}
+ // Observation values are user-reported, never generated by the simulator.
+ // Each record is tied to the exact simulation and conditions of one trial.
+ recordObservation(raw,consent){this.invalidateExport();if(consent!==true||!this.#fresh()||this.#report.kind!=='simulation-report')return fail('observation-not-authorized');try{const input=safeReasoningData(raw,{bytes:2048,items:20,depth:3});reasoningFields(input,['trial','value','unit','sameConditions']);const r=this.#report; if(input.sameConditions!==true||!Number.isSafeInteger(input.trial)||input.trial<1||input.trial>r.rows.length)return fail('observation-conditions');if(this.#observations.has(input.trial))return fail('duplicate-observation');const row=r.rows[input.trial-1],output=r.model.goal.output,predicted=row.values[output],measured=quantity(input.value,input.unit),inOutput=serializeQuantity(measured,predicted.unit),residual=serializeQuantity(operate('sub',measured,restoreQuantity(predicted)),predicted.unit);
+  const o=deepFreezeReasoning({kind:'user-reported-observation',verified:false,source:'explicit-user-input',simulationId:r.id,trial:row.trial,conditionsDigest:reasoningFingerprint(row.conditions),sameConditionsAttested:true,output,input:{value:input.value,unit:input.unit},observed:inOutput,predicted,residual});this.#observations.set(row.trial,o);return {ok:true,confirmed:false,record:this.view()};
+ }catch(e){return fail(/^[a-z0-9-]{1,80}$/.test(String(e?.message))?e.message:'observation-invalid');}}
+ clearObservations(){this.invalidateExport();this.#observations.clear();return this.view();}
+ prepareExport(recordId){this.invalidateExport();if(!this.#fresh()||this.#record().recordId!==recordId)return null;this.#ticket={value:'experiment-export-'+(++this.#serial),recordId};return this.#ticket.value;}
+ exportSelected(ticket,consent,includeObservations=false){const active=this.#ticket;this.invalidateExport();if(!active||ticket!==active.value||consent!==true||typeof includeObservations!=='boolean'||!this.#fresh()||this.#record().recordId!==active.recordId)return null;return clone(this.#record(includeObservations));}
+}
+return {ExperimentSession};
+})();
+
+// ui/experiment-lab.js
+__modules["ui/experiment-lab.js"] = (() => {
+const {experimentPresets} = __modules["experiment/simulation.js"];
+const {experimentUnits, dimension, sameDimension} = __modules["experiment/quantities.js"];
+const {ExperimentSession} = __modules["experiment/session.js"];
+const toNumber=q=>Number(q.numerator)/Number(q.denominator);
+const pretty=q=>`${q.value} ${q.unit}`;
+function initExperimentLab(root,download,resolveHypothesis){
+ const session=new ExperimentSession(resolveHypothesis),doc=root.ownerDocument,$=id=>root.querySelector('#'+id),el=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=String(text);return e;};let record=null,ticket=null;
+ function line(parent,label,value){const p=el('p');p.append(el('strong',label+' · '),doc.createTextNode(String(value)));parent.append(p);}
+ function revoke(){session.invalidateExport();ticket=null;$('expExportConsent').checked=false;$('expExport').disabled=true;}
+ function clearObservationForm(){ $('expSameConditions').checked=false;$('expValue').value='';$('expAddObservation').disabled=true;}
+ function disableObservation(disabled){$('expObservationPanel').hidden=disabled;clearObservationForm();$('expClearObservations').disabled=true;$('expIncludeObservations').disabled=true;$('expIncludeObservations').checked=false;}
+ function clearView(){record=null;revoke();disableObservation(true);for(const id of ['expSummary','expPlan','expRows','expChart','expObserved'])$(id).replaceChildren();$('expRecord').value='';$('expChartPanel').hidden=true;}
+ function option(parent,value,text){const e=el('option',text);e.value=String(value);parent.append(e);}
+ function renderPlan(graph){const list=$('expPlan');list.replaceChildren();for(const n of graph?.nodes??[]){const li=el('li');li.append(el('strong',`${n.id} · ${n.kind}`),el('p',`선행: ${n.depends.join(', ')||'없음'} · ${n.expected}`));list.append(li);}}
+ function svg(tag,attrs,text){const e=doc.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=String(text);return e;}
+ function plot(report,observations){const target=report.model.goal.output,rows=report.rows,ys=rows.map(r=>toNumber(r.values[target])),obs=observations.map(o=>({trial:o.trial,y:toNumber(o.observed)})),all=[...ys,...obs.map(o=>o.y)];let lo=Math.min(...all),hi=Math.max(...all);if(lo===hi){const pad=Math.max(Math.abs(lo)*.05,1);lo-=pad;hi+=pad;}const x=i=>32+(i-1)*266/Math.max(1,rows.length-1),y=v=>143-(v-lo)*112/(hi-lo),fmt=v=>Number(v.toPrecision(4)).toString();const s=svg('svg',{viewBox:'0 0 320 180',role:'img','aria-label':'시행별 모의 계산 선 및 사용자 보고 관찰점. 정확한 수치는 표 참조.'});s.append(svg('line',{x1:32,y1:31,x2:32,y2:143,class:'exp-axis'}),svg('line',{x1:32,y1:143,x2:298,y2:143,class:'exp-axis'}));for(const v of [lo,(lo+hi)/2,hi]){s.append(svg('line',{x1:32,y1:y(v),x2:298,y2:y(v),class:'exp-grid'}),svg('text',{x:28,y:y(v)+3,'text-anchor':'end',class:'exp-tick'},fmt(v)));}s.append(svg('polyline',{points:ys.map((v,i)=>`${x(i+1)},${y(v)}`).join(' '),class:'exp-sim-line'}));for(let i=0;i<ys.length;i++)s.append(svg('circle',{cx:x(i+1),cy:y(ys[i]),r:2.4,class:'exp-sim-point'}));for(const o of obs)s.append(svg('rect',{x:x(o.trial)-3.5,y:y(o.y)-3.5,width:7,height:7,class:'exp-obs-point'}));s.append(svg('text',{x:32,y:159,class:'exp-tick'},'1'),svg('text',{x:298,y:159,'text-anchor':'end',class:'exp-tick'},rows.length>1?String(rows.length):''),svg('text',{x:165,y:174,'text-anchor':'middle',class:'exp-tick'},'시행 번호'),svg('text',{x:32,y:18,class:'exp-tick'},`${target} (${rows[0].values[target].unit})`));$('expChart').replaceChildren(s);$('expChartPanel').hidden=false;}
+ function render(value){clearView();if(!value)return;record=value;const r=value.report,summary=$('expSummary');$('expStatus').textContent=`${value.status} · 구조 재실행 검증 · 사실 확정 아님`;renderPlan(r.plan);$('expRecord').value=JSON.stringify(value,null,2);
+  if(r.kind==='documentary-plan'){line(summary,'연결 가설',`${r.hypothesis.relation.subject} | ${r.hypothesis.relation.predicate} | ${r.hypothesis.relation.object}`);line(summary,'가설 ID / 기준일',`${r.hypothesis.id} / ${r.hypothesis.versions.asOf}`);line(summary,'미확인 전제',r.hypothesis.missingPremises.join(' / '));line(summary,'예상 관찰',r.hypothesis.expectedObservation);line(summary,'반증 조건',r.hypothesis.falsificationCondition);line(summary,'계산 유보','분류 관계에 대한 검증된 정량 모델이 없습니다. 문헌 검증 계획만 생성했습니다.');return;}
+  line(summary,'모형 가설',`${r.model.goal.output} ${r.model.goal.op} ${r.model.goal.threshold.value} ${r.model.goal.threshold.unit}`);line(summary,'모의 목표 충족',`${r.summary.goalMet}/${r.summary.trials}회 · seed ${r.model.seed} · ${r.summary.steps}단계`);line(summary,'통제변수',r.model.variables.filter(v=>v.role==='control').map(v=>`${v.id}=${v.value} ${v.unit}`).join(', ')||'없음');line(summary,'독립변수',r.model.variables.filter(v=>v.role==='independent').map(v=>`${v.id}=${v.value} ± ${v.spread??'0'} ${v.unit}`).join(', '));line(summary,'실제 관찰',value.observations.length?`사용자 보고 ${value.observations.length}건 · 진실성 미검증`:'입력 없음 · simulation_only');
+  const table=el('table'),thead=el('thead'),tr=el('tr');for(const t of ['시행','조건','계산 결과','모의 목표'])tr.append(el('th',t));thead.append(tr);table.append(thead);const tbody=el('tbody');for(const row of r.rows){const t=el('tr');for(const cell of [row.trial,Object.entries(row.conditions).map(([k,q])=>`${k}: ${pretty(q)}`).join(' / '),Object.entries(row.values).map(([k,q])=>`${k}: ${pretty(q)}`).join(' / '),row.goalMet?'충족':'미충족'])t.append(el('td',cell));tbody.append(t);}table.append(tbody);$('expRows').append(table);plot(r,value.observations);
+  $('expObservationPanel').hidden=false;const trial=$('expTrial'),unit=$('expUnit');trial.replaceChildren();unit.replaceChildren();const taken=new Set(value.observations.map(o=>o.trial));for(const row of r.rows)if(!taken.has(row.trial))option(trial,row.trial,`시행 ${row.trial} · ${Object.entries(row.conditions).map(([k,q])=>`${k}=${pretty(q)}`).join(', ')}`);const outputUnit=r.rows[0].values[r.model.goal.output].unit;for(const u of experimentUnits)if(sameDimension(dimension(u),dimension(outputUnit)))option(unit,u,u);unit.value=outputUnit;$('expSameConditions').disabled=!trial.options.length;$('expValue').disabled=!trial.options.length;$('expClearObservations').disabled=!value.observations.length;$('expIncludeObservations').disabled=!value.observations.length;for(const o of value.observations)line($('expObserved'),`시행 ${o.trial} 사용자 보고(미검증)`,`관찰 ${pretty(o.observed)} / 모의 ${pretty(o.predicted)} / 관찰−모의 ${pretty(o.residual)}`);
+ }
+ function withhold(r){clearView();$('expStatus').textContent=`판단 유보 · ${r.reason}`;if(r.plan)renderPlan(r.plan);if(r.failure)line($('expSummary'),'실패 지점',`시행 ${r.failure.trial} / ${r.failure.stage} / ${r.failure.steps}단계 / 부분 결과 폐기`);}
+ function resetModel(){session.reset();clearView();$('expModel').value=JSON.stringify(experimentPresets[$('expPreset').value],null,2);$('expStatus').textContent='모델 입력 대기 · 합성 예시, 실측값 없음';}
+ $('expPreset').addEventListener('change',resetModel);
+ $('expModel').addEventListener('input',()=>{session.reset();clearView();$('expStatus').textContent='모델 변경 · 기존 결과와 내보내기 권한 초기화';});
+ $('expRun').addEventListener('click',()=>{session.reset();clearView();let raw;try{if($('expModel').value.length>48000)throw Error();raw=JSON.parse($('expModel').value);}catch{withhold({reason:'invalid-model-json'});return;}const r=session.run(raw);if(r.ok===false)withhold(r);else render(r);});
+ for(const id of ['expTrial','expUnit','expValue'])$(id).addEventListener(id==='expValue'?'input':'change',()=>{$('expSameConditions').checked=false;$('expAddObservation').disabled=true;revoke();});
+ $('expSameConditions').addEventListener('change',()=>{$('expAddObservation').disabled=!$('expSameConditions').checked||!$('expValue').value.trim()||!$('expTrial').options.length;});
+ $('expAddObservation').addEventListener('click',()=>{const r=session.recordObservation({trial:Number($('expTrial').value),value:$('expValue').value,unit:$('expUnit').value,sameConditions:$('expSameConditions').checked},$('expSameConditions').checked);revoke();if(!r.ok){$('expStatus').textContent=`관찰 입력 유보 · ${r.reason}`;clearObservationForm();return;}render(r.record);});
+ $('expClearObservations').addEventListener('click',()=>render(session.clearObservations()));
+ $('expIncludeObservations').addEventListener('change',revoke);
+ $('expExportConsent').addEventListener('change',()=>{ticket=$('expExportConsent').checked&&record?session.prepareExport(record.recordId):null;$('expExport').disabled=!ticket;if(!ticket)$('expExportConsent').checked=false;});
+ $('expExport').addEventListener('click',()=>{const out=session.exportSelected(ticket,$('expExportConsent').checked,$('expIncludeObservations').checked);revoke();if(out){download('logos-experiment-review.json',out);$('expStatus').textContent='선택 실험 기록 내보냄 · 공개 등록 없음';}else{refresh();$('expStatus').textContent='내보내기 유보 · 현재 기록을 다시 확인하세요.';}});
+ function openHypothesis(id){const r=session.planHypothesis(id);if(r.ok===false)withhold(r);else render(r);}
+ function refresh(){const r=session.view();if(record&&!r){clearView();$('expStatus').textContent='가설 기준 또는 검토 상태 변경 · 이전 계획 폐기';}else if(r&&r.recordId!==record?.recordId)render(r);}
+ function reset(){$('expPreset').value='motion';resetModel();}
+ reset();return {reset,refresh,openHypothesis};
+}
+return {initExperimentLab};
+})();
+
 // creativity/hypotheses.js
 __modules["creativity/hypotheses.js"] = (() => {
 const {createKnowledgeCatalog, bundledKnowledgePacks} = __modules["knowledge/catalog.js"];
@@ -6900,7 +7094,7 @@ class HypothesisSession{
   this.#scope={asOf,signature};
   const additions=report.candidates.filter(h=>!this.#records.has(key(h.relation.subject,h.relation.predicate,h.relation.object)));
   if(this.#records.size+additions.length>40)return this.#failedGeneration(fail('session-limit'));
-  const seen=[];for(const h of report.candidates){const k=key(h.relation.subject,h.relation.predicate,h.relation.object);if(this.#records.has(k)){seen.push(h.id);continue;}this.#records.set(k,{h,report,options,decision:'pending'});}
+  const seen=[];for(const h of report.candidates){const k=key(h.relation.subject,h.relation.predicate,h.relation.object);if(this.#records.has(k)){seen.push(h.id);continue;}this.#records.set(k,{h,report,options,decision:'pending',reviewRevision:0});}
   return {...clone(report),audit,sessionDuplicates:seen};
  }
  #failedGeneration(report){
@@ -6909,13 +7103,15 @@ class HypothesisSession{
  }
  view(){return [...this.#records.values()].map(x=>({hypothesis:clone(x.h),decision:x.decision}));}
  select(id){this.invalidate();const row=[...this.#records.values()].find(x=>x.h.id===id);if(!row)return null;this.#selected=row;this.#ticket='review-'+(++this.#serial);return {ticket:this.#ticket,hypothesis:clone(row.h),decision:row.decision};}
- decide(ticket,decision,consent){const row=this.#selected;if(!row||!this.#ticket||ticket!==this.#ticket||consent!==true||!['held','rejected','review-approved'].includes(decision))return false;this.#ticket=null;if(row.h.status!=='unverified'&&decision==='review-approved')return false;if(!this.#fresh(row))return false;row.decision=decision;return true;}
+ decide(ticket,decision,consent){const row=this.#selected;if(!row||!this.#ticket||ticket!==this.#ticket||consent!==true||!['held','rejected','review-approved'].includes(decision))return false;this.#ticket=null;if(row.h.status!=='unverified'&&decision==='review-approved')return false;if(!this.#fresh(row))return false;row.decision=decision;row.reviewRevision=++this.#serial;return true;}
  #fresh(row){
   if(auditHypotheses(row.report,row.report.request,row.options).ok)return true;
   if(row.decision==='review-approved')row.decision='pending';
   this.invalidate();
   return false;
  }
+ // A read-only, current reviewed link for documentary experiment planning.
+ researchLink(id){const row=[...this.#records.values()].find(x=>x.h.id===id);if(!row||row.decision!=='review-approved'||row.h.status!=='unverified'||!this.#fresh(row))return null;const {digest,relation,versions,missingPremises,expectedObservation,falsificationCondition}=row.h;return clone({id,digest,relation,versions,missingPremises,expectedObservation,falsificationCondition,reviewRevision:row.reviewRevision});}
  exportSelected(id,consent){const row=this.#selected;if(consent!==true||!row||row.h.id!==id||row.decision!=='review-approved'||!this.#fresh(row))return null;this.invalidate();return {schemaVersion:creativityVersion,kind:'hypothesis-review-only',confirmed:false,hypothesis:clone(row.h),review:{status:'review-approved',authenticated:false,automaticApply:false,publicSubmission:false,requiresIndependentEvidence:true}};}
 }
 return {HypothesisSession};
@@ -6927,15 +7123,15 @@ const {HypothesisSession} = __modules["creativity/session.js"];
 const {currentKnowledgeCatalog, createKnowledgeCatalog} = __modules["knowledge/catalog.js"];
 const labels={pending:'미검토',held:'보류',rejected:'기각','review-approved':'검토 승인 (사실 아님)',unverified:'미검증 가설',refuted:'등록 반박',conflict:'등록 상충'};
 const predLabel={is_a:'하위 클래스',instance_of:'개체 분류'};
-function initHypothesisLab(root,download,openLearning,openGovernance,session=new HypothesisSession()){
+function initHypothesisLab(root,download,openLearning,openGovernance,session=new HypothesisSession(),openExperiment=null){
  const doc=root.ownerDocument,$=id=>root.querySelector('#'+id),make=(tag,text)=>{const e=doc.createElement(tag);if(text!==undefined)e.textContent=String(text);return e;};let selected=null;
  const fieldIds=['hypSource','hypTarget','hypPredicate','hypPurpose','hypDate'];
- function clearSelection(){session.invalidate();selected=null;$('hypDetails').replaceChildren();$('hypReviewConsent').checked=false;$('hypExportConsent').checked=false;for(const id of ['hypReview','hypExport','hypLearning'])$(id).disabled=true;}
+ function clearSelection(){session.invalidate();selected=null;$('hypDetails').replaceChildren();$('hypReviewConsent').checked=false;$('hypExportConsent').checked=false;for(const id of ['hypReview','hypExport','hypLearning','hypExperiment'])$(id).disabled=true;}
  function selectedCatalog(){try{return createKnowledgeCatalog(undefined,{asOf:$('hypDate').value});}catch{return null;}}
  function choices(){const cat=selectedCatalog(),kind=$('hypPredicate').value==='is_a'?'class':'individual',src=$('hypSource'),dst=$('hypTarget');const oldS=src.value,oldD=dst.value;src.replaceChildren();dst.replaceChildren();const add=(parent,value,label)=>{const o=make('option',label);o.value=value;parent.append(o);};add(src,'','개념 선택');add(dst,'all','호환 개념 탐색 (최대 8건)');for(const e of cat?.list.filter(e=>e.kind===kind)??[]){add(src,e.id,`${e.label} · ${e.id}`);add(dst,e.id,`${e.label} · ${e.id}`);}if([...src.options].some(o=>o.value===oldS))src.value=oldS;if([...dst.options].some(o=>o.value===oldD))dst.value=oldD;}
  function line(parent,label,value){const p=make('p');p.append(make('strong',label+' · '),doc.createTextNode(String(value)));parent.append(p);}
  function renderList(){const list=$('hypList');list.replaceChildren();for(const row of session.view()){const h=row.hypothesis,li=make('li'),btn=make('button',`${h.combination.target.label} → ${h.combination.transferredClass.label} · ${labels[h.status]} · ${labels[row.decision]}`);btn.type='button';btn.addEventListener('click',()=>select(h.id));li.append(btn);list.append(li);}if(!list.children.length)list.append(make('li','세션 가설 없음'));}
- function select(id){clearSelection();const sel=session.select(id);if(!sel)return;selected=sel;const h=sel.hypothesis,d=$('hypDetails');line(d,'가설 (확정 아님)',`${h.combination.target.label} ${predLabel[h.relation.predicate]} ${h.combination.transferredClass.label}`);line(d,'조합',`${h.combination.source.label} + ${h.combination.target.label} / 공통 ${h.combination.sharedClass.label}`);line(d,'원본 / 대응',`${h.mapping.original.subject} → ${h.mapping.original.object} / ${h.mapping.proposed.subject} → ${h.mapping.proposed.object}`);line(d,'차이 및 한계',`${h.mapping.differences.join(', ')||'추가 등록 차이 없음 (동일성 증명 아님)'} · 공통 분류가 세부 분류를 보장하지 않습니다.`);line(d,'기준일/버전',h.versions.asOf+' / '+h.versions.rule);line(d,'상태',`${labels[h.status]} / ${labels[sel.decision]} / 구조 재실행 검증은 사실 확인이 아닙니다.`);line(d,'미확인 전제',h.missingPremises.join(' / '));line(d,'예상 관찰',h.expectedObservation);line(d,'검증 방법',h.verificationMethod);line(d,'반증 조건',h.falsificationCondition);line(d,'추가 지식',h.additionalKnowledge.join(' / '));line(d,'중복 및 신규성',h.novelty.status+' · 등록 LOGOS 범위만 비교, 특허 신규성 아님');line(d,'반례/반박',h.counterexamples.length?`${h.counterexamples.length}건 (아래 JSON의 proof 참조)`:'등록 반례 없음은 참의 증명이 아닙니다.');for(const s of h.supportSources)line(d,'근거',`${s.title} · ${s.locator} · ${s.url} · ${s.rights} · ${s.reviewStatus}`);for(const c of h.counterexamples)for(const s of c.sources)line(d,'반대 근거',`${c.kind} · ${s.title} · ${s.locator} · ${s.url}`);const details=make('details'),summary=make('summary','구조화된 가설·증명 JSON');const ta=make('textarea');ta.rows=10;ta.readOnly=true;ta.setAttribute('aria-label','선택 가설 JSON');ta.value=JSON.stringify(h,null,2);details.append(summary,ta);d.append(details);$('hypDecision').value='held';$('hypDecision').querySelector('[value="review-approved"]').disabled=h.status!=='unverified';$('hypLearning').disabled=false;}
+ function select(id){clearSelection();const sel=session.select(id);if(!sel)return;selected=sel;const h=sel.hypothesis,d=$('hypDetails');line(d,'가설 (확정 아님)',`${h.combination.target.label} ${predLabel[h.relation.predicate]} ${h.combination.transferredClass.label}`);line(d,'조합',`${h.combination.source.label} + ${h.combination.target.label} / 공통 ${h.combination.sharedClass.label}`);line(d,'원본 / 대응',`${h.mapping.original.subject} → ${h.mapping.original.object} / ${h.mapping.proposed.subject} → ${h.mapping.proposed.object}`);line(d,'차이 및 한계',`${h.mapping.differences.join(', ')||'추가 등록 차이 없음 (동일성 증명 아님)'} · 공통 분류가 세부 분류를 보장하지 않습니다.`);line(d,'기준일/버전',h.versions.asOf+' / '+h.versions.rule);line(d,'상태',`${labels[h.status]} / ${labels[sel.decision]} / 구조 재실행 검증은 사실 확인이 아닙니다.`);line(d,'미확인 전제',h.missingPremises.join(' / '));line(d,'예상 관찰',h.expectedObservation);line(d,'검증 방법',h.verificationMethod);line(d,'반증 조건',h.falsificationCondition);line(d,'추가 지식',h.additionalKnowledge.join(' / '));line(d,'중복 및 신규성',h.novelty.status+' · 등록 LOGOS 범위만 비교, 특허 신규성 아님');line(d,'반례/반박',h.counterexamples.length?`${h.counterexamples.length}건 (아래 JSON의 proof 참조)`:'등록 반례 없음은 참의 증명이 아닙니다.');for(const s of h.supportSources)line(d,'근거',`${s.title} · ${s.locator} · ${s.url} · ${s.rights} · ${s.reviewStatus}`);for(const c of h.counterexamples)for(const s of c.sources)line(d,'반대 근거',`${c.kind} · ${s.title} · ${s.locator} · ${s.url}`);const details=make('details'),summary=make('summary','구조화된 가설·증명 JSON');const ta=make('textarea');ta.rows=10;ta.readOnly=true;ta.setAttribute('aria-label','선택 가설 JSON');ta.value=JSON.stringify(h,null,2);details.append(summary,ta);d.append(details);$('hypDecision').value='held';$('hypDecision').querySelector('[value="review-approved"]').disabled=h.status!=='unverified';$('hypLearning').disabled=false;$('hypExperiment').disabled=!(openExperiment&&sel.decision==='review-approved'&&h.status==='unverified');}
  for(const id of fieldIds)$(id).addEventListener('change',()=>{clearSelection();if(id==='hypDate'){session.reset();renderList();}if(id==='hypPredicate'||id==='hypDate')choices();$('hypStatus').textContent='입력 변경 · 검토 권한 초기화';});
  $('hypGenerate').addEventListener('click',()=>{clearSelection();const asOf=$('hypDate').value;const r=session.generate({source:$('hypSource').value,target:$('hypTarget').value,predicate:$('hypPredicate').value,purpose:$('hypPurpose').value},{asOf});$('hypStatus').textContent=r.ok?`${r.status} · 후보 ${r.candidates.length}개 · 세션 중복 ${r.sessionDuplicates.length}개 · 등록 중복 ${r.rejected.duplicate}개 · 반박 ${r.rejected.refuted}개 · 상충 ${r.rejected.conflict}개 · 검토 유보 ${r.rejected.noSharedClass+r.rejected.unverifiedPremise}개 · ${r.audit.status}`:`판단 유보 · ${r.reason}`;renderList();});
  $('hypDecision').addEventListener('change',()=>{$('hypReviewConsent').checked=false;$('hypReview').disabled=true;});
@@ -6944,9 +7140,10 @@ function initHypothesisLab(root,download,openLearning,openGovernance,session=new
  $('hypExportConsent').addEventListener('change',()=>{$('hypExport').disabled=!(selected?.decision==='review-approved'&&$('hypExportConsent').checked);});
  $('hypExport').addEventListener('click',()=>{const p=selected&&session.exportSelected(selected.hypothesis.id,$('hypExportConsent').checked);clearSelection();if(p){download('logos-hypothesis-review.json',JSON.stringify(p,null,2)+'\n','application/json');$('hypStatus').textContent='선택 가설 검토 파일 생성 · 공개 등록 없음';}else{renderList();$('hypStatus').textContent='내보내기 유보';}});
  $('hypLearning').addEventListener('click',()=>{if(!selected)return;const h=selected.hypothesis;openLearning?.({example:`지식팩 논리: ${h.relation.subject} | ${h.relation.predicate} | ${h.relation.object}`,expected:'해당 분류의 공개 출처와 정의 조건, 반례를 별도로 검토한다. 미검증 가설을 공개 사실로 등록하지 않는다.'});});
+ $('hypExperiment').addEventListener('click',()=>{if(!selected||!session.researchLink(selected.hypothesis.id)){clearSelection();renderList();return;}openExperiment?.(selected.hypothesis.id);});
  $('hypGovernance').addEventListener('click',()=>openGovernance?.());
  function reset(){session.reset();clearSelection();$('hypPredicate').value='instance_of';$('hypPurpose').value='classification';$('hypDate').value=currentKnowledgeCatalog().asOf;$('hypSource').value='';$('hypTarget').value='all';choices();$('hypStatus').textContent='새 세션 · 공개 지식 전용';renderList();}
- reset();return {reset};
+ reset();return {reset,researchLink:id=>session.researchLink(id)};
 }
 return {initHypothesisLab};
 })();
@@ -7011,7 +7208,7 @@ function learningPayload(p){
  // Strict allowlisted PR16/17 export. Never trust its approval or frequency as
  // authenticated review, and never ingest raw chat or personal evidence fields.
  reasoningFields(p,['schemaVersion','release','kind','diagnostic','example','expectation','observation','affectedModules','evidence','acceptanceTests','risk','priority','source','review']);
- requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
+ requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
  requireOK(['manual-review','explicit-request','lexical-gap','morphology-gap','semantic-ambiguity','knowledge-gap','proof-conflict','proof-invalid','claim-mismatch','source-invalid','generation-conflict','generation-limit','budget-exhausted','partial-plan','verification-error'].includes(p.diagnostic),'learning-diagnostic');text(p.example,180);reasoningFields(p.expectation,['status','behavior','judgment']);requireOK(p.expectation.status==='hypothesis-unverified'&&['review','supported','refuted'].includes(p.expectation.judgment)&&(p.kind==='proposition'||p.expectation.judgment==='review'),'learning-hypothesis');text(p.expectation.behavior,240);
  reasoningFields(p.observation,['kind','behavior','count','frequencyScope']);requireOK(['session-category-count','manual-no-observation'].includes(p.observation.kind)&&Number.isSafeInteger(p.observation.count)&&p.observation.count>=0&&p.observation.count<=10000&&(p.observation.kind==='manual-no-observation'?p.observation.count===0:p.observation.count>0)&&p.observation.frequencyScope==='session-only; category count, not example frequency','learning-frequency');requireOK(p.observation.behavior===(p.observation.kind==='manual-no-observation'?'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.':'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.'),'learning-observation');
  reasoningList(p.affectedModules,8,1);for(const x of p.affectedModules)requireOK(['core','vocabulary','morphology','semantics','nlg','knowledge','knowledge-packs','logic','composition','meta'].includes(x),'learning-module');requireOK(new Set(p.affectedModules).size===p.affectedModules.length,'learning-module');reasoningFields(p.evidence,['kind','registeredCoverage','registeredJudgment','independentFactCheck']);requireOK(p.evidence.kind==='diagnostic-category-only'&&p.evidence.independentFactCheck===false&&(p.evidence.registeredJudgment===null||verdicts.includes(p.evidence.registeredJudgment)),'learning-evidence');requireOK(['not-checked','registered-lexeme','not-found','registered-concept','ambiguous-alias','inactive-source','registered-proof-supported','registered-proof-refuted','registered-proof-unknown','registered-proof-conflict','no-verified-proof'].includes(p.evidence.registeredCoverage),'learning-coverage');
@@ -7320,10 +7517,11 @@ const {initKnowledgePanel} = __modules["ui/knowledge-panel.js"];
 const {initContextPanel} = __modules["ui/context-panel.js"];
 const {initMetaPanel} = __modules["ui/meta-panel.js"];
 const {initLearningPanel} = __modules["ui/learning-panel.js"];
+const {initExperimentLab} = __modules["ui/experiment-lab.js"];
 const {initHypothesisLab} = __modules["ui/hypothesis-lab.js"];
 const {initGovernancePanel} = __modules["ui/governance-panel.js"];
 const {initEvaluationPanel} = __modules["ui/evaluation-panel.js"];
-let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null,hypothesisUi=null;
+let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null,hypothesisUi=null,experimentUi=null;
 const episodeStore=new EpisodeStore(createBrowserAdapter());
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const prefix='logos01.v1.';let storageOK=true;function read(key,fallback){try{const d=localStorage.getItem(prefix+key);return d?JSON.parse(d):fallback;}catch{storageOK=false;return fallback;}}function save(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}catch{storageOK=false;return false;}}
@@ -7333,7 +7531,7 @@ try{legacyStamp=localStorage.getItem(prefix+'memory');const raw=legacyStamp===nu
 async function saveLegacy(value){try{if(!legacyValid)throw Error('legacy-storage-invalid');const write=()=>{if(localStorage.getItem(prefix+'memory')!==legacyStamp)throw Error('legacy-stale');const raw=JSON.stringify(value);localStorage.setItem(prefix+'memory',raw);legacyStamp=raw;};if(navigator.locks?.request)await navigator.locks.request(prefix+'memory',write);else write();return true;}catch{storageOK=false;return false;}}
 let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore}),chat=[],working=false,generation=0,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length+currentKnowledgeCatalog().list.length;$('relationCount').textContent=relations.length+currentKnowledgeCatalog().snapshot.propositions.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
-function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();});
+function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();if(x==='experiment')experimentUi?.refresh();});
 function renderSemantics(frame) {
  const list=$('semanticList');
  list.replaceChildren();
@@ -7362,14 +7560,14 @@ function updateProposals(){const root=$('proposalList');root.replaceChildren();$
 function appendMessage(role,text,r){welcome.remove();const msg=el('article','msg '+role),meta=el('div','msg-meta');if(role==='ai')meta.append(el('span','msg-icon','◈'));meta.append(el('span','',role==='ai'?'LOGOS-01 / '+(r?.confidence||'rule').toUpperCase():'YOU'));msg.append(meta,el('div','bubble',text));if(r){const tools=el('div','msg-tools');const b=el('button','','추론 근거');b.addEventListener('click',()=>{trace(r);showTab('trace');});tools.append(b);for(const title of r.related||[]){const c=el('button','',title+' ↗');c.addEventListener('click',()=>submit(entries.find(e=>e.title===title)?.aliases[0]||title));tools.append(c);}if(r.learningHint||(r.unknown&&r.proposal)){const c=el('button','','+ 학습 제안 검토');c.addEventListener('click',()=>{learningUi?.open(r.learningHint?.groupId);showTab('learning');});tools.append(c);}msg.append(tools);}$('messages').append(msg);$('messages').scrollTop=$('messages').scrollHeight;}
 function submit(raw){const input=String(raw).trim();if(!input||input.length>1200||working)return;working=true;const metadata={referenceInstant:new Date().toISOString(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone};if(!/^기억\s*(?:승인|취소)\s*[:：]/u.test(input)){engine.episodes.invalidate();memoryUi?.render();}const ticket=++generation;$('question').value='';appendMessage('user',input);chat.push({role:'user',text:input});setState('thinking','PROCESSING · 규칙 선택');$('chatForm').querySelector('button').disabled=true;setTimeout(async()=>{if(ticket!==generation)return;const active=engine,before=JSON.stringify(active.ctx.memory);const r=await active.respondAsync(input,metadata);if(ticket!==generation)return;if(r.rule==='episode.committed')queryPlanUi?.invalidatePersonal();if(before!==JSON.stringify(active.ctx.memory)){const ok=await saveLegacy(active.ctx.memory);if(!ok)r.text+='\n저장소 오류 또는 다른 탭 변경 · 현재 세션에서만 기억합니다.';}else if(r.rule==='memory.set'){let persisted=false;try{persisted=legacyValid&&localStorage.getItem(prefix+'memory')===legacyStamp&&JSON.stringify(JSON.parse(legacyStamp??'{}'))===before;}catch{}if(!persisted)r.text+='\n지속 저장을 확인하지 못했습니다 · 현재 세션 전용';}if(ticket!==generation)return;if(r.queryPlan&&!currentQueryReport(active.episodes,r.queryPlan)){r.text='개인 기록 또는 계획 범위가 변경되어 이전 답변을 표시하지 않습니다. 다시 조회해 주세요.';r.confidence='unknown';r.unknown=true;r.rule='composition.stale';r.trace=['stale-plan-context'];r.queryPlan=null;r.metaAudit=null;active.ctx.lastResult=null;}appendMessage('ai',r.text,r);// The existing explicit conversation export retains visible text, not the new plan/report payload.
 const {queryPlan,contextEvidence,metaAudit,learningHint,...exportable}=r;if(queryPlan?.plan.context.memory)exportable.trace=['개인 복합 질의 상세 근거는 내보내지 않습니다.'];chat.push({role:'assistant',...exportable});trace(r);learningUi?.render();showTab(r.memoryPreview?'memory':r.module==='context'?'context':r.module==='meta'?'meta':'trace');memoryUi?.render();updateMemory();setState(r.unknown?'unknown':'speaking',r.unknown?'KNOWLEDGE GAP · 학습 필요':'RESPONSE READY · 응답 완료');stateTimer=setTimeout(()=>setState('idle','STANDBY · 입력 대기'),2300);working=false;$('chatForm').querySelector('button').disabled=false;$('question').focus({preventScroll:true});},180);}
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine.episodes.reset();engine=new Engine(engine.ctx.memory,{store:episodeStore});learningUi?.reset();governanceUi?.reset();hypothesisUi?.reset();memoryUi?.reset();chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();reasoningUi?.reset();queryPlanUi?.reset();knowledgeUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();submit($('question').value);});$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(e.target.value);}});$('prompts').addEventListener('click',e=>{const b=e.target.closest('button[data-prompt]');if(b)submit(b.dataset.prompt);});$('newChat').addEventListener('click',()=>{generation++;working=false;$('chatForm').querySelector('button').disabled=false;engine.episodes.reset();engine=new Engine(engine.ctx.memory,{store:episodeStore});learningUi?.reset();governanceUi?.reset();hypothesisUi?.reset();experimentUi?.reset();memoryUi?.reset();chat=[];$('messages').replaceChildren(welcome);$('question').value='';trace(null);nlgUi?.reset();reasoningUi?.reset();queryPlanUi?.reset();knowledgeUi?.reset();showTab('trace');setState('idle','STANDBY · 입력 대기');toast('새 대화 · 명시적 기억은 유지됩니다.');});
 function download(name,data,compact=false){const blob=new Blob([JSON.stringify(data,null,compact?0:2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}$('exportChat').addEventListener('click',()=>download('logos-conversation.json',{schema:1,release,messages:chat}));$('exportProposals').addEventListener('click',()=>{learningUi?.render();showTab('learning');});$('clearMemory').addEventListener('click',async()=>{if(!confirm('이 브라우저의 이름·키값 기억만 지울까요? 사건 기억은 유지됩니다.'))return;engine.episodes.invalidate();engine.ctx.memory=Object.create(null);const ok=await saveLegacy({});memoryUi?.render();updateMemory();toast(ok?'로컬 기억 초기화 완료':'세션 기억 초기화 · 저장소 접근 오류');});$('clearProposals').addEventListener('click',()=>{if(!confirm('저장된 학습 제안을 모두 지울까요?'))return;proposals=[];const ok=save('proposals',[]);updateProposals();toast(ok?'학습 제안 초기화 완료':'세션 제안 초기화 · 저장소 접근 오류');});$('resetRobot').addEventListener('click',()=>robot.reset());$('motion').addEventListener('click',()=>{const on=robot.toggle();$('motion').textContent=on?'Ⅱ':'▶';$('motion').setAttribute('aria-pressed',String(on));});$('info').addEventListener('click',()=>$('about').showModal());$('closeInfo').addEventListener('click',()=>$('about').close());updateMemory();updateProposals();
 
 const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleString('ko-KR')}개 용언 기본형 · ${ms.surfaces.toLocaleString('ko-KR')}개 활용 표면형 후보`;
 $('engineStatus').textContent='LOCAL ENGINE ONLINE';
 
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":317};
+const buildMetrics={"testCount":342};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));
@@ -7395,7 +7593,8 @@ window.addEventListener('storage',e=>{if(e.key===EPISODE_KEY||e.key===null){memo
 $('trace').addEventListener('input',e=>{if(e.target.closest('.nlg-section')){engine.episodes.invalidate();memoryUi.render();}});
 $('trace').addEventListener('click',e=>{if(e.target.closest('.nlg-section button')){engine.episodes.invalidate();memoryUi.render();}});
 
-hypothesisUi=initHypothesisLab($('hypothesis'),(name,text,mime)=>{const url=URL.createObjectURL(new Blob([text],{type:mime})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},draft=>{learningUi.open('manual');$('learningKind').value='knowledge';$('learningExample').value=draft.example;$('learningExpected').value=draft.expected;showTab('learning');},()=>showTab('governance'));
+hypothesisUi=initHypothesisLab($('hypothesis'),(name,text,mime)=>{const url=URL.createObjectURL(new Blob([text],{type:mime})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},draft=>{learningUi.open('manual');$('learningKind').value='knowledge';$('learningExample').value=draft.example;$('learningExpected').value=draft.expected;showTab('learning');},()=>showTab('governance'),undefined,id=>{experimentUi?.openHypothesis(id);showTab('experiment');});
+experimentUi=initExperimentLab($('experiment'),download,id=>hypothesisUi?.researchLink(id));
 return {};
 })();
 })();

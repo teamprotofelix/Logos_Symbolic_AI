@@ -1,0 +1,1311 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "experiment-v031",
+  "split": "developer-authored-regression",
+  "independentHumanReview": "not-performed",
+  "oracle": "Analytic rational arithmetic and separate Python Fraction xorshift32 grid calculations for the six seeded cases.",
+  "cases": [
+    {
+      "id": "seed-42-motion",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "1379",
+        "firstDenominator": "100",
+        "goalMet": 8,
+        "trials": 12
+      }
+    },
+    {
+      "id": "seed-1-motion",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "617",
+        "firstDenominator": "100",
+        "goalMet": 3,
+        "trials": 12
+      },
+      "changes": {
+        "seed": 1
+      }
+    },
+    {
+      "id": "seed-2026-motion",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "2889",
+        "firstDenominator": "200",
+        "goalMet": 7,
+        "trials": 12
+      },
+      "changes": {
+        "seed": 2026
+      }
+    },
+    {
+      "id": "seed-42-conduction",
+      "preset": "conduction",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "2000",
+        "firstDenominator": "2379",
+        "goalMet": 8,
+        "trials": 12
+      }
+    },
+    {
+      "id": "seed-1-conduction",
+      "preset": "conduction",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "2000",
+        "firstDenominator": "1617",
+        "goalMet": 3,
+        "trials": 12
+      },
+      "changes": {
+        "seed": 1
+      }
+    },
+    {
+      "id": "seed-2026-conduction",
+      "preset": "conduction",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "4000",
+        "firstDenominator": "4889",
+        "goalMet": 7,
+        "trials": 12
+      },
+      "changes": {
+        "seed": 2026
+      }
+    },
+    {
+      "id": "fixed-motion",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "10",
+        "firstDenominator": "1",
+        "goalMet": 12,
+        "trials": 12
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixed-conduction",
+      "preset": "conduction",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "1",
+        "firstDenominator": "1",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "trials": 1,
+        "variables": [
+          {
+            "id": "thickness",
+            "unit": "cm",
+            "value": "4",
+            "role": "independent"
+          },
+          {
+            "id": "conductivity",
+            "unit": "W/m/K",
+            "value": "0.04",
+            "role": "control"
+          },
+          {
+            "id": "area",
+            "unit": "m2",
+            "value": "0.1",
+            "role": "control"
+          },
+          {
+            "id": "delta_t",
+            "unit": "deltaK",
+            "value": "10",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "minute-to-second",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "120",
+        "firstDenominator": "1",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "min",
+            "value": "1",
+            "role": "control"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "op": "mul",
+              "left": {
+                "var": "speed"
+              },
+              "right": {
+                "var": "duration"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "distance",
+          "op": "eq",
+          "threshold": {
+            "value": "120",
+            "unit": "m"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "length-conversion",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "150",
+        "firstDenominator": "1",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "1",
+            "role": "independent"
+          },
+          {
+            "id": "b",
+            "unit": "cm",
+            "value": "50",
+            "role": "control"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "total",
+            "unit": "cm",
+            "expr": {
+              "op": "add",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "var": "b"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "total",
+          "op": "eq",
+          "threshold": {
+            "value": "1.5",
+            "unit": "m"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "length-subtract",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "1",
+        "firstDenominator": "2",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "1",
+            "role": "independent"
+          },
+          {
+            "id": "b",
+            "unit": "cm",
+            "value": "50",
+            "role": "control"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "total",
+            "unit": "m",
+            "expr": {
+              "op": "sub",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "var": "b"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "total",
+          "op": "eq",
+          "threshold": {
+            "value": "0.5",
+            "unit": "m"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "dimension-cancel",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "2",
+        "firstDenominator": "1",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "1",
+            "role": "independent"
+          },
+          {
+            "id": "b",
+            "unit": "cm",
+            "value": "50",
+            "role": "control"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "ratio",
+            "unit": "1",
+            "expr": {
+              "op": "div",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "var": "b"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "ratio",
+          "op": "eq",
+          "threshold": {
+            "value": "2",
+            "unit": "1"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "area",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "6",
+        "firstDenominator": "1",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "b",
+            "unit": "m",
+            "value": "3",
+            "role": "control"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "area",
+            "unit": "m2",
+            "expr": {
+              "op": "mul",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "var": "b"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "area",
+          "op": "eq",
+          "threshold": {
+            "value": "6",
+            "unit": "m2"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "power-energy",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "6",
+        "firstDenominator": "1",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "power",
+            "unit": "W",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "3",
+            "role": "control"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "energy",
+            "unit": "J",
+            "expr": {
+              "op": "mul",
+              "left": {
+                "var": "power"
+              },
+              "right": {
+                "var": "duration"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "energy",
+          "op": "eq",
+          "threshold": {
+            "value": "6",
+            "unit": "J"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "rational-third",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "1",
+        "firstDenominator": "3",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "1",
+            "value": "1",
+            "role": "independent"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "ratio",
+            "unit": "1",
+            "expr": {
+              "op": "div",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "value": "3",
+                "unit": "1"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "ratio",
+          "op": "gt",
+          "threshold": {
+            "value": "0.3",
+            "unit": "1"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "exact-decimals",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "3",
+        "firstDenominator": "10",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "1",
+            "value": "0.1",
+            "role": "independent"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "total",
+            "unit": "1",
+            "expr": {
+              "op": "add",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "value": "0.2",
+                "unit": "1"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "total",
+          "op": "eq",
+          "threshold": {
+            "value": "0.3",
+            "unit": "1"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "dag-forward-reference",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "6",
+        "firstDenominator": "1",
+        "goalMet": 1,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "2",
+            "role": "independent"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "result",
+            "unit": "m",
+            "expr": {
+              "op": "mul",
+              "left": {
+                "var": "intermediate"
+              },
+              "right": {
+                "value": "3",
+                "unit": "1"
+              }
+            }
+          },
+          {
+            "id": "intermediate",
+            "unit": "m",
+            "expr": {
+              "var": "a"
+            }
+          }
+        ],
+        "goal": {
+          "output": "result",
+          "op": "eq",
+          "threshold": {
+            "value": "6",
+            "unit": "m"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "goal-not-met",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "10",
+        "firstDenominator": "1",
+        "goalMet": 0,
+        "trials": 1
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "10",
+            "role": "independent"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "var": "a"
+            }
+          }
+        ],
+        "goal": {
+          "output": "distance",
+          "op": "gt",
+          "threshold": {
+            "value": "10",
+            "unit": "m"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "maximum-trials",
+      "preset": "motion",
+      "expected": {
+        "status": "simulation_only",
+        "firstNumerator": "10",
+        "firstDenominator": "1",
+        "goalMet": 128,
+        "trials": 128
+      },
+      "changes": {
+        "trials": 128,
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "too-many-trials",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "trial-limit"
+      },
+      "changes": {
+        "trials": 129
+      }
+    },
+    {
+      "id": "zero-trials",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "trial-limit"
+      },
+      "changes": {
+        "trials": 0
+      }
+    },
+    {
+      "id": "zero-seed",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-seed"
+      },
+      "changes": {
+        "seed": 0
+      }
+    },
+    {
+      "id": "invalid-seed",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-seed"
+      },
+      "changes": {
+        "seed": 4294967296
+      }
+    },
+    {
+      "id": "step-budget",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "step-limit"
+      },
+      "changes": {
+        "maxSteps": 1
+      }
+    },
+    {
+      "id": "invalid-budget",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-budget"
+      },
+      "changes": {
+        "maxSteps": 50001
+      }
+    },
+    {
+      "id": "invalid-quantity",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-quantity"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "NaN",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "infinity",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-quantity"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "Infinity",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "exponent-rejected",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-quantity"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "1e3",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative-spread",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "negative-spread"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "independent",
+            "spread": "-1"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "control-variation",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "control-variation"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control",
+            "spread": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-unit",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "unknown-unit"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "mph",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-independent",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "no-independent-variable"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "control"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-variable",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "duplicate-variable"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "independent"
+          },
+          {
+            "id": "speed",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bad-role",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-role"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "2",
+            "role": "private"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-dimension",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "dimension-mismatch"
+      },
+      "changes": {
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "op": "add",
+              "left": {
+                "var": "speed"
+              },
+              "right": {
+                "var": "duration"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-output-unit",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "output-dimension-mismatch"
+      },
+      "changes": {
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "kg",
+            "expr": {
+              "op": "mul",
+              "left": {
+                "var": "speed"
+              },
+              "right": {
+                "var": "duration"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-goal-unit",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "goal-dimension-mismatch"
+      },
+      "changes": {
+        "goal": {
+          "output": "distance",
+          "op": "ge",
+          "threshold": {
+            "value": "10",
+            "unit": "kg"
+          }
+        }
+      }
+    },
+    {
+      "id": "unknown-variable",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "unknown-variable"
+      },
+      "changes": {
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "var": "missing"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cycle",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "dependency-cycle"
+      },
+      "changes": {
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "var": "other"
+            }
+          },
+          {
+            "id": "other",
+            "unit": "m",
+            "expr": {
+              "var": "distance"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "division-zero",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "division-by-zero"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "10",
+            "role": "independent"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "op": "div",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "value": "0",
+                "unit": "1"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "distance",
+          "op": "gt",
+          "threshold": {
+            "value": "0",
+            "unit": "m"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "premise-failure",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "premise-failed"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "speed",
+            "unit": "m/s",
+            "value": "-2",
+            "role": "independent"
+          },
+          {
+            "id": "duration",
+            "unit": "s",
+            "value": "5",
+            "role": "control"
+          }
+        ]
+      }
+    },
+    {
+      "id": "result-constraint",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "constraint-failed"
+      },
+      "changes": {
+        "constraints": [
+          {
+            "phase": "result",
+            "op": "lt",
+            "left": {
+              "var": "distance"
+            },
+            "right": {
+              "value": "0",
+              "unit": "m"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "premise-output",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "premise-depends-on-output"
+      },
+      "changes": {
+        "constraints": [
+          {
+            "phase": "premise",
+            "op": "gt",
+            "left": {
+              "var": "distance"
+            },
+            "right": {
+              "value": "0",
+              "unit": "m"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "arithmetic-range",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "numeric-range"
+      },
+      "changes": {
+        "variables": [
+          {
+            "id": "a",
+            "unit": "m",
+            "value": "1000000000000",
+            "role": "independent"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "op": "mul",
+              "left": {
+                "var": "a"
+              },
+              "right": {
+                "value": "2",
+                "unit": "1"
+              }
+            }
+          }
+        ],
+        "goal": {
+          "output": "distance",
+          "op": "gt",
+          "threshold": {
+            "value": "0",
+            "unit": "m"
+          }
+        },
+        "constraints": [],
+        "trials": 1
+      }
+    },
+    {
+      "id": "unknown-operation",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "unsupported-operator"
+      },
+      "changes": {
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "op": "execute",
+              "left": {
+                "var": "speed"
+              },
+              "right": {
+                "var": "duration"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "injected-expression",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-fields"
+      },
+      "changes": {
+        "outputs": [
+          {
+            "id": "distance",
+            "unit": "m",
+            "expr": {
+              "var": "duration",
+              "code": "alert(1)"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-model-version",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "model-version"
+      },
+      "changes": {
+        "schemaVersion": "other"
+      }
+    },
+    {
+      "id": "wrong-goal-output",
+      "preset": "motion",
+      "expected": {
+        "status": "withheld",
+        "reason": "invalid-goal"
+      },
+      "changes": {
+        "goal": {
+          "output": "missing",
+          "op": "ge",
+          "threshold": {
+            "value": "10",
+            "unit": "m"
+          }
+        }
+      }
+    }
+  ]
+}
