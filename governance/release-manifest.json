@@ -176,8 +176,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 733662,
-      "sha256": "d9adad335365429776c23dc153c2493687969ced2c08c8fe74a1d5c769191b39"
+      "bytes": 733619,
+      "sha256": "9649be071d5eb0c5e419036a2b99f78738ccdbe7c0ec80e16442251e24b3c404"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -366,8 +366,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 798766,
-      "sha256": "32647179d1279e6c7607c5c94291da9143d4f520fe2a493a0e4e4e721c0336e8"
+      "bytes": 798723,
+      "sha256": "d10ac76eb1485850569e9053291117e95e37083a1a4ffe3d6133cc22f26ed1c1"
     },
     {
       "path": "index.template.html",
@@ -446,8 +446,8 @@
     },
     {
       "path": "scripts/browser-smoke.py",
-      "bytes": 68147,
-      "sha256": "d457b2a3c1628f0f5b89938ef7706534b47901e3e79cd851f8e34cbd65649a32"
+      "bytes": 68537,
+      "sha256": "537f20ba4dcf257628b41a41064a038190e50f21af6e651ff917cc1565e69e5f"
     },
     {
       "path": "scripts/build.mjs",
@@ -876,8 +876,8 @@
     },
     {
       "path": "src/ui/performance-panel.js",
-      "bytes": 1887,
-      "sha256": "98aef055afa1297941c9b25472b23695d536cc13d5dc01bb00edd40a853e0715"
+      "bytes": 1844,
+      "sha256": "7d3e72308cd6f8c7f2681d150b311844cfb222cd96c12634819cff5c46690930"
     },
     {
       "path": "src/ui/query-plan-lab.js",
@@ -1011,8 +1011,8 @@
     },
     {
       "path": "tests/scalability.test.js",
-      "bytes": 11652,
-      "sha256": "5ac519802853e10aeb2631e08d6c7380ff5fa7e1a47117284072bd690739fbda"
+      "bytes": 13793,
+      "sha256": "9f6f7bb03945f9e4d0317a7821e60ae6972010e94a82f3af2e4b54bf83ffd4e2"
     },
     {
       "path": "tests/smalltalk.test.js",
@@ -1025,5 +1025,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "bd8cbed7b2218846d7ed5db53d897a68903eadd6d57ecc3bfd46a96f0b366858"
+  "manifestSha256": "2608973bab1c4a666d9ad8fb7b9c2b3adc9c48e70ae2ca73455c022fa520ad73"
 }

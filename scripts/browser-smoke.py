@@ -932,16 +932,21 @@ def scale_gate(page, passed):
     expect(page.locator('#scaleReport')).to_have_value('')
     expect(page.locator('#scaleExport')).to_be_disabled()
     page.locator('#scaleRun').click()
+    expect(page.locator('#scaleStatus')).to_contain_text('검증 완료 · 120/120', timeout=30000)
+    assert json.loads(page.locator('#scaleReport').input_value())['propositions'] == 10000
+    expect(page.locator('#scaleExport')).to_be_enabled()
     page.locator('#scaleCancel').click()
-    expect(page.locator('#scaleStatus')).to_contain_text('취소')
+    expect(page.locator('#scaleStatus')).to_contain_text('이전 결과 폐기')
     expect(page.locator('#scaleReport')).to_have_value('')
+    expect(page.locator('#scaleExport')).to_be_disabled()
+    expect(page.locator('#scaleCancel')).to_be_disabled()
     page.locator('#newChat').click()
     page.locator('#tab-performance').click()
     expect(page.locator('#scaleReport')).to_have_value('')
     expect(page.locator('#scaleExport')).to_be_disabled()
     assert page.evaluate(storage)==before, 'synthetic performance lab modified storage'
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'performance horizontal overflow'
-    passed('performance: synthetic graph, exact replay, export, cancellation, scope change and reset')
+    passed('performance: synthetic graph, exact replay, export, completed result discard, scope change and reset')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
