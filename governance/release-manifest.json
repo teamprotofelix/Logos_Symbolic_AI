@@ -446,8 +446,8 @@
     },
     {
       "path": "scripts/browser-smoke.py",
-      "bytes": 85289,
-      "sha256": "bb562c7b35cdabe39af1c1b1d8130ef53ceee20e0f57bdd7cce6f80d85570edf"
+      "bytes": 86022,
+      "sha256": "f4fbed86ba5e9b10816b05c0f42ae18a1a48eb716e914295ee65a3074714bfa7"
     },
     {
       "path": "scripts/build.mjs",
@@ -1025,5 +1025,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "f1174cb4b5dfaa8279addc8fd6df68b494fac6ab2c72281e30149b22233fe166"
+  "manifestSha256": "66499d0c4230ec152b2a909cbab97b8571891230a3c69ba6010bb68cf6f1c183"
 }

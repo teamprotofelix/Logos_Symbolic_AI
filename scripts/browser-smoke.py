@@ -477,11 +477,28 @@ def compositional_gate(page, passed, ask, label):
 
 
 
+def set_knowledge_date(page, utc_date):
+    # Knowledge needs a fixed civil date. Keep Chromium's native performance
+    # clock, marks, timers and animation frames for the responsiveness checks.
+    instant = int(datetime.fromisoformat(f'{utc_date}T12:00:00+00:00').timestamp() * 1000)
+    page.evaluate("""instant => {
+        window.logosNativeDate ??= Date;
+        const NativeDate = window.logosNativeDate;
+        window.Date = new Proxy(NativeDate, {
+            apply: () => new NativeDate(instant).toString(),
+            construct: (target, args, newTarget) =>
+                Reflect.construct(target, args.length ? args : [instant], newTarget),
+            get: (target, key, receiver) =>
+                key === 'now' ? () => instant : Reflect.get(target, key, receiver)
+        });
+    }""", instant)
+
+
 def knowledge_gate(page, passed, ask):
     # Actual report/proof and source rendering, isolated from personal storage.
     fixture = ROOT / 'benchmarks' / 'fixtures' / 'knowledge-v022.json'
     reference_date = json.loads(fixture.read_text(encoding='utf-8'))['referenceDate']
-    page.clock.set_fixed_time(datetime.fromisoformat(f'{reference_date}T12:00:00+00:00'))
+    set_knowledge_date(page, reference_date)
     storage = """() => {try {return JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])} catch {return null}}"""
     before = page.evaluate(storage)
     assert '정렬된 배열' in ask('지식팩: 이진 탐색')
@@ -1191,7 +1208,7 @@ def chat_rendering_gate(page, passed, ask, webgl):
 def catalog_chat_gate(page, passed, ask):
     # Both dates have different keys from the preceding knowledge test.
     for year in (2098, 2099):
-        page.clock.set_fixed_time(datetime.fromisoformat(f'{year}-02-01T12:00:00+00:00'))
+        set_knowledge_date(page, f'{year}-02-01')
         assert '정렬된 배열' in ask('지식팩: 이진 탐색')
         assert '정렬된 배열' in ask('지식팩: 이진 탐색', mode='enter')
         page.locator('#tab-knowledgePack').click()
