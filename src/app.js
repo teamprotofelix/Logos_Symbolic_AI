@@ -23,7 +23,8 @@ import {initExperimentLab} from './ui/experiment-lab.js';
 import {initHypothesisLab} from './ui/hypothesis-lab.js';
 import {initGovernancePanel} from './ui/governance-panel.js';
 import {initEvaluationPanel} from './ui/evaluation-panel.js';
-let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null,hypothesisUi=null,experimentUi=null,performanceUi=null;
+import {initMultilingualLab} from './ui/multilingual-lab.js';
+let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null,hypothesisUi=null,experimentUi=null,performanceUi=null,multilingualUi=null;
 const episodeStore=new EpisodeStore(createBrowserAdapter());
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const prefix='logos01.v1.';let storageOK=true;function read(key,fallback){try{const d=localStorage.getItem(prefix+key);return d?JSON.parse(d):fallback;}catch{storageOK=false;return fallback;}}function save(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}catch{storageOK=false;return false;}}
@@ -33,7 +34,7 @@ try{legacyStamp=localStorage.getItem(prefix+'memory');const raw=legacyStamp===nu
 async function saveLegacy(value){try{if(!legacyValid)throw Error('legacy-storage-invalid');const write=()=>{if(localStorage.getItem(prefix+'memory')!==legacyStamp)throw Error('legacy-stale');const raw=JSON.stringify(value);localStorage.setItem(prefix+'memory',raw);legacyStamp=raw;};if(navigator.locks?.request)await navigator.locks.request(prefix+'memory',write);else write();return true;}catch{storageOK=false;return false;}}
 let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore}),chat=[],generation=0,chatTimer,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length+currentKnowledgeCatalog().list.length;$('relationCount').textContent=relations.length+currentKnowledgeCatalog().snapshot.propositions.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
-function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();if(x==='experiment')experimentUi?.refresh();});
+function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();if(x==='experiment')experimentUi?.refresh();});
 function renderSemantics(frame) {
  const list=$('semanticList');
  list.replaceChildren();
@@ -68,6 +69,7 @@ const timeChat = new URLSearchParams(location.search).get('chatTiming') === '1';
 function setChatBusy(busy) {
  chatForm.setAttribute('aria-busy', String(busy));
  sendButton.disabled = busy;
+ $('responseLanguage').disabled = busy;
 }
 
 function appendMessage(role, text, r, ticket) {
@@ -119,6 +121,7 @@ function submit(raw, fromForm = false) {
   const metadata = {
    referenceInstant:receivedAt.toISOString(),
    timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+   outputLanguage:$('responseLanguage').value,
    mark
   };
   setState('thinking', 'PROCESSING · 규칙 선택');
@@ -175,6 +178,7 @@ async function finishChat(input, active, ticket, metadata) {
   if (queryPlan?.plan.context.memory) exportable.trace = ['개인 복합 질의 상세 근거는 내보내지 않습니다.'];
   chat.push({role:'assistant', ...exportable});
   trace(r);
+  multilingualUi?.render(r.language??null);
   learningUi?.render();
   showTab(r.memoryPreview ? 'memory' : r.module === 'context' ? 'context' : r.module === 'meta' ? 'meta' : 'trace');
   memoryUi?.render();
@@ -235,6 +239,7 @@ $('newChat').addEventListener('click', () => {
  hypothesisUi?.reset();
  experimentUi?.reset();
  performanceUi?.reset();
+ multilingualUi?.reset();
  memoryUi?.reset();
  chat = [];
  messages.replaceChildren(welcome);
@@ -253,6 +258,7 @@ function download(name,data,compact=false){const blob=new Blob([JSON.stringify(d
 
 const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleString('ko-KR')}개 용언 기본형 · ${ms.surfaces.toLocaleString('ko-KR')}개 활용 표면형 후보`;
 
+multilingualUi=initMultilingualLab($('multilingual'));
 const semanticMetrics=semanticStats();
 const buildMetrics=/* BUILD_TEST_METRICS */ {testCount:null};
 initEvaluationPanel($('evaluationPanel'),release);

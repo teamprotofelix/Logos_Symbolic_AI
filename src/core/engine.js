@@ -11,6 +11,7 @@ import {logicRule,isExplicitReasoning} from '../modules/logic.js';
 import {EpisodicMemory,isEpisodeCommand} from '../modules/episodic-memory.js';
 import {isPackCommand,knowledgePackRule,packDefinition,packRelated} from '../modules/knowledge-packs.js';
 import {compositionalRule,compositionalFollowup,isCompositeFollowup} from '../modules/compositional-reasoning.js';
+import {analyzeLanguage,languageResponse,languageWithholding,contextMeaning} from '../multilingual/semantic-interface.js';
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 export function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
@@ -18,8 +19,32 @@ export class Engine{
  constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;this.learning=new LearningSession({clock:options.clock});}
  contextView(){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}return this.ctx.dialogueState.conversation.view();}
  audit(raw,r,previous,priorTopic,metadata){metadata.mark?.('audit-start');const report=auditResponse(raw,r,{episodes:this.episodes,previous,priorTopic,definitionAlternative:compact(raw).replace(defSuffix,''),metadata});const out=applyAudit(r,report);metadata.mark?.('audit-end');if(report.action==='withhold'){this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.dialogueState.conversation.clearThread('meta-withheld');}else if(this.ctx.lastResult===r)this.ctx.lastResult=out;let hint=null;try{hint=this.learning.observe(String(raw??''),out,{module:r.module,privatePlan:!!r.queryPlan?.plan?.context?.memory,privateContext:!!r.contextEvidence||r.semantics?.epistemicStatus==='user_report'});}catch{/* Optional learning diagnostics cannot block chat. */}return hint?{...out,learningHint:hint}:out;}
- async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return this.audit(raw,r,previous,priorTopic,metadata);}
- respond(raw,metadata={}){const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;return this.audit(raw,this.respondCandidate(raw,metadata),previous,priorTopic,metadata);}
+ async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);this.ctx.crossLingual=null;const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return this.audit(raw,r,previous,priorTopic,metadata);}
+ respond(raw,metadata={}){
+  const previous=this.ctx.lastResult,priorTopic=this.ctx.topic,state=this.ctx.dialogueState;
+  const fresh=state.expiry!==null&&+state.clock()<state.expiry;
+  const prior=fresh?this.ctx.crossLingual??null:null;
+  const frame=analyzeLanguage(raw,prior),preference=metadata.outputLanguage??'auto';
+  const validPreference=['auto','ko','en'].includes(preference);
+  // Preserve exact legacy English greetings and commands. New English grammar
+  // is intercepted only when it resolves or would otherwise risk partial matching.
+  const legacyEnglish=/^(?:how are you(?: doing)?|are you there)[?!.]?$/i.test(String(raw??'').trim());
+  const managed=frame.status==='withheld'&&frame.diagnostic!=='invalid-input'&&!legacyEnglish;
+  if(!validPreference||managed){
+   this.episodes.invalidate();state.removeReferences();this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.crossLingual=null;
+   const f=validPreference?frame:{...frame,status:'withheld',diagnostic:'invalid-language-setting',canonical:null,route:null};
+   const withheld=languageWithholding(f,validPreference?preference:'ko');
+   return this.audit(raw,withheld,previous,priorTopic,metadata);
+  }
+  const routed=frame.status==='resolved'&&frame.routeRequired;
+  const source=routed?frame.route:raw;
+  const out=this.audit(source,this.respondCandidate(source,metadata),previous,priorTopic,metadata);
+  this.ctx.crossLingual=contextMeaning(frame,out,prior);
+  if(frame.status!=='resolved'||!routed&&preference!=='en')return out;
+  const visible=languageResponse(frame,out,preference);
+  if(visible.unknown&&!out.unknown){this.ctx.crossLingual=null;this.ctx.lastResult=null;this.ctx.topic=null;state.conversation.clearThread('language-withheld');}
+  return visible;
+ }
  respondCandidate(raw,metadata={}){const state=this.ctx.dialogueState;if(state.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();state.conversation.clearThread('invalid-input');return this.respondLegacy(raw);}
  if(isEpisodeCommand(input)){state.conversation.clearThread('memory-command');const r=this.episodes.run(input,turnId,metadata);this.ctx.lastResult=r;return r;}
  this.episodes.invalidate();

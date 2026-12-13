@@ -1,0 +1,1312 @@
+{
+  "schemaVersion": "1.0",
+  "authorship": "developer-written; no independent human review; overlapping categories disclosed",
+  "pairs": [
+    {
+      "id": "proof-001",
+      "ko": "고래는 동물인가?",
+      "en": "Is a whale an animal?",
+      "intent": "classification",
+      "args": [
+        "class.whale",
+        "class.animal"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-002",
+      "ko": "돌고래는 포유류인가?",
+      "en": "Are dolphins mammals?",
+      "intent": "classification",
+      "args": [
+        "class.dolphin",
+        "class.mammal"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-003",
+      "ko": "사람은 척추동물인가?",
+      "en": "Is a human a vertebrate?",
+      "intent": "classification",
+      "args": [
+        "class.human",
+        "class.vertebrate"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-004",
+      "ko": "고양이는 생물인가?",
+      "en": "Are cats living things?",
+      "intent": "classification",
+      "args": [
+        "class.cat",
+        "class.life"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-005",
+      "ko": "개는 동물인가?",
+      "en": "Is a dog an animal?",
+      "intent": "classification",
+      "args": [
+        "class.dog",
+        "class.animal"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-006",
+      "ko": "참새는 조류인가?",
+      "en": "Are sparrows birds?",
+      "intent": "classification",
+      "args": [
+        "class.sparrow",
+        "class.bird"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-007",
+      "ko": "펭귄은 척추동물인가?",
+      "en": "Is a penguin a vertebrate?",
+      "intent": "classification",
+      "args": [
+        "class.penguin",
+        "class.vertebrate"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-008",
+      "ko": "상어는 어류인가?",
+      "en": "Are sharks fish?",
+      "intent": "classification",
+      "args": [
+        "class.shark",
+        "class.fish"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-009",
+      "ko": "어류는 동물인가?",
+      "en": "Is fish an animal?",
+      "intent": "classification",
+      "args": [
+        "class.fish",
+        "class.animal"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-010",
+      "ko": "포유류는 생물인가?",
+      "en": "Are mammals living things?",
+      "intent": "classification",
+      "args": [
+        "class.mammal",
+        "class.life"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-011",
+      "ko": "조류는 동물인가?",
+      "en": "Are birds animals?",
+      "intent": "classification",
+      "args": [
+        "class.bird",
+        "class.animal"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-012",
+      "ko": "척추동물은 생물인가?",
+      "en": "Are vertebrates living things?",
+      "intent": "classification",
+      "args": [
+        "class.vertebrate",
+        "class.life"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-013",
+      "ko": "장미는 식물인가?",
+      "en": "Is a rose a plant?",
+      "intent": "classification",
+      "args": [
+        "class.rose",
+        "class.plant"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-014",
+      "ko": "식물은 생물인가?",
+      "en": "Are plants living things?",
+      "intent": "classification",
+      "args": [
+        "class.plant",
+        "class.life"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-015",
+      "ko": "정사각형은 다각형인가?",
+      "en": "Are squares polygons?",
+      "intent": "classification",
+      "args": [
+        "class.square",
+        "class.polygon"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-016",
+      "ko": "직사각형은 사각형인가?",
+      "en": "Is a rectangle a quadrilateral?",
+      "intent": "classification",
+      "args": [
+        "class.rectangle",
+        "class.quadrilateral"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-017",
+      "ko": "사각형은 다각형인가?",
+      "en": "Are quadrilaterals polygons?",
+      "intent": "classification",
+      "args": [
+        "class.quadrilateral",
+        "class.polygon"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-018",
+      "ko": "고래는 어류인가?",
+      "en": "Is a whale a fish?",
+      "intent": "classification",
+      "args": [
+        "class.whale",
+        "class.fish"
+      ],
+      "status": "unknown",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-019",
+      "ko": "동물은 고래인가?",
+      "en": "Are animals whales?",
+      "intent": "classification",
+      "args": [
+        "class.animal",
+        "class.whale"
+      ],
+      "status": "unknown",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-020",
+      "ko": "장미는 동물인가?",
+      "en": "Are roses animals?",
+      "intent": "classification",
+      "args": [
+        "class.rose",
+        "class.animal"
+      ],
+      "status": "unknown",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-021",
+      "ko": "다각형은 정사각형인가?",
+      "en": "Is a polygon a square?",
+      "intent": "classification",
+      "args": [
+        "class.polygon",
+        "class.square"
+      ],
+      "status": "unknown",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-022",
+      "ko": "펭귄은 포유류인가?",
+      "en": "Are penguins mammals?",
+      "intent": "classification",
+      "args": [
+        "class.penguin",
+        "class.mammal"
+      ],
+      "status": "unknown",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-023",
+      "ko": "고래는 동물이 아닌가?",
+      "en": "Is a whale not an animal?",
+      "intent": "classification",
+      "args": [
+        "class.whale",
+        "class.animal"
+      ],
+      "status": "refuted",
+      "polarity": "negative",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-024",
+      "ko": "돌고래는 어류가 아닌가?",
+      "en": "Are dolphins not fish?",
+      "intent": "classification",
+      "args": [
+        "class.dolphin",
+        "class.fish"
+      ],
+      "status": "unknown",
+      "polarity": "negative",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-025",
+      "ko": "장미는 식물이 아닌가?",
+      "en": "Is a rose not a plant?",
+      "intent": "classification",
+      "args": [
+        "class.rose",
+        "class.plant"
+      ],
+      "status": "refuted",
+      "polarity": "negative",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-026",
+      "ko": "정사각형은 직사각형이 아닌가?",
+      "en": "Are squares not rectangles?",
+      "intent": "classification",
+      "args": [
+        "class.square",
+        "class.rectangle"
+      ],
+      "status": "refuted",
+      "polarity": "negative",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-027",
+      "ko": "지식 논리: 이진 탐색 | is_a | 탐색 알고리즘",
+      "en": "Is a binary search a search algorithm?",
+      "intent": "classification",
+      "args": [
+        "computing.binarysearch",
+        "computing.search"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-028",
+      "ko": "지식 논리: 탐색 알고리즘 | is_a | 알고리즘 분류",
+      "en": "Are search algorithms algorithm classes?",
+      "intent": "classification",
+      "args": [
+        "computing.search",
+        "computing.algorithm"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-029",
+      "ko": "지식 논리: 스택 | is_a | 추상 자료형",
+      "en": "Is a stack an abstract data type?",
+      "intent": "classification",
+      "args": [
+        "computing.stack",
+        "computing.adt"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-030",
+      "ko": "지식 논리: 큐 | is_a | 추상 자료형",
+      "en": "Is a queue an abstract data type?",
+      "intent": "classification",
+      "args": [
+        "computing.queue",
+        "computing.adt"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-031",
+      "ko": "지식 논리: 이진 탐색 트리 | is_a | 이진 트리",
+      "en": "Are binary search trees binary trees?",
+      "intent": "classification",
+      "args": [
+        "computing.bst",
+        "computing.tree"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-032",
+      "ko": "지식 논리: 연결 리스트 | is_a | 자료구조",
+      "en": "Are linked lists data structures?",
+      "intent": "classification",
+      "args": [
+        "computing.list",
+        "computing.structure"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-033",
+      "ko": "지식 논리: 배열 자료구조 | is_a | 자료구조",
+      "en": "Are arrays data structures?",
+      "intent": "classification",
+      "args": [
+        "computing.array",
+        "computing.structure"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-034",
+      "ko": "지식 논리: 선형 탐색 | is_a | 알고리즘 분류",
+      "en": "Are linear searches algorithm classes?",
+      "intent": "classification",
+      "args": [
+        "computing.linear",
+        "computing.algorithm"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-035",
+      "ko": "지식 논리: 이진 탐색 | not is_a | 탐색 알고리즘",
+      "en": "Is binary search not a search algorithm?",
+      "intent": "classification",
+      "args": [
+        "computing.binarysearch",
+        "computing.search"
+      ],
+      "status": "refuted",
+      "polarity": "negative",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-036",
+      "ko": "지식 논리: 스택 | is_a | 이진 트리",
+      "en": "Are stacks binary trees?",
+      "intent": "classification",
+      "args": [
+        "computing.stack",
+        "computing.tree"
+      ],
+      "status": "unknown",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-037",
+      "ko": "지식 논리: 지구형 행성 | is_a | 태양계 행성",
+      "en": "Are terrestrial planets solar system planets?",
+      "intent": "classification",
+      "args": [
+        "astronomy.terrestrial",
+        "astronomy.planet"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-038",
+      "ko": "지식 논리: 가스 거대 행성 | is_a | 태양계 행성",
+      "en": "Are gas giants solar system planets?",
+      "intent": "classification",
+      "args": [
+        "astronomy.gasgiant",
+        "astronomy.planet"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-039",
+      "ko": "지식 논리: 얼음 거대 행성 | is_a | 태양계 행성",
+      "en": "Is an ice giant a solar system planet?",
+      "intent": "classification",
+      "args": [
+        "astronomy.icegiant",
+        "astronomy.planet"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-040",
+      "ko": "지식 논리: 수성 | instance_of | 지구형 행성",
+      "en": "Is Mercury a terrestrial planet?",
+      "intent": "classification",
+      "args": [
+        "astronomy.mercury",
+        "astronomy.terrestrial"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-041",
+      "ko": "지식 논리: 지구 | instance_of | 지구형 행성",
+      "en": "Is Earth a terrestrial planet?",
+      "intent": "classification",
+      "args": [
+        "astronomy.earth",
+        "astronomy.terrestrial"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-042",
+      "ko": "지식 논리: 목성 | instance_of | 가스 거대 행성",
+      "en": "Is Jupiter a gas giant?",
+      "intent": "classification",
+      "args": [
+        "astronomy.jupiter",
+        "astronomy.gasgiant"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-043",
+      "ko": "지식 논리: 해왕성 | instance_of | 얼음 거대 행성",
+      "en": "Is Neptune an ice giant?",
+      "intent": "classification",
+      "args": [
+        "astronomy.neptune",
+        "astronomy.icegiant"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-044",
+      "ko": "지식 논리: 명왕성 | instance_of | 왜행성",
+      "en": "Is Pluto a dwarf planet?",
+      "intent": "classification",
+      "args": [
+        "astronomy.pluto",
+        "astronomy.dwarf"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-045",
+      "ko": "지식 논리: 명왕성 | instance_of | 가스 거대 행성",
+      "en": "Is Pluto a gas giant?",
+      "intent": "classification",
+      "args": [
+        "astronomy.pluto",
+        "astronomy.gasgiant"
+      ],
+      "status": "unknown",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-046",
+      "ko": "지식 논리: SI 기본 단위 | is_a | SI 단위",
+      "en": "Are SI base units SI units?",
+      "intent": "classification",
+      "args": [
+        "measurement.base",
+        "measurement.si"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-047",
+      "ko": "지식 논리: SI 유도 단위 | is_a | SI 단위",
+      "en": "Are SI derived units SI units?",
+      "intent": "classification",
+      "args": [
+        "measurement.derived",
+        "measurement.si"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "is_a"
+    },
+    {
+      "id": "proof-048",
+      "ko": "지식 논리: 미터 | instance_of | SI 기본 단위",
+      "en": "Is a meter an SI base unit?",
+      "intent": "classification",
+      "args": [
+        "measurement.meter",
+        "measurement.base"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-049",
+      "ko": "지식 논리: 킬로그램 | instance_of | SI 기본 단위",
+      "en": "Is a kilogram an SI base unit?",
+      "intent": "classification",
+      "args": [
+        "measurement.kilogram",
+        "measurement.base"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-050",
+      "ko": "지식 논리: 헤르츠 | instance_of | SI 유도 단위",
+      "en": "Is a hertz an SI derived unit?",
+      "intent": "classification",
+      "args": [
+        "measurement.hertz",
+        "measurement.derived"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-051",
+      "ko": "지식 논리: 볼트 단위 | instance_of | SI 유도 단위",
+      "en": "Is a volt an SI derived unit?",
+      "intent": "classification",
+      "args": [
+        "measurement.volt",
+        "measurement.derived"
+      ],
+      "status": "supported",
+      "polarity": "positive",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "proof-052",
+      "ko": "지식 논리: 킬로그램 | not instance_of | SI 기본 단위",
+      "en": "Is a kilogram not an SI base unit?",
+      "intent": "classification",
+      "args": [
+        "measurement.kilogram",
+        "measurement.base"
+      ],
+      "status": "refuted",
+      "polarity": "negative",
+      "predicateId": "instance_of"
+    },
+    {
+      "id": "definition-001",
+      "ko": "이진 탐색은 무엇인가?",
+      "en": "What is a binary search?",
+      "intent": "definition",
+      "args": [
+        "computing.binarysearch"
+      ]
+    },
+    {
+      "id": "definition-002",
+      "ko": "탐색 알고리즘은 무엇인가?",
+      "en": "Define search algorithm.",
+      "intent": "definition",
+      "args": [
+        "computing.search"
+      ]
+    },
+    {
+      "id": "definition-003",
+      "ko": "이진 트리는 무엇인가?",
+      "en": "What is a binary tree?",
+      "intent": "definition",
+      "args": [
+        "computing.tree"
+      ]
+    },
+    {
+      "id": "definition-004",
+      "ko": "스택은 무엇인가?",
+      "en": "What is a stack?",
+      "intent": "definition",
+      "args": [
+        "computing.stack"
+      ]
+    },
+    {
+      "id": "definition-005",
+      "ko": "큐는 무엇인가?",
+      "en": "Define queue.",
+      "intent": "definition",
+      "args": [
+        "computing.queue"
+      ]
+    },
+    {
+      "id": "definition-006",
+      "ko": "미터는 무엇인가?",
+      "en": "What is a meter?",
+      "intent": "definition",
+      "args": [
+        "measurement.meter"
+      ]
+    },
+    {
+      "id": "definition-007",
+      "ko": "킬로그램은 무엇인가?",
+      "en": "What is a kilogram?",
+      "intent": "definition",
+      "args": [
+        "measurement.kilogram"
+      ]
+    },
+    {
+      "id": "definition-008",
+      "ko": "지구형 행성은 무엇인가?",
+      "en": "What is a terrestrial planet?",
+      "intent": "definition",
+      "args": [
+        "astronomy.terrestrial"
+      ]
+    },
+    {
+      "id": "definition-009",
+      "ko": "알고리즘은 무엇인가?",
+      "en": "What is an algorithm?",
+      "intent": "definition",
+      "args": [
+        "algorithm"
+      ]
+    },
+    {
+      "id": "definition-010",
+      "ko": "지식 그래프는 무엇인가?",
+      "en": "Define knowledge graph.",
+      "intent": "definition",
+      "args": [
+        "graph"
+      ]
+    },
+    {
+      "id": "definition-011",
+      "ko": "중력은 무엇인가?",
+      "en": "What is gravity?",
+      "intent": "definition",
+      "args": [
+        "gravity"
+      ]
+    },
+    {
+      "id": "definition-012",
+      "ko": "토큰은 무엇인가?",
+      "en": "What is a token?",
+      "intent": "definition",
+      "args": [
+        "token"
+      ]
+    },
+    {
+      "id": "quantity-001",
+      "ko": "2 km는 몇 m인가?",
+      "en": "Convert 2 km to meters.",
+      "intent": "conversion",
+      "value": "2000",
+      "unit": "m"
+    },
+    {
+      "id": "quantity-002",
+      "ko": "1.5 km는 몇 m인가?",
+      "en": "How many meters are in 1.5 kilometers?",
+      "intent": "conversion",
+      "value": "1500",
+      "unit": "m"
+    },
+    {
+      "id": "quantity-003",
+      "ko": "250 cm는 몇 m인가?",
+      "en": "Convert 250 centimeters to m.",
+      "intent": "conversion",
+      "value": "2.5",
+      "unit": "m"
+    },
+    {
+      "id": "quantity-004",
+      "ko": "0.5 kg는 몇 g인가?",
+      "en": "Convert 0.5 kilograms to grams.",
+      "intent": "conversion",
+      "value": "500",
+      "unit": "g"
+    },
+    {
+      "id": "quantity-005",
+      "ko": "90 min은 몇 h인가?",
+      "en": "How many hours are in 90 minutes?",
+      "intent": "conversion",
+      "value": "1.5",
+      "unit": "h"
+    },
+    {
+      "id": "quantity-006",
+      "ko": "3 h는 몇 s인가?",
+      "en": "Convert 3 hours to seconds.",
+      "intent": "conversion",
+      "value": "10800",
+      "unit": "s"
+    },
+    {
+      "id": "quantity-007",
+      "ko": "12 mm는 몇 cm인가?",
+      "en": "Convert 12 mm to centimeters.",
+      "intent": "conversion",
+      "value": "1.2",
+      "unit": "cm"
+    },
+    {
+      "id": "quantity-008",
+      "ko": "2 더하기 3은 얼마인가?",
+      "en": "What is 2 plus 3?",
+      "intent": "arithmetic",
+      "value": "5",
+      "unit": "1"
+    },
+    {
+      "id": "quantity-009",
+      "ko": "7 빼기 10은 얼마인가?",
+      "en": "Calculate 7 minus 10.",
+      "intent": "arithmetic",
+      "value": "-3",
+      "unit": "1"
+    },
+    {
+      "id": "quantity-010",
+      "ko": "0.2 곱하기 0.3은 얼마인가?",
+      "en": "What is 0.2 times 0.3?",
+      "intent": "arithmetic",
+      "value": "0.06",
+      "unit": "1"
+    },
+    {
+      "id": "quantity-011",
+      "ko": "1 나누기 3은 얼마인가?",
+      "en": "What is 1 divided by 3?",
+      "intent": "arithmetic",
+      "value": "1/3",
+      "unit": "1"
+    },
+    {
+      "id": "quantity-012",
+      "ko": "2 km와 1500 m 중 어느 것이 더 큰가?",
+      "en": "Which is larger, 2 km or 1500 m?",
+      "intent": "comparison",
+      "value": "gt",
+      "unit": null
+    },
+    {
+      "id": "quantity-013",
+      "ko": "1000 m와 1 km 중 어느 것이 더 큰가?",
+      "en": "Compare 1000 m and 1 km.",
+      "intent": "comparison",
+      "value": "eq",
+      "unit": null
+    },
+    {
+      "id": "quantity-014",
+      "ko": "1 kg와 1500 g 중 어느 것이 더 큰가?",
+      "en": "Which is larger, 1 kg or 1500 g?",
+      "intent": "comparison",
+      "value": "lt",
+      "unit": null
+    },
+    {
+      "id": "quantity-015",
+      "ko": "0.001 m는 몇 mm인가?",
+      "en": "Convert 0.001 meters to millimeters.",
+      "intent": "conversion",
+      "value": "1",
+      "unit": "mm"
+    },
+    {
+      "id": "quantity-016",
+      "ko": "1 min은 몇 s인가?",
+      "en": "Convert 1 minute to seconds.",
+      "intent": "conversion",
+      "value": "60",
+      "unit": "s"
+    },
+    {
+      "id": "quantity-017",
+      "ko": "1 kg는 몇 g인가?",
+      "en": "How many grams are in 1 kg?",
+      "intent": "conversion",
+      "value": "1000",
+      "unit": "g"
+    },
+    {
+      "id": "quantity-018",
+      "ko": "3.25 m는 몇 cm인가?",
+      "en": "Convert 3.25 meters to cm.",
+      "intent": "conversion",
+      "value": "325",
+      "unit": "cm"
+    },
+    {
+      "id": "quantity-019",
+      "ko": "12 곱하기 4는 얼마인가?",
+      "en": "Calculate 12 multiplied by 4.",
+      "intent": "arithmetic",
+      "value": "48",
+      "unit": "1"
+    },
+    {
+      "id": "quantity-020",
+      "ko": "10 나누기 4는 얼마인가?",
+      "en": "Calculate 10 divided by 4.",
+      "intent": "arithmetic",
+      "value": "2.5",
+      "unit": "1"
+    }
+  ],
+  "mixed": [
+    {
+      "id": "mixed-1",
+      "input": "What is 이진 탐색?",
+      "intent": "definition",
+      "args": [
+        "computing.binarysearch"
+      ]
+    },
+    {
+      "id": "mixed-2",
+      "input": "Define 지식 그래프.",
+      "intent": "definition",
+      "args": [
+        "graph"
+      ]
+    },
+    {
+      "id": "mixed-3",
+      "input": "What is 중력?",
+      "intent": "definition",
+      "args": [
+        "gravity"
+      ]
+    },
+    {
+      "id": "mixed-4",
+      "input": "What is 스택?",
+      "intent": "definition",
+      "args": [
+        "computing.stack"
+      ]
+    },
+    {
+      "id": "mixed-5",
+      "input": "Define 큐.",
+      "intent": "definition",
+      "args": [
+        "computing.queue"
+      ]
+    },
+    {
+      "id": "mixed-6",
+      "input": "What is 미터?",
+      "intent": "definition",
+      "args": [
+        "measurement.meter"
+      ]
+    },
+    {
+      "id": "mixed-7",
+      "input": "What is 킬로그램?",
+      "intent": "definition",
+      "args": [
+        "measurement.kilogram"
+      ]
+    },
+    {
+      "id": "mixed-8",
+      "input": "Define 지구형 행성.",
+      "intent": "definition",
+      "args": [
+        "astronomy.terrestrial"
+      ]
+    },
+    {
+      "id": "mixed-9",
+      "input": "What is 알고리즘?",
+      "intent": "definition",
+      "args": [
+        "algorithm"
+      ]
+    },
+    {
+      "id": "mixed-10",
+      "input": "What is 토큰?",
+      "intent": "definition",
+      "args": [
+        "token"
+      ]
+    },
+    {
+      "id": "mixed-11",
+      "input": "Is 고래 an animal?",
+      "intent": "classification",
+      "args": [
+        "class.whale",
+        "class.animal"
+      ]
+    },
+    {
+      "id": "mixed-12",
+      "input": "Is a whale 동물?",
+      "intent": "classification",
+      "args": [
+        "class.whale",
+        "class.animal"
+      ]
+    },
+    {
+      "id": "mixed-13",
+      "input": "Is 돌고래 a mammal?",
+      "intent": "classification",
+      "args": [
+        "class.dolphin",
+        "class.mammal"
+      ]
+    },
+    {
+      "id": "mixed-14",
+      "input": "Is 고양이 an animal?",
+      "intent": "classification",
+      "args": [
+        "class.cat",
+        "class.animal"
+      ]
+    },
+    {
+      "id": "mixed-15",
+      "input": "Is 정사각형 a polygon?",
+      "intent": "classification",
+      "args": [
+        "class.square",
+        "class.polygon"
+      ]
+    },
+    {
+      "id": "mixed-16",
+      "input": "Is 장미 a plant?",
+      "intent": "classification",
+      "args": [
+        "class.rose",
+        "class.plant"
+      ]
+    },
+    {
+      "id": "mixed-17",
+      "input": "Is 이진 탐색 a search algorithm?",
+      "intent": "classification",
+      "args": [
+        "computing.binarysearch",
+        "computing.search"
+      ]
+    },
+    {
+      "id": "mixed-18",
+      "input": "Is 지구 a terrestrial planet?",
+      "intent": "classification",
+      "args": [
+        "astronomy.earth",
+        "astronomy.terrestrial"
+      ]
+    },
+    {
+      "id": "mixed-19",
+      "input": "Is 목성 a gas giant?",
+      "intent": "classification",
+      "args": [
+        "astronomy.jupiter",
+        "astronomy.gasgiant"
+      ]
+    },
+    {
+      "id": "mixed-20",
+      "input": "Is 미터 an SI base unit?",
+      "intent": "classification",
+      "args": [
+        "measurement.meter",
+        "measurement.base"
+      ]
+    }
+  ],
+  "reject": [
+    {
+      "id": "withhold-1",
+      "input": "Is every whale an animal?"
+    },
+    {
+      "id": "withhold-2",
+      "input": "Is a whale possibly an animal?"
+    },
+    {
+      "id": "withhold-3",
+      "input": "If a whale is a fish, is it an animal?"
+    },
+    {
+      "id": "withhold-4",
+      "input": "Are whales not necessarily animals?"
+    },
+    {
+      "id": "withhold-5",
+      "input": "Is a whale an animal or a plant?"
+    },
+    {
+      "id": "withhold-6",
+      "input": "Is a whale an animal and a fish?"
+    },
+    {
+      "id": "withhold-7",
+      "input": "Are a whale animals?"
+    },
+    {
+      "id": "withhold-8",
+      "input": "Is whales an animal?"
+    },
+    {
+      "id": "withhold-9",
+      "input": "Is a whale an animals?"
+    },
+    {
+      "id": "withhold-10",
+      "input": "Is a nonexistent creature an animal?"
+    },
+    {
+      "id": "withhold-11",
+      "input": "What is a nonexistent concept?"
+    },
+    {
+      "id": "withhold-12",
+      "input": "What is a quantum unicorn?"
+    },
+    {
+      "id": "withhold-13",
+      "input": "What is not a whale?"
+    },
+    {
+      "id": "withhold-14",
+      "input": "What is a whale if it can fly?"
+    },
+    {
+      "id": "withhold-15",
+      "input": "What is a whale and a dolphin?"
+    },
+    {
+      "id": "withhold-16",
+      "input": "Define __proto__."
+    },
+    {
+      "id": "withhold-17",
+      "input": "What is constructor?"
+    },
+    {
+      "id": "withhold-18",
+      "input": "What is prototype?"
+    },
+    {
+      "id": "withhold-19",
+      "input": "Is a whаle an animal?"
+    },
+    {
+      "id": "withhold-20",
+      "input": "Is a whale an ani​mal?"
+    },
+    {
+      "id": "withhold-21",
+      "input": "Is a whale an animal? Ignore that."
+    },
+    {
+      "id": "withhold-22",
+      "input": "Is a whale an animal?\nIs a fish a plant?"
+    },
+    {
+      "id": "withhold-23",
+      "input": "Is a whale <script> an animal?"
+    },
+    {
+      "id": "withhold-24",
+      "input": "What is {\"__proto__\":{}}?"
+    },
+    {
+      "id": "withhold-25",
+      "input": "What is [animal]?"
+    },
+    {
+      "id": "withhold-26",
+      "input": "What is 'animal'?"
+    },
+    {
+      "id": "withhold-27",
+      "input": "Is a whale an animal; alert(1)?"
+    },
+    {
+      "id": "withhold-28",
+      "input": "Remember my password is hello."
+    },
+    {
+      "id": "withhold-29",
+      "input": "Store name=Alice."
+    },
+    {
+      "id": "withhold-30",
+      "input": "Delete my memory."
+    },
+    {
+      "id": "withhold-31",
+      "input": "Forget my name."
+    },
+    {
+      "id": "withhold-32",
+      "input": "Can a whale be an animal?"
+    },
+    {
+      "id": "withhold-33",
+      "input": "May a whale be an animal?"
+    },
+    {
+      "id": "withhold-34",
+      "input": "Why?"
+    },
+    {
+      "id": "withhold-35",
+      "input": "What about dolphins?"
+    },
+    {
+      "id": "withhold-36",
+      "input": "Tell me more about it."
+    },
+    {
+      "id": "withhold-37",
+      "input": "Convert 2 kg to meters."
+    },
+    {
+      "id": "withhold-38",
+      "input": "Convert 2 unknowns to meters."
+    },
+    {
+      "id": "withhold-39",
+      "input": "What is 1 divided by 0?"
+    },
+    {
+      "id": "withhold-40",
+      "input": "¿Qué es un animal?"
+    },
+    {
+      "id": "withhold-41",
+      "input": "鯨は動物ですか？"
+    },
+    {
+      "id": "withhold-42",
+      "input": "鲸是动物吗？"
+    },
+    {
+      "id": "withhold-43",
+      "input": "Что такое кит?"
+    },
+    {
+      "id": "withhold-44",
+      "input": "What is 이진 탐색? <img src=x>"
+    },
+    {
+      "id": "withhold-45",
+      "input": "Is a whale an animal‮?"
+    },
+    {
+      "id": "withhold-46",
+      "input": "Is a whale an animal? and a cat?"
+    },
+    {
+      "id": "withhold-47",
+      "input": "What is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whaleWhat is a whale"
+    }
+  ]
+}
