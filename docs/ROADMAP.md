@@ -110,3 +110,7 @@ PR #17 merged at `c839a606a6590c8630ee85f90601499c82a5f540`. PR #18 introduces t
 ## Actual PR #19 / v0.3.1 candidate — Planning, Simulation & Experiment Lab
 
 PR #18 was corrected and merged at `f24121981656210a03347bf177cadc1c57d5c028`. PR #19 introduces bounded exact arithmetic, typed declarative formulas, an explicit plan DAG, seed-reproducible trials, assumption/constraint failure withholding, distinct unverified observations, and reviewed-hypothesis documentary plans. No quantitative bridge is fabricated for classification relations. See [contract](EXPERIMENT_INTELLIGENCE.md) and [verification](PR_V031.md). Next: v0.3.2 Scalability & Performance.
+
+## Actual PR #21 / v0.3.2 — Scalability & Performance
+
+PR #20 merged at `904e24193dee79d361c24db9d46944da520bf9bb`. This candidate adds bounded synthetic 10k/100k graph verification, reverse and substring indexes, immutable catalog caching, cooperative browser lab, reproducible benchmark and isolation tests. Next: Cross-lingual Semantic Interface (v0.3.3).

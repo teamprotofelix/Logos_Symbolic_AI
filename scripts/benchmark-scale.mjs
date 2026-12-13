@@ -1,0 +1,36 @@
+// Actual large isolated graph benchmark. Wall-clock metrics are descriptive, not CI thresholds.
+import {writeFileSync,statSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {performance} from 'node:perf_hooks';
+import {validateSnapshot,reasoningIncoming,reasoningOutgoing,reasoningDirect,reasoningMatches} from '../src/reasoning/graph.js';
+import {prove,replayProof} from '../src/reasoning/proof.js';
+import {makeScaleFixture,scaleCases,scaleFixtureVersion} from '../src/performance/fixture.js';
+import {createKnowledgeCatalog,clearKnowledgeCatalogCache,packAlias} from '../src/knowledge/catalog.js';
+const stats=xs=>{const s=[...xs].sort((a,b)=>a-b);const at=q=>+s[Math.floor((s.length-1)*q)].toFixed(5);return {n:s.length,p50_ms:at(.5),p95_ms:at(.95),max_ms:at(1)};};
+const measure=fn=>{const t=performance.now(),value=fn();return {ms:performance.now()-t,value};};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const gc=()=>{if(globalThis.gc)globalThis.gc();return process.memoryUsage();};
+const ids=rows=>rows.map(p=>p.id);
+function scan(s,q,mode,a,b,pred,polarity){return s.propositions.filter(p=>p.contextId===q.contextId&&p.scope===q.scope&&p.predicateId===pred&&p.polarity===polarity&&(mode==='incoming'?p.typedArguments[1]===a:mode==='outgoing'?p.typedArguments[0]===a:p.typedArguments[0]===a&&p.typedArguments[1]===b));}
+function indexed(s,q,mode,a,b,pred,pol){return mode==='incoming'?reasoningIncoming(s,q,a,pred,pol):mode==='outgoing'?reasoningOutgoing(s,q,a,pred,pol):reasoningDirect(s,q,pred,a,b,pol);}
+export function runScale(n){
+ const builds=[],mem=[],proofTimes=[],replayTimes=[],lookup={incoming:{scan:[],indexed:[]},outgoing:{scan:[],indexed:[]},direct:{scan:[],indexed:[]}},errors=[];let checked=0,replayed=0,proofs=0,lookupChecks=0,snapshotId=null;
+ function trial(round){
+  const before=gc(),made=measure(()=>makeScaleFixture(n));let raw=made.value;const v=measure(()=>validateSnapshot(raw,{profile:'large-synthetic'}));raw=null;made.value=null;if(!v.value.ok)throw Error(v.value.error);const s=v.value.snapshot;
+  if(snapshotId!==null&&s.snapshotId!==snapshotId)errors.push('unstable-snapshot');snapshotId=s.snapshotId;const after=gc();const reverse=measure(()=>reasoningIncoming(s,{contextId:'scale',scope:'default'},'scale.g0.v2','is_a','positive'));const indexedMem=gc();builds.push({fixture_ms:+made.ms.toFixed(3),validation_ms:+v.ms.toFixed(3),reverse_index_ms:+reverse.ms.toFixed(3)});mem.push({heap_before:before.heapUsed,heap_validated:after.heapUsed,heap_with_reverse:indexedMem.heapUsed,rss_with_reverse:indexedMem.rss});
+  const cases=scaleCases(n,10);for(const c of cases){const t=measure(()=>prove(c.query,s));proofTimes.push(t.ms);const p=t.value,rr=measure(()=>replayProof(p,s));replayTimes.push(rr.ms);checked++;if(p.complete)proofs++;if(rr.value.ok)replayed++;if(!p.complete||!rr.value.ok||p.status!==c.expected||p.conflictDependent!==c.conflictDependent)errors.push(`${round}:${c.id}:${p.status}:${p.unresolved.join(',')}:${rr.value.reason??''}`);}
+  // Same lookups, including absent keys and both polarities/scopes. This scan is
+  // an explicit reference algorithm, not the old proof engine.
+  for(const mode of Object.keys(lookup))for(let j=0;j<12;j++){const i=((j+round*3)%10)*12+j,c=cases[i],q=c.query,[a,b]=q.typedArguments,pol=(j+round)%2?'negative':'positive',subject=mode==='incoming'?b:a;const a1=measure(()=>scan(s,q,mode,subject,b,q.predicateId,pol));const a2=measure(()=>indexed(s,q,mode,subject,b,q.predicateId,pol));lookup[mode].scan.push(a1.ms);lookup[mode].indexed.push(a2.ms);lookupChecks++;if(!same(ids(a1.value),ids(a2.value))||!same(ids(a1.value.filter(p=>reasoningMatches(p,q))),ids(a2.value.filter(p=>reasoningMatches(p,q)))))errors.push('lookup:'+mode+':'+c.id);}
+ }
+ for(let round=0;round<3;round++){trial(round);const released=gc();mem.at(-1).heap_after_release=released.heapUsed;}
+ return {propositions:n,entities:n/5,snapshotId,builds,memoryBytes:mem,proof:{expectedCases:checked,complete:proofs,replayed,latency:stats(proofTimes),replayLatency:stats(replayTimes)},lookups:{checked:lookupChecks,...Object.fromEntries(Object.entries(lookup).map(([k,v])=>[k,{scan:stats(v.scan),indexed:stats(v.indexed)}]))},errors};
+}
+function oldSearch(c,query,limit){const q=query.trim().normalize('NFKC').toLowerCase().replace(/\s+/gu,'');return c.list.map(e=>({e,rank:!q?1:[e.id,e.label,...e.aliases].some(a=>packAlias(a)===q)?3:[e.id,e.label,...e.aliases,e.category].some(a=>packAlias(a).includes(q))?2:0})).filter(x=>x.rank).sort((a,b)=>b.rank-a.rank||a.e.id.localeCompare(b.e.id)).slice(0,limit).map(x=>x.e);}
+export async function catalogBenchmark(base){const asOf='2026-12-10',build=[],warm=[],searchOld=[],searchNew=[],errors=[];clearKnowledgeCatalogCache();const c=measure(()=>createKnowledgeCatalog(undefined,{asOf}));const catalog=c.value;const queries=['','planet','행성','SI','지구','구조','search','알고리즘','ASTRONOMY','  ＳＩ  ','없음','meter','class'];let old=null;if(base)old=(await import(pathToFileURL(resolve(base,'src/knowledge/catalog.js')).href)).createKnowledgeCatalog;
+ for(let i=0;i<10;i++){const a=measure(()=>old?old(undefined,{asOf}):null),b=measure(()=>createKnowledgeCatalog(undefined,{asOf}));if(old)build.push(a.ms);warm.push(b.ms);if(b.value!==catalog)errors.push('cache-identity');}
+ for(let i=0;i<20;i++)for(const q of queries){const a=measure(()=>oldSearch(catalog,q,30)),b=measure(()=>catalog.search(q,30));searchOld.push(a.ms);searchNew.push(b.ms);if(!same(a.value.map(x=>x.id),b.value.map(x=>x.id)))errors.push('search:'+q);}
+ return {entries:catalog.list.length,cold_candidate_ms:c.ms,old_rebuild:old?stats(build):null,candidate_cache_hit:stats(warm),search:{scan:stats(searchOld),indexed:stats(searchNew)},errors};}
+export async function runScaleBenchmark({baseline=null}={}){const catalog=await catalogBenchmark(baseline);const scales=[runScale(10000),runScale(100000)];return {schemaVersion:'1.0',fixtureVersion:scaleFixtureVersion,independentHumanReview:'not-performed',node:process.version,platform:process.platform,arch:process.arch,gcExposed:!!globalThis.gc,baseline,comparisonScope:'Actual prior catalog rebuild (when supplied); scan reference for large lookups. Prior production graph limit was 2000 propositions, so no prior large proof latency is claimed.',bundleBytes:statSync(new URL('../dist/app.js',import.meta.url)).size,catalog,scales,gate:catalog.errors.length===0&&scales.every(s=>s.errors.length===0&&s.proof.replayed===s.proof.expectedCases)};}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){const args=process.argv.slice(2),opts={};while(args.length){const flag=args.shift(),value=args.shift();if(!value||!['--baseline','--out'].includes(flag)||opts[flag])throw Error('usage: --baseline PATH --out PATH');opts[flag]=value;}const report=await runScaleBenchmark({baseline:opts['--baseline']??null}),json=JSON.stringify(report,null,2)+'\n';if(opts['--out'])writeFileSync(opts['--out'],json);else process.stdout.write(json);console.error('Scale benchmark '+(report.gate?'PASS':'FAIL')+': '+report.scales.map(s=>s.propositions+' propositions, '+s.proof.replayed+'/'+s.proof.expectedCases+' replayed').join('; '));if(!report.gate)process.exitCode=1;}
