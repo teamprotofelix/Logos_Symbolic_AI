@@ -21,3 +21,7 @@ The existing DialogueState reference epoch now invalidates interaction pending s
 ## Regression correction
 
 The legacy general Korean request `쉽게 설명해줘` retains its original conversational clarification if there is no replay target. If a verified target exists, the managed replay is used; explicit interaction commands do not bypass verification. Pruning or reference removal also clears the original Engine's cached topic, response and cross-lingual reference so that a wrapper cannot accidentally preempt the legacy expiry check. The release header, footer and explicit version assertion are coordinated at 0.3.4.
+
+## Expanded interaction evaluation
+
+All ten original primary evaluation areas now have explicit minimum scenario gates. The fixture is authored before execution and reports unique scenarios, multi-turn scenarios, classification-only cases, turns, assertions and test-only fault operations separately. Exact duplicate cases are excluded. Positive and negative claims, exact quantity/unit preservation, bilingual output preference, goal lifecycle and resume, request ownership, memory approval revocation, and isolated replay/quiz corruption are evaluated. The tests are developer-authored, not independent human evaluation. Browser storage-lock and delayed callback behavior are covered by the existing browser regression suite, not counted as new fixture cases. The bounded one-workflow runtime is unchanged by this evaluation-only commit.

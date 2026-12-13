@@ -126,8 +126,8 @@
     },
     {
       "path": "benchmarks/fixtures/interaction-v034.json",
-      "bytes": 60920,
-      "sha256": "bbdb573d4ef72f149a4833e671ab6f8b9d4755d8b276859dc583619bcc531795"
+      "bytes": 178199,
+      "sha256": "0628a90d116cc4c14dc78b31d4c213338d26fdddb1011c3c9ed2cbfb5c9385a0"
     },
     {
       "path": "benchmarks/fixtures/knowledge-v022.json",
@@ -226,8 +226,8 @@
     },
     {
       "path": "docs/INTERACTION_INTELLIGENCE.md",
-      "bytes": 4559,
-      "sha256": "dde5a7e04911b325fbd964a6c5cc08910feb499af9380f31cde2f32e128f9472"
+      "bytes": 5400,
+      "sha256": "e29b8204320ce5da1e632f9ebced44171de887cb323e44e13b4ba4354e6cfc8e"
     },
     {
       "path": "docs/KNOWLEDGE_PACKS.md",
@@ -361,8 +361,8 @@
     },
     {
       "path": "docs/PR_V034.md",
-      "bytes": 1337,
-      "sha256": "7c355ccd85ec0a5e75907fef8d1458d5a86335c941a06ecb145e517bacd316c6"
+      "bytes": 1942,
+      "sha256": "531e52d7b9c57324bce163f8b6f94f1b25b3215b35122c9d95e4081120ad7564"
     },
     {
       "path": "docs/ROADMAP.md",
@@ -441,8 +441,8 @@
     },
     {
       "path": "scripts/benchmark-interaction.mjs",
-      "bytes": 3383,
-      "sha256": "0cc6761d8dff4c6bb79ffd398af82225d04b974ed0d622683e258a6cae23fe16"
+      "bytes": 6396,
+      "sha256": "7e084596cf770346d69c0fa5ae0dd986f7dfa676b4816a06acfd582dd14339d6"
     },
     {
       "path": "scripts/benchmark-knowledge.mjs",
@@ -1011,8 +1011,8 @@
     },
     {
       "path": "tests/interaction-benchmark.test.js",
-      "bytes": 391,
-      "sha256": "864b451acd14da494808db0361fab55c94b7de53913fc503d94abc0c4beabee7"
+      "bytes": 767,
+      "sha256": "d3eb4e2dd2ebac8ba7dbb23b31ad9c69e301833cc103f1be4c2bec7b7361c54c"
     },
     {
       "path": "tests/interaction.test.js",
@@ -1105,5 +1105,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "edc3f6a01373f98bfec6d57fc7a8b878a98790fb2449d5c9dcbb23d2c3f070e3"
+  "manifestSha256": "ad2d5eafb6edc57462d95cea88c570afd1cec2c4e14845581ea60edf9499ca14"
 }

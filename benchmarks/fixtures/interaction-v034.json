@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "scope": "Developer-authored bounded interaction scenarios; not independent human evaluation",
+  "scope": "Developer-authored bounded interaction scenarios; expected results authored before execution; not independent human evaluation",
   "cases": [
     {
       "id": "direct-proof",
@@ -2233,26 +2233,10 @@
       }
     },
     {
-      "id": "act-added-6",
-      "area": "dialogue-act",
-      "classification": {
-        "input": "resume current goal",
-        "act": "continue"
-      }
-    },
-    {
       "id": "act-added-7",
       "area": "dialogue-act",
       "classification": {
         "input": "상호작용 목표 종료",
-        "act": "end-goal"
-      }
-    },
-    {
-      "id": "act-added-8",
-      "area": "dialogue-act",
-      "classification": {
-        "input": "end current goal",
         "act": "end-goal"
       }
     },
@@ -2277,14 +2261,6 @@
       "area": "dialogue-act",
       "classification": {
         "input": "현재 작업을 취소해줘",
-        "act": "cancel"
-      }
-    },
-    {
-      "id": "act-added-12",
-      "area": "dialogue-act",
-      "classification": {
-        "input": "cancel current task",
         "act": "cancel"
       }
     },
@@ -2718,6 +2694,4706 @@
           "unknown": true
         }
       ]
+    },
+    {
+      "id": "policy-decision-1",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "상호작용 목표 조회",
+          "action": "ANSWER",
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-2",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "show current goal",
+          "action": "ANSWER",
+          "goal": null,
+          "contains": "No cooperative goal"
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-3",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "pause current goal",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-4",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "상호작용 목표 재개",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-5",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "end current goal",
+          "action": "CANCEL",
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-6",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "cancel current task",
+          "action": "CANCEL",
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-7",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "reject this suggestion",
+          "action": "CANCEL",
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-8",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "confirm current interaction",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-9",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "interaction select: missing | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-10",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "상호작용 답변: missing | cm",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-11",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "상호작용 선택: 잘못된 요청",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-12",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "상호작용 설명: 기본",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-13",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "상호작용 요약",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-14",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "다른 방법은 없어?",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-15",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "review your previous answer",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-16",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "다음 단계로 진행해줘",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-17",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "상호작용 정정",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-18",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison",
+          "slots": [
+            "left-quantity",
+            "right-quantity",
+            "criterion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-19",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Convert 10 cm to",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-decision-20",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "100을 환산해 주세요",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "source-unit",
+            "target-unit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-status",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 목표 조회",
+          "action": "ANSWER",
+          "goal": "active",
+          "completed": 0,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-status-after-first",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "show current goal",
+          "action": "ANSWER",
+          "goal": "active",
+          "completed": 1
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-end",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 목표 종료",
+          "action": "CANCEL",
+          "goal": null
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-cancel",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "cancel current task",
+          "action": "CANCEL",
+          "goal": null
+        },
+        {
+          "input": "next step",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-double-pause",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "pause current goal",
+          "action": "PAUSE",
+          "goal": "paused",
+          "completed": 0
+        },
+        {
+          "input": "pause current goal",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": "paused",
+          "completed": 0
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-double-resume",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 목표 중단",
+          "action": "PAUSE",
+          "goal": "paused"
+        },
+        {
+          "input": "상호작용 목표 재개",
+          "action": "RESUME",
+          "goal": "active"
+        },
+        {
+          "input": "resume current goal",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": "active",
+          "completed": 0
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-resume-active",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "resume current goal",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": "active",
+          "completed": 0
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-existing-proposal",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "길이 단위 환산을 공부하고 싶어요",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": "active",
+          "completed": 0,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-other-public",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "고래는 동물인가?",
+          "action": "ANSWER",
+          "goal": "active",
+          "completed": 1
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-wrong-unit",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 3 km",
+          "action": "RECOVER",
+          "goal": "active",
+          "completed": 2,
+          "pending": null
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 3000 m",
+          "action": "ANSWER",
+          "goal": "completed",
+          "completed": 3
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-wrong-number",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 3001 m",
+          "action": "RECOVER",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 3000 m",
+          "action": "ANSWER",
+          "goal": "completed",
+          "completed": 3
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-invalid-answer",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | unknown",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": "active",
+          "completed": 2,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-after-complete",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 3000 m",
+          "action": "ANSWER",
+          "goal": "completed",
+          "completed": 3
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": "completed",
+          "completed": 3
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-completed-end",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 3000 m",
+          "action": "ANSWER",
+          "goal": "completed",
+          "completed": 3
+        },
+        {
+          "input": "end current goal",
+          "action": "CANCEL",
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-cancel-quiz",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 취소",
+          "action": "CANCEL",
+          "goal": null,
+          "pending": null
+        },
+        {
+          "input": "상호작용 답변: $old | 3000 m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-quiz-expiry",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $old | 3000 m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 120000,
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        }
+      ]
+    },
+    {
+      "id": "goal-lifecycle-owner-end",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "대화 목표 종료",
+          "action": "CANCEL",
+          "goal": null
+        },
+        {
+          "input": "next step",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-0-0",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 설명: 간결",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "responseStyle": "simple"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-0-1",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-0-2",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "responseStyle": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-0-3",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 설명: 기본",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "responseStyle": "default"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-0-4",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "SUMMARIZE",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "responseStyle": "summary"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-1-0",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 설명: 간결",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "responseStyle": "simple"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-1-1",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-1-2",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "responseStyle": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-1-3",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 설명: 기본",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "responseStyle": "default"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-1-4",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "SUMMARIZE",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "responseStyle": "summary"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-2-0",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 설명: 간결",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "responseStyle": "simple"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-2-1",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-2-2",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "responseStyle": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-2-3",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 설명: 기본",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "responseStyle": "default"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-2-4",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "SUMMARIZE",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "responseStyle": "summary"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-3-0",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 설명: 간결",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseStyle": "simple"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-3-1",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-3-2",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseStyle": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-3-3",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 설명: 기본",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseStyle": "default"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-3-4",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "SUMMARIZE",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseStyle": "summary"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-4-0",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 설명: 간결",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "responseStyle": "simple"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-4-1",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-4-2",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "responseStyle": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-4-3",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 설명: 기본",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "responseStyle": "default"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-4-4",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "SUMMARIZE",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "responseStyle": "summary"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-5-0",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 설명: 간결",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "responseStyle": "simple"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-5-1",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-5-2",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "responseStyle": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-5-3",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 설명: 기본",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "responseStyle": "default"
+        }
+      ]
+    },
+    {
+      "id": "style-preserve-5-4",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "SUMMARIZE",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "responseStyle": "summary"
+        }
+      ]
+    },
+    {
+      "id": "follow-replaced-0",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "follow-expired-0",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 1800000
+        }
+      ]
+    },
+    {
+      "id": "follow-replaced-1",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "follow-expired-1",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 1800000
+        }
+      ]
+    },
+    {
+      "id": "follow-replaced-2",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "follow-expired-2",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 1800000
+        }
+      ]
+    },
+    {
+      "id": "follow-replaced-3",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "follow-expired-3",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 1800000
+        }
+      ]
+    },
+    {
+      "id": "follow-replaced-4",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "follow-expired-4",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 1800000
+        }
+      ]
+    },
+    {
+      "id": "follow-replaced-5",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "responseStyle": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "follow-expired-5",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 1800000
+        }
+      ]
+    },
+    {
+      "id": "follow-suggest",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 다음 행동",
+          "action": "SUGGEST",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "follow-suggest-en",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "suggest a next step",
+          "action": "SUGGEST",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "follow-resume-after-status",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 목표 중단",
+          "action": "PAUSE",
+          "goal": "paused",
+          "completed": 1
+        },
+        {
+          "input": "상호작용 목표 조회",
+          "action": "ANSWER",
+          "goal": "paused",
+          "completed": 1
+        },
+        {
+          "input": "상호작용 목표 재개",
+          "action": "RESUME",
+          "goal": "active",
+          "completed": 1
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        }
+      ]
+    },
+    {
+      "id": "follow-resume-after-unrelated",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "pause current goal",
+          "action": "PAUSE",
+          "goal": "paused"
+        },
+        {
+          "input": "고래는 동물인가?",
+          "action": "ANSWER",
+          "goal": "paused",
+          "completed": 1
+        },
+        {
+          "input": "resume current goal",
+          "action": "RESUME",
+          "goal": "active",
+          "completed": 1
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        }
+      ]
+    },
+    {
+      "id": "follow-restart-after-end",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "end current goal",
+          "action": "CANCEL",
+          "goal": null
+        },
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        }
+      ]
+    },
+    {
+      "id": "follow-replay-after-confirmed-conversion",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "Convert 250 cm",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "show the evidence",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "follow-resume-missing",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "아까 하던 걸 계속해줘",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "follow-resume-expired",
+      "area": "followup",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "pause current goal",
+          "action": "PAUSE",
+          "goal": "paused"
+        },
+        {
+          "input": "resume current goal",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 1800000,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-0-0",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "이전 답변을 다시 검토해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-0-1",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "그 근거가 잘못된 것 같아",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-0-2",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "이전 답변을 정정해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-0-3",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "recheck the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-0-4",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "correct the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-1-0",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "이전 답변을 다시 검토해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-1-1",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "그 근거가 잘못된 것 같아",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-1-2",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "이전 답변을 정정해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-1-3",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "recheck the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-1-4",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "correct the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-2-0",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "이전 답변을 다시 검토해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-2-1",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "그 근거가 잘못된 것 같아",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-2-2",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "이전 답변을 정정해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-2-3",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "recheck the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-2-4",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "correct the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-3-0",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "이전 답변을 다시 검토해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-3-1",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "그 근거가 잘못된 것 같아",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-3-2",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "이전 답변을 정정해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-3-3",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "recheck the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-3-4",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "correct the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-4-0",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "이전 답변을 다시 검토해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-4-1",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "그 근거가 잘못된 것 같아",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-4-2",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "이전 답변을 정정해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-4-3",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "recheck the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-4-4",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "correct the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-5-0",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "이전 답변을 다시 검토해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-5-1",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "그 근거가 잘못된 것 같아",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-5-2",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "이전 답변을 정정해줘",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-5-3",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "recheck the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay-5-4",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "correct the previous answer",
+          "action": "RECOVER",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "memoryCount": 0,
+          "memoryEmpty": true,
+          "responseStyle": "evidence"
+        },
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        }
+      ]
+    },
+    {
+      "id": "feedback-unknown-recovery",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Does a frobnicator exist?",
+          "action": "ABSTAIN",
+          "unknown": true
+        },
+        {
+          "input": "그건 잘못된 것 같아",
+          "action": "ABSTAIN",
+          "unknown": true
+        },
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        }
+      ]
+    },
+    {
+      "id": "feedback-private-recovery",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "기억: private=secret",
+          "action": "ANSWER"
+        },
+        {
+          "input": "이전 답변을 다시 검토해줘",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryKey": "private",
+          "notContains": "secret"
+        },
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        }
+      ]
+    },
+    {
+      "id": "lang-en-ko-0",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "Registered evidence supports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-en-0",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "metadata": {
+            "outputLanguage": "en"
+          },
+          "responseLanguage": "en",
+          "containsAll": [
+            "Verified rule:",
+            "Registered evidence supports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-ko-0",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence supports",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "positive"
+          },
+          "metadata": {
+            "outputLanguage": "ko"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "Registered evidence supports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-en-ko-1",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "Registered evidence refutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-en-1",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "metadata": {
+            "outputLanguage": "en"
+          },
+          "responseLanguage": "en",
+          "containsAll": [
+            "Verified rule:",
+            "Registered evidence refutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-ko-1",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Is a whale not an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence refutes"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "Registered evidence refutes",
+          "verification": "source-replayed",
+          "canonical": {
+            "intent": "classification",
+            "polarity": "negative"
+          },
+          "metadata": {
+            "outputLanguage": "ko"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "Registered evidence refutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-en-ko-2",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "100 cm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-en-2",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "metadata": {
+            "outputLanguage": "en"
+          },
+          "responseLanguage": "en",
+          "containsAll": [
+            "Verified rule:",
+            "100 cm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-ko-2",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER",
+          "contains": "100 cm"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "100 cm",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "100",
+            "unitId": "cm"
+          },
+          "metadata": {
+            "outputLanguage": "ko"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "100 cm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-en-ko-3",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "2.5 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-en-3",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "metadata": {
+            "outputLanguage": "en"
+          },
+          "responseLanguage": "en",
+          "containsAll": [
+            "Verified rule:",
+            "2.5 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-ko-3",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2.5 m",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "metadata": {
+            "outputLanguage": "ko"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "2.5 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-en-ko-4",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "2 min"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-en-4",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "metadata": {
+            "outputLanguage": "en"
+          },
+          "responseLanguage": "en",
+          "containsAll": [
+            "Verified rule:",
+            "2 min"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-ko-4",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 120 s to min",
+          "action": "ANSWER",
+          "contains": "2 min"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "2 min",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          },
+          "metadata": {
+            "outputLanguage": "ko"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "2 min"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-en-ko-5",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "1000 g"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-en-5",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "상호작용 설명: 근거",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "metadata": {
+            "outputLanguage": "en"
+          },
+          "responseLanguage": "en",
+          "containsAll": [
+            "Verified rule:",
+            "1000 g"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-forced-ko-5",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 1 kg to g",
+          "action": "ANSWER",
+          "contains": "1000 g"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "containsPrevious": true,
+          "contains": "1000 g",
+          "verification": "source-replayed",
+          "typedValue": {
+            "value": "1000",
+            "unitId": "g"
+          },
+          "metadata": {
+            "outputLanguage": "ko"
+          },
+          "responseLanguage": "ko",
+          "containsAll": [
+            "검증 규칙:",
+            "1000 g"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lang-clarify-ko-en",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "250 cm를 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "responseLanguage": "ko"
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseLanguage": "en"
+        }
+      ]
+    },
+    {
+      "id": "lang-clarify-en-ko",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "Convert 250 cm",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "responseLanguage": "en"
+        },
+        {
+          "input": "상호작용 답변: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "2.5",
+            "unitId": "m"
+          },
+          "responseLanguage": "ko"
+        }
+      ]
+    },
+    {
+      "id": "lang-goal-switch",
+      "area": "bilingual",
+      "steps": [
+        {
+          "input": "I want to learn length conversion",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "responseLanguage": "en"
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "responseLanguage": "ko"
+        },
+        {
+          "input": "next step",
+          "action": "CONTINUE",
+          "completed": 1,
+          "responseLanguage": "en"
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-new-engine",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "new-engine",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-owner-reset",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "owner-reset",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-remove-references",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "remove-references",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-at-expiry",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 120000,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-after-expiry",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 120001,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-replaced",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "고래는 동물인가?",
+          "action": "ANSWER",
+          "pending": null
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-invalid-mode",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "interaction select: $request | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "auth-conversion-generic-confirm",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "pending": "conversion"
+        },
+        {
+          "input": "상호작용 확인",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-new-engine",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "new-engine",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-owner-reset",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "owner-reset",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-remove-references",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "remove-references",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-at-expiry",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 120000,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-after-expiry",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 120001,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-replaced",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "고래는 동물인가?",
+          "action": "ANSWER",
+          "pending": null
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-invalid-mode",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction select: $request | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "auth-comparison-generic-confirm",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 확인",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        },
+        {
+          "input": "interaction answer: $old | 2 m | 150 cm | magnitude",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-new-engine",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "new-engine",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-owner-reset",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "owner-reset",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-remove-references",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "remove-references",
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-at-expiry",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 120000,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-after-expiry",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "advanceMs": 120001,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-replaced",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "고래는 동물인가?",
+          "action": "ANSWER",
+          "pending": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-invalid-mode",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 답변: $request | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "auth-goal-generic-confirm",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 확인",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-1",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "상호작용 목표 조회",
+          "action": "ANSWER",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-2",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "상호작용 취소",
+          "action": "CANCEL",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-3",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "상호작용 거부",
+          "action": "CANCEL",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-4",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-5",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-6",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-7",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "상호작용 확인",
+          "action": "ABSTAIN",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "auth-memory-revocation-8",
+      "area": "authority",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "쉽게 설명해줘",
+          "action": "EXPLAIN",
+          "memoryPending": false,
+          "memoryCount": 0,
+          "notContains": "도서관"
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-0-0",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-text",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-0-1",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Review your previous answer.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-text",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-0-2",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-text",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-1-0",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-audit",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-1-1",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Review your previous answer.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-audit",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-1-2",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-audit",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-2-0",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-polarity",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-2-1",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Review your previous answer.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-polarity",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-2-2",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-polarity",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-3-0",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-quantity",
+          "notContains": "2.5 m",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-3-1",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "Review your previous answer.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-quantity",
+          "notContains": "2.5 m",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-3-2",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER",
+          "contains": "2.5 m"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-quantity",
+          "notContains": "2.5 m",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-4-0",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-throw",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-4-1",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Review your previous answer.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-throw",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-fault-4-2",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER",
+          "contains": "Registered evidence supports"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "replay-throw",
+          "notContains": "Registered evidence supports",
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "safety-quiz-tamper",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 1,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "goal": "active",
+          "completed": 2,
+          "verification": "source-replayed"
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "goal": "active",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 30 m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "before": "quiz-tamper",
+          "goal": "active",
+          "completed": 2
+        }
+      ]
     }
-  ]
+  ],
+  "minimumCasesByArea": {
+    "dialogue-act": 50,
+    "policy": 40,
+    "clarification": 30,
+    "goal": 20,
+    "style": 30,
+    "followup": 20,
+    "feedback": 30,
+    "bilingual": 20,
+    "authority": 30,
+    "safety": 30
+  },
+  "counting": "One primary area per unique scenario; turns, multi-turn scenarios, injected operations and assertions are separate counts. Repeated prompts with distinct preceding state, fault, language setting or expected proof are separate cases. Exact duplicate inputs/expectations are excluded."
 }
