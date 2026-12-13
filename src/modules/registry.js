@@ -6,8 +6,9 @@ import {smalltalkRule} from './smalltalk.js';
 import {koreanConversationRule} from './korean-conversation.js';
 import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-export const release='0.3.3';
+export const release='0.3.4';
 export const modules=[
+ {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
  {id:'multilingual',name:'Cross-lingual semantic interface',description:'공통 개념 ID · 제한된 영어 문법 · 기존 증명 및 수량 검증',version:'1.0.2',source:'src/multilingual/semantic-interface.js'},
  {id:'performance',name:'Scalability & performance',description:'격리 합성 그래프·역색인·범위 캐시·취소 가능 질의 배치',version:'1.0.0',source:'src/performance/runner.js'},
  {id:'experiment',name:'Planning, simulation & experiment',description:'선언형 모형·단위 검증·결정론적 계산·사용자 관찰 격리',version:'1.0.0',source:'src/experiment/simulation.js'},
