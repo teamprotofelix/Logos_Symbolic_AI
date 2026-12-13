@@ -172,7 +172,7 @@ def episodic_gate(page, ctx, origin, label, passed, ask, errors, external):
                 navigator.locks.request(key, () => new Promise(resolve => { window.releaseApprovalLock = resolve; }));
             }""", key)
             try:
-                page.wait_for_function('typeof window.releaseApprovalLock === "function"')
+                page.wait_for_function('() => typeof window.releaseApprovalLock === "function"')
                 page.locator('#episodeApprove').click()
                 page.wait_for_function("async key => (await navigator.locks.query()).pending.some(lock => lock.name === key)", arg=key)
                 if operation == 'reset':
@@ -225,7 +225,7 @@ def episodic_gate(page, ctx, origin, label, passed, ask, errors, external):
             preview('나는 오늘 밥을 먹었어.',second)
             page.evaluate("""(key) => { window.testLockReady=false; navigator.locks.request(key,()=>new Promise(resolve=>{window.releaseTestLock=resolve;window.testLockReady=true;})); }""",key)
             try:
-                page.wait_for_function('window.testLockReady === true')
+                page.wait_for_function('() => window.testLockReady === true')
                 page.locator('#episodeApprove').click()
                 second.locator('#episodeApprove').click()
                 # Both approvals really entered the Web Locks queue before release.
@@ -265,7 +265,7 @@ def episodic_gate(page, ctx, origin, label, passed, ask, errors, external):
             changed = next(e for e in after_revision['entries'] if e['active']['id'] == added['id'])
             assert changed['active']['revision'] == added['revision'] + 1
             assert changed['active']['originalText'] == changed_text
-            second.wait_for_function('window.testHeldEpisodeEvents >= 1')
+            second.wait_for_function('() => window.testHeldEpisodeEvents >= 1')
             expect(checkbox).to_be_checked()
             expect(second.locator('#episodeList')).to_contain_text(added['originalText'])
             clicked = False
@@ -1199,7 +1199,7 @@ def hold_chat_dispatch(page):
 
 def release_chat_dispatch(page):
     page.evaluate('() => { window.releasePendingChat(); delete window.releasePendingChat; }')
-    page.wait_for_function('window.pendingChatReleased === true')
+    page.wait_for_function('() => window.pendingChatReleased === true')
 
 
 def chat_recovery_gate(page, passed, ask):
