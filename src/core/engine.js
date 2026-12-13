@@ -39,10 +39,10 @@ export class Engine{
   const routed=frame.status==='resolved'&&frame.routeRequired;
   const source=routed?frame.route:raw;
   const out=this.audit(source,this.respondCandidate(source,metadata),previous,priorTopic,metadata);
-  this.ctx.crossLingual=contextMeaning(frame,out,prior);
-  if(frame.status!=='resolved'||!routed&&preference!=='en')return out;
+  if(frame.status!=='resolved'||!routed&&preference!=='en'){this.ctx.crossLingual=contextMeaning(frame,out,prior);return out;}
   const visible=languageResponse(frame,out,preference);
-  if(visible.unknown&&!out.unknown){this.ctx.crossLingual=null;this.ctx.lastResult=null;this.ctx.topic=null;state.conversation.clearThread('language-withheld');}
+  this.ctx.crossLingual=contextMeaning(frame,visible,prior);
+  if(visible.rule==='multilingual.withheld'||visible.metaAudit?.action==='withhold'){this.ctx.crossLingual=null;this.ctx.lastResult=null;this.ctx.topic=null;state.conversation.clearThread('language-withheld');}
   return visible;
  }
  respondCandidate(raw,metadata={}){const state=this.ctx.dialogueState;if(state.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}const input=String(raw??'').trim();const turnId=this.episodes.id();if(!input||input.length>1200){this.episodes.invalidate();state.conversation.clearThread('invalid-input');return this.respondLegacy(raw);}
