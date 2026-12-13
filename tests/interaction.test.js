@@ -32,3 +32,23 @@ test('feedback rechecks but does not rewrite knowledge or memories',()=>{const e
 test('trace is bounded, sanitized and plan IDs are checked',()=>{const e=new Engine();e.respond('기억: 비밀=PRIVATE_TOKEN');for(let i=0;i<30;i++)e.respond('2+2');const v=e.interaction.view();assert.ok(v.recent.length<=24);assert.ok(!JSON.stringify(v).includes('PRIVATE_TOKEN'));const p=v.recent.at(-1);assert.ok(validInteractionPlan(p,v.sessionId,p.interactionId));assert.equal(validInteractionPlan(p,'wrong',p.interactionId),false);});
 test('new unrelated query cannot reuse previous proof',()=>{const e=new Engine();e.respond('Is a whale an animal?');e.respond('안녕하세요');assert.ok(e.respond('Explain that in more detail.').unknown);});
 test('reject and stale buttons cannot activate a goal',()=>{const e=new Engine();e.respond('길이 단위 환산을 공부하고 싶어');const id=pending(e);e.respond('상호작용 거부');assert.ok(choose(e,id,'1').unknown);assert.equal(e.interaction.view().goal,null);});
+
+test('existing state owner reset revokes pending interaction in the same engine',()=>{
+ const e=new Engine();e.respond('Convert 100');const id=pending(e);e.episodes.reset();
+ assert.equal(pending(e),undefined);assert.ok(answer(e,id,'cm | m').unknown);
+ e.respond('Is a whale an animal?');e.episodes.state.removeReferences();
+ assert.ok(e.respond('Explain that in more detail.').unknown);
+});
+test('managed exact calculation exposes separately checked source binding',()=>{
+ const e=new Engine();e.respond('Convert 250 cm');const r=answer(e,pending(e),'m');
+ assert.equal(r.interaction.verification.status,'source-replayed',r.text);
+ assert.ok(r.interaction.verification.checks.every(c=>c.ok));
+ assert.equal(r.interaction.verification.source.outputs.at(-1).value.value,'2.5');
+ assert.equal(r.interaction.verification.source.outputs.at(-1).value.unitId,'m');
+ assert.ok(!JSON.stringify(e.interaction.view()).includes('Convert 250'));
+});
+test('goal quiz rejects a modified expected rational without advancing',()=>{
+ const e=new Engine();goal(e);for(let i=0;i<3;i++)e.respond('상호작용 계속');
+ const id=pending(e);assert.ok(id);e.interaction.pending.expected.numerator='30';
+ assert.ok(answer(e,id,'30 m').unknown);assert.equal(e.interaction.view().goal.completedSteps.length,2);
+});

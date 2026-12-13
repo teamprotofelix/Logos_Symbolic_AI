@@ -58,3 +58,35 @@ export function selectionCommand(id,value){return '상호작용 선택: '+id+' |
 export function validInteractionPlan(plan,sessionId,interactionId){
  return !!plan&&plan.sessionId===sessionId&&plan.interactionId===interactionId&&interactionRules.includes(plan.ruleId)&&['ko','en'].includes(plan.responseLanguage)&&Array.isArray(plan.requiredSlots)&&plan.requiredSlots.length<=3&&plan.requiredSlots.every(s=>typeof s==='string'&&s.length<=40)&&['ANSWER','CLARIFY','DISAMBIGUATE','EXPLAIN','SUMMARIZE','COMPARE','SUGGEST','CONFIRM','CONTINUE','RECOVER','CANCEL','ABSTAIN','PAUSE','RESUME'].includes(plan.action);
 }
+
+// This second gate checks state mutation and evidence independently of the
+// policy's dispatch branches; it never executes a mutating owner command.
+export function validateManagedTransition({intent,action,ruleId,id,sessionId,now,previous,pending,priorGoal,nextGoal,evidence,result}){
+ const checks=[];const check=(code,ok)=>checks.push({code,ok:!!ok});
+ const allowed={SELECT:['ANSWER','COMPARE','CONFIRM','CANCEL','RECOVER','ABSTAIN'],CONTINUE:['CONTINUE','CLARIFY','ABSTAIN']};
+ check('rule-action',interactionRules.includes(ruleId)&&(ruleId===intent.ruleId||ruleId==='I20.goal-check'&&intent.ruleId==='I04.selection')&&
+  (action===intent.action||action==='ABSTAIN'||(allowed[intent.action]??[]).includes(action)));
+ const bound=!!previous&&previous.id===intent.requestId&&previous.sessionId===sessionId&&now<previous.expiresAt;
+ check('selection-binding',intent.action!=='SELECT'||action==='ABSTAIN'||bound);
+ check('pending-binding',!pending||pending.id===id&&pending.sessionId===sessionId&&pending.expiresAt>now&&pending.expiresAt<=now+120000&&
+  ((action==='CLARIFY'&&['conversion','comparison','quiz'].includes(pending.kind))||(action==='SUGGEST'&&pending.kind==='goal')));
+ const old=priorGoal?.workflow??null,next=nextGoal?.workflow??null;
+ let goalOk=JSON.stringify(priorGoal)===JSON.stringify(nextGoal);
+ if(!goalOk){
+  if(action==='CONFIRM')goalOk=bound&&previous.kind==='goal'&&intent.mode==='choice'&&intent.value==='1'&&!priorGoal&&next?.id===id&&next.index===0&&next.status==='active';
+  else if(action==='PAUSE'||action==='RESUME')goalOk=!!old&&!!next&&old.id===next.id&&old.index===next.index&&old.status===(action==='PAUSE'?'active':'paused')&&next.status===(action==='PAUSE'?'paused':'active');
+  else if(action==='CONTINUE')goalOk=!!old&&!!next&&old.id===next.id&&old.status==='active'&&next.status==='active'&&old.index<2&&next.index===old.index+1&&!!evidence;
+  else if(ruleId==='I20.goal-check'&&action==='ANSWER')goalOk=bound&&previous.kind==='quiz'&&!!old&&!!next&&old.id===next.id&&old.index===2&&old.status==='active'&&next.index===3&&next.status==='completed'&&!!evidence;
+  else if(action==='CANCEL')goalOk=nextGoal===null&&['I10.goal-end','I15.cancel'].includes(ruleId);
+ }
+ check('goal-transition',goalOk);
+ const requiresSource=(['EXPLAIN','SUMMARIZE','RECOVER','COMPARE','CONTINUE'].includes(action)&&ruleId!=='I20.goal-check')||
+  (action==='ANSWER'&&['I04.selection','I20.goal-check'].includes(ruleId))||(action==='SUGGEST'&&ruleId==='I21.suggest');
+ const sourceOk=!!evidence&&evidence.status==='supported'&&typeof evidence.sourceText==='string'&&
+  evidence.renderedText===result.text&&Array.isArray(evidence.outputs)&&evidence.outputs.every(x=>x.verified&&x.complete)&&
+  (ruleId==='I20.goal-check'||result.text.includes(evidence.sourceText));
+ check('source-binding',requiresSource?sourceOk:!evidence||sourceOk);
+ check('result-contract',result?.module==='interaction'&&typeof result.text==='string'&&result.text.length>0&&
+  (action==='ABSTAIN'?result.unknown===true&&result.confidence==='unknown':result.rule==='interaction.'+action.toLowerCase()&&result.confidence==='rule'&&!result.unknown));
+ return {ok:checks.every(x=>x.ok),checks};
+}

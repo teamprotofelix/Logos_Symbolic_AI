@@ -1383,6 +1383,55 @@ def multilingual_gate(page, passed, ask):
     passed('multilingual: both languages, exact arithmetic, supertype, proof lab, context, rejection, memory isolation, layout')
 
 
+
+def interaction_gate(page, passed, ask):
+    page.locator('#newChat').click()
+    page.locator('#responseLanguage').select_option('auto')
+    stored = page.evaluate(CHAT_STORAGE)
+    assert '원래 단위' in ask('100을 환산해줘')
+    page.locator('#tab-interaction').click()
+    state = json.loads(page.locator('#interactionLive').input_value())
+    rid = state['pending']['id']
+    assert state['pending']['requiredSlots'] == ['source-unit', 'target-unit']
+    last = page.locator('#messages .msg.ai').last
+    last.get_by_role('textbox', name='상호작용 확인 답변').fill('cm | m')
+    last.get_by_role('button', name='확인 답변 전송').click()
+    expect(page.locator('#chatForm')).to_have_attribute('aria-busy', 'false')
+    expect(page.locator('#messages .msg.ai').last.locator('.bubble')).to_contain_text('1 m')
+    assert '유효한 확인 요청이 없습니다' in ask(f'상호작용 답변: {rid} | cm | m')
+    assert '세 단계' in ask('길이 단위 환산을 공부하고 싶어')
+    last = page.locator('#messages .msg.ai').last
+    last.get_by_role('button', name='승인', exact=True).click()
+    expect(page.locator('#messages .msg.ai').last.locator('.bubble')).to_contain_text('활성화')
+    expect(page.locator('#chatForm')).to_have_attribute('aria-busy', 'false')
+    assert '일시 중단' in ask('상호작용 목표 중단')
+    assert '재개' in ask('상호작용 목표 재개')
+    assert '완료 1/3' in ask('상호작용 계속')
+    assert 'Completed 2/3' in ask('next step')
+    assert '연습' in ask('상호작용 계속')
+    state = json.loads(page.locator('#interactionLive').input_value())
+    assert state['goal']['completedSteps'] == ['relation','example']
+    assert '목표를 완료' in ask(f"상호작용 답변: {state['pending']['id']} | 3000 m")
+    assert 'Registered evidence supports' in ask('Is a whale an animal?')
+    assert '검증된 핵심 결과' in ask('좀 더 쉽게 설명해줘')
+    assert 'Verified rule:' in ask('Explain that in more detail.')
+    page.locator('#tab-interaction').click()
+    before = page.locator('#interactionLive').input_value()
+    page.locator('#interactionScenario').select_option('goal')
+    page.locator('#interactionRun').click()
+    rows = json.loads(page.locator('#interactionExperiment').input_value())
+    assert rows[-1]['state']['goal']['status'] == 'completed'
+    assert page.locator('#interactionLive').input_value() == before
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+    assert page.evaluate(CHAT_STORAGE) == stored
+    ask('Convert 100')
+    stale = json.loads(page.locator('#interactionLive').input_value())['pending']['id']
+    page.locator('#newChat').click()
+    assert 'No live request' in ask(f'interaction answer: {stale} | cm | m')
+    page.locator('#newChat').click()
+    passed('interaction: clarification, request reuse, cooperative goal, bilingual replay, lab/storage isolation, layout')
+
+
 def focused_chat(browser, label, url, options, origin, out, index, reference=False):
     case = {'name': label, 'iteration': index, 'passed': False, 'checks': []}
     restricted = label.endswith('desktop-file') and index == 5
@@ -1413,6 +1462,7 @@ def focused_chat(browser, label, url, options, origin, out, index, reference=Fal
         recent_chat_gate(page, case['checks'].append, ask)
         if not reference:
             multilingual_gate(page, case['checks'].append, ask)
+            interaction_gate(page, case['checks'].append, ask)
         if restricted:
             expect(page.locator('#memoryStatus')).to_contain_text('세션 전용')
             assert '세션' in ask('기억: 색=파랑')
@@ -1622,6 +1672,7 @@ def main():
                     chat_episode_anchor_gate(page, passed, ask)
                     catalog_chat_gate(page, passed, ask)
                     multilingual_gate(page, passed, ask)
+                    interaction_gate(page, passed, ask)
                     chat_rendering_gate(page, passed, ask, case['webgl'])
                     page.screenshot(
                         path=str(out / (label + '-reasoning.png')),

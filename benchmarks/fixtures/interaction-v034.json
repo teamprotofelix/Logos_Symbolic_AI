@@ -551,6 +551,2173 @@
         "input": "상호작용 확인",
         "act": "confirm"
       }
+    },
+    {
+      "id": "convert-ko-mm-cm-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 mm을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-mm-cm-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 mm",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-mm-cm-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 mm을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "6",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-mm-cm-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 mm",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "6",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-mm-cm-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 mm을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "12",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-mm-cm-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 mm",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "12",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-cm-m-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 cm을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-cm-m-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 cm",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-cm-m-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 cm을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.6",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-cm-m-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 cm",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.6",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-cm-m-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 cm을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "1.2",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-cm-m-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 cm",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "1.2",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-m-cm-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 m을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-m-cm-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 m",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-m-cm-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 m을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "6000",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-m-cm-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 m",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "6000",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-m-cm-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 m을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "12000",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-m-cm-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 m",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | cm",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "12000",
+            "unitId": "cm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-m-km-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 m을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | km",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "km"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-m-km-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 m",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | km",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "km"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-m-km-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 m을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | km",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.06",
+            "unitId": "km"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-m-km-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 m",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | km",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.06",
+            "unitId": "km"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-m-km-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 m을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | km",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.12",
+            "unitId": "km"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-m-km-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 m",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | km",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.12",
+            "unitId": "km"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-km-m-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 km을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-km-m-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 km",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-km-m-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 km을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "60000",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-km-m-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 km",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "60000",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-km-m-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 km을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "120000",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-km-m-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 km",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "120000",
+            "unitId": "m"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-g-kg-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 g을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | kg",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "kg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-g-kg-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 g",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | kg",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "kg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-g-kg-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 g을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | kg",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.06",
+            "unitId": "kg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-g-kg-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 g",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | kg",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.06",
+            "unitId": "kg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-g-kg-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 g을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | kg",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.12",
+            "unitId": "kg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-g-kg-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 g",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | kg",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0.12",
+            "unitId": "kg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-kg-g-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 kg을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | g",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "g"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-kg-g-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 kg",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | g",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "g"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-kg-g-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 kg을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | g",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "60000",
+            "unitId": "g"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-kg-g-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 kg",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | g",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "60000",
+            "unitId": "g"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-kg-g-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 kg을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | g",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "120000",
+            "unitId": "g"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-kg-g-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 kg",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | g",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "120000",
+            "unitId": "g"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-s-min-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 s을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-s-min-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 s",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-s-min-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 s을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "1",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-s-min-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 s",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "1",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-s-min-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 s을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-s-min-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 s",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "2",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-min-s-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 min을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | s",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-min-s-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 min",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | s",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-min-s-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 min을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | s",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "3600",
+            "unitId": "s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-min-s-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 min",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | s",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "3600",
+            "unitId": "s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-min-s-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 min을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | s",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "7200",
+            "unitId": "s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-min-s-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 min",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | s",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "7200",
+            "unitId": "s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-h-min-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "0 h을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-h-min-0",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 0 h",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "0",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-h-min-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "60 h을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "3600",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-h-min-60",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 60 h",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "3600",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-ko-h-min-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "120 h을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "7200",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "convert-en-h-min-120",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 120 h",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | min",
+          "action": "ANSWER",
+          "typedValue": {
+            "value": "7200",
+            "unitId": "min"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-1m-100cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 1 m | 100 cm | 크기",
+          "action": "COMPARE",
+          "relation": "eq"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-1m-100cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 1 m | 100 cm | magnitude",
+          "action": "COMPARE",
+          "relation": "eq"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-2m-150cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 2 m | 150 cm | 크기",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-2m-150cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 2 m | 150 cm | magnitude",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-1m-200cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 1 m | 200 cm | 크기",
+          "action": "COMPARE",
+          "relation": "lt"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-1m-200cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 1 m | 200 cm | magnitude",
+          "action": "COMPARE",
+          "relation": "lt"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-1kg-1000g",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 1 kg | 1000 g | 크기",
+          "action": "COMPARE",
+          "relation": "eq"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-1kg-1000g",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 1 kg | 1000 g | magnitude",
+          "action": "COMPARE",
+          "relation": "eq"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-120s-1min",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 120 s | 1 min | 크기",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-120s-1min",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 120 s | 1 min | magnitude",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-30s-1min",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 30 s | 1 min | 크기",
+          "action": "COMPARE",
+          "relation": "lt"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-30s-1min",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 30 s | 1 min | magnitude",
+          "action": "COMPARE",
+          "relation": "lt"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-2km-1500m",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 2 km | 1500 m | 크기",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-2km-1500m",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 2 km | 1500 m | magnitude",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-100mm-20cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 100 mm | 20 cm | 크기",
+          "action": "COMPARE",
+          "relation": "lt"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-100mm-20cm",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 100 mm | 20 cm | magnitude",
+          "action": "COMPARE",
+          "relation": "lt"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-0g-0kg",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 0 g | 0 kg | 크기",
+          "action": "COMPARE",
+          "relation": "eq"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-0g-0kg",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 0 g | 0 kg | magnitude",
+          "action": "COMPARE",
+          "relation": "eq"
+        }
+      ]
+    },
+    {
+      "id": "compare-ko-2h-60min",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "어느 것이 더 큰가?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 2 h | 60 min | 크기",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "compare-en-2h-60min",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "Which is larger?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "interaction answer: $request | 2 h | 60 min | magnitude",
+          "action": "COMPARE",
+          "relation": "gt"
+        }
+      ]
+    },
+    {
+      "id": "act-added-1",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 목표 조회",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-added-2",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "show current goal",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-added-3",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "목표를 잠시 중단해줘",
+        "act": "cancel"
+      }
+    },
+    {
+      "id": "act-added-4",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "pause current goal",
+        "act": "cancel"
+      }
+    },
+    {
+      "id": "act-added-5",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "목표를 재개해줘",
+        "act": "continue"
+      }
+    },
+    {
+      "id": "act-added-6",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "resume current goal",
+        "act": "continue"
+      }
+    },
+    {
+      "id": "act-added-7",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 목표 종료",
+        "act": "end-goal"
+      }
+    },
+    {
+      "id": "act-added-8",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "end current goal",
+        "act": "end-goal"
+      }
+    },
+    {
+      "id": "act-added-9",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "다음 단계로 진행해줘",
+        "act": "continue"
+      }
+    },
+    {
+      "id": "act-added-10",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "next step",
+        "act": "continue"
+      }
+    },
+    {
+      "id": "act-added-11",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "현재 작업을 취소해줘",
+        "act": "cancel"
+      }
+    },
+    {
+      "id": "act-added-12",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "cancel current task",
+        "act": "cancel"
+      }
+    },
+    {
+      "id": "act-added-13",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "이 제안은 거절할게",
+        "act": "reject"
+      }
+    },
+    {
+      "id": "act-added-14",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "reject this suggestion",
+        "act": "reject"
+      }
+    },
+    {
+      "id": "act-added-15",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "confirm current interaction",
+        "act": "confirm"
+      }
+    },
+    {
+      "id": "act-added-16",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "summarize the previous answer",
+        "act": "summarize"
+      }
+    },
+    {
+      "id": "act-added-17",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "이전 답변을 다시 검토해줘",
+        "act": "feedback"
+      }
+    },
+    {
+      "id": "act-added-18",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "recheck the previous answer",
+        "act": "feedback"
+      }
+    },
+    {
+      "id": "act-added-19",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "이전 답변을 정정해줘",
+        "act": "correct"
+      }
+    },
+    {
+      "id": "act-added-20",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "suggest a next step",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-added-21",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "다른 방법은 없어?",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-added-22",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "좀 더 쉽게",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-23",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "explain that in simple terms",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-24",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 설명: 전문",
+        "act": "expand"
+      }
+    },
+    {
+      "id": "act-added-25",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 설명: 근거",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-26",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "show the evidence",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-27",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 설명: 기본",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-28",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "Explain the previous answer.",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-29",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "그 근거를 알려줘.",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-30",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "왜 그런 거야?",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-added-31",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "interaction answer: x | m",
+        "act": "clarify"
+      }
+    },
+    {
+      "id": "act-added-32",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 선택: x | 2",
+        "act": "select"
+      }
+    },
+    {
+      "id": "act-added-33",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 선택: 잘못됨",
+        "act": "clarify"
+      }
+    },
+    {
+      "id": "act-added-34",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "I want to learn length conversion",
+        "act": "set-goal"
+      }
+    },
+    {
+      "id": "act-added-35",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "길이 단위 환산을 공부하고 싶어요",
+        "act": "set-goal"
+      }
+    },
+    {
+      "id": "act-added-36",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "대화 목표 종료",
+        "act": "end-goal"
+      }
+    },
+    {
+      "id": "act-added-37",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "문맥 정정: 장소 | 서울",
+        "act": "correct"
+      }
+    },
+    {
+      "id": "reject-0",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | kg",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-1",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | m | s",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-2",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | m | __proto__",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-3",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | m | extra",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-4",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | 기억: x=y",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-5",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | <script>",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-6",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | constructor",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-7",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | prototype",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-8",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | ",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-9",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | foo | m",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "reject-10",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | http://example.com",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
     }
   ]
 }

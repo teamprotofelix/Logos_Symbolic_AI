@@ -26,6 +26,8 @@ for(const c of fixture.cases){
    if(Object.hasOwn(t,'goal'))check((v.goal?.status??null)===t.goal,i+':goal');
    if(Object.hasOwn(t,'completed'))check(v.goal?.completedSteps.length===t.completed,i+':completed');
    if(t.contains)check(r.text.includes(t.contains),i+':text');
+   if(t.typedValue){const v=r.interaction?.verification?.source?.outputs?.at(-1)?.value;check(v?.value===t.typedValue.value&&v?.unitId===t.typedValue.unitId,i+':exact-quantity');}
+   if(t.relation)check(r.interaction?.verification?.source?.outputs?.at(-1)?.value?.relation===t.relation,i+':comparison-relation');
    if(t.containsPrevious)check(!!previous&&r.text.includes(previous.text),i+':preserved');
    if(t.memoryKey)check(e.ctx.memory[t.memoryKey]==='secret',i+':memory-preserved');
    if(Object.hasOwn(t,'memoryPending'))check(!!e.episodes.pendingView()===t.memoryPending,i+':memory-pending');

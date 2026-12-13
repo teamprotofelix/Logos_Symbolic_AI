@@ -13,3 +13,7 @@ An explicit, bounded dialogue-act parser and deterministic interaction policy wr
 
 ## Safety and limits
 Policy identifiers describe deterministic rule selection, not probabilities or a consciousness claim. The trace contains session/turn IDs, actions, states, rule IDs, slots, expiry, and scoped validation status; it does not contain raw input or personal records. Audit status 'bounded-rule' is not a proof of objective truth. The structured result of an existing public module is revalidated before display. The first version provides bounded bilingual grammar and one collaborative workflow, not broad intent recognition, general multi-step task synthesis, unrestricted adaptive NLG, voice, or autonomous external actions. Existing context resolves its own named references and supplies its own proof contract.
+
+## Review hardening
+
+The existing DialogueState reference epoch now invalidates interaction pending state and public replay targets on expiry, reset or storage-driven reference removal. Managed responses are checked by a separate structural transition validator (request binding, goal changes, action/response correspondence and replayed source binding); failed transitions restore the prior goal and withhold the candidate. An exercise answer is checked against a fresh exact calculation, not only the pending expected value. The UI provides request-bound answer controls and preserves the language of explicit choices. The expanded developer-authored fixture distinguishes scenarios, turns and assertions; it is not independent human evaluation.
