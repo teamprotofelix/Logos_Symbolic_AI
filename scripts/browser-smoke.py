@@ -153,6 +153,51 @@ def episodic_gate(page, ctx, origin, label, passed, ask, errors, external):
                 return Storage.prototype.setItem === d.value;
             }""")
         passed('episodes: HTTP quota injection retains exact prior bytes and restores native method')
+
+        question = page.locator('#question')
+        for operation in ('store', 'revise', 'delete', 'import', 'reset'):
+            if operation in ('store', 'reset'):
+                preview('나는 오늘 책을 읽었어.')
+            elif operation == 'import':
+                page.locator('#episodeImport').set_input_files({
+                    'name':'backup.json','mimeType':'application/json','buffer':backup
+                })
+                expect(page.locator('#episodePreview')).to_contain_text('아직 변경되지 않았습니다')
+            else:
+                page.locator('#episodeList button').first.click()
+                if operation == 'revise':
+                    page.get_by_label('사건 원문', exact=True).fill('나는 오늘 책을 읽었어.')
+                page.locator('#episodeRevise' if operation == 'revise' else '#episodeDelete').click()
+            page.evaluate("""key => {
+                navigator.locks.request(key, () => new Promise(resolve => { window.releaseApprovalLock = resolve; }));
+            }""", key)
+            try:
+                page.wait_for_function('typeof window.releaseApprovalLock === "function"')
+                page.locator('#episodeApprove').click()
+                page.wait_for_function("async key => (await navigator.locks.query()).pending.some(lock => lock.name === key)", arg=key)
+                if operation == 'reset':
+                    page.locator('#newChat').click()
+                    lab()
+                else:
+                    hold_chat_dispatch(page)
+                    question.fill('2+3*2')
+                    question.press('Enter')
+                    expect(page.locator('#chatForm')).to_have_attribute('aria-busy', 'true')
+            finally:
+                page.evaluate('() => { window.releaseApprovalLock?.(); delete window.releaseApprovalLock; }')
+            if operation == 'reset':
+                # A subsequent lock acquisition drains the queued approval even after the UI resets.
+                page.evaluate('key => navigator.locks.request(key, () => true)', key)
+                expect(notice).to_contain_text('승인 대기 및 선택 초기화')
+            else:
+                expect(notice).to_contain_text('approval-invalidated')
+            assert page.evaluate('(key) => localStorage.getItem(key)', key) == old_raw, operation
+            if operation != 'reset':
+                release_chat_dispatch(page)
+                expect(page.locator('#chatForm')).to_have_attribute('aria-busy', 'false')
+            lab()
+        passed('episodes: accepted unrelated chat and reset invalidate queued Web Locks writes')
+
         second = ctx.new_page()
         second.set_default_timeout(10000)
         second.on('pageerror', lambda e: errors.append(str(e)))
@@ -1134,12 +1179,10 @@ def recent_chat_gate(page, passed, ask):
     passed('chat: first response after reset, Enter/click and context reference')
 
 
-def chat_recovery_gate(page, passed, ask):
-    page.locator('#newChat').click()
-    # Hold one real scheduled inference callback across reset. A second Enter
-    # goes through the ordinary UI with the existing request still busy.
+def hold_chat_dispatch(page):
     page.evaluate("""() => {
         const schedule = window.setTimeout;
+        window.pendingChatReleased = false;
         window.setTimeout = function(callback, delay, ...args) {
             if (delay === 0 && document.querySelector('#chatForm').getAttribute('aria-busy') === 'true') {
                 window.setTimeout = schedule;
@@ -1152,6 +1195,18 @@ def chat_recovery_gate(page, passed, ask):
             return schedule(callback, delay, ...args);
         };
     }""")
+
+
+def release_chat_dispatch(page):
+    page.evaluate('() => { window.releasePendingChat(); delete window.releasePendingChat; }')
+    page.wait_for_function('window.pendingChatReleased === true')
+
+
+def chat_recovery_gate(page, passed, ask):
+    page.locator('#newChat').click()
+    # Hold one real scheduled inference callback across reset. A second Enter
+    # goes through the ordinary UI with the existing request still busy.
+    hold_chat_dispatch(page)
     question = page.locator('#question')
     question.fill('2+3*2')
     question.press('Enter')
@@ -1164,13 +1219,12 @@ def chat_recovery_gate(page, passed, ask):
     expect(page.locator('#messages .msg.ai')).to_have_count(0)
     page.locator('#newChat').click()
     assert '성립' in ask('고래는 동물인가?')
-    page.evaluate('() => { window.releasePendingChat(); delete window.releasePendingChat; }')
-    page.wait_for_function('window.pendingChatReleased === true')
+    release_chat_dispatch(page)
     expect(page.locator('#messages .msg.user')).to_have_count(1)
     expect(page.locator('#messages .msg.ai')).to_have_count(1)
     passed('chat: busy keeps draft, blocks duplicate Enter, and rejects callbacks from a previous conversation')
 
-    # Inject one local environment error at the start of the real inference path.
+    # Inject one local environment error during input-time metadata capture.
     page.evaluate("""() => {
         const original = Intl.DateTimeFormat.prototype.resolvedOptions;
         Intl.DateTimeFormat.prototype.resolvedOptions = function() {
@@ -1188,6 +1242,46 @@ def chat_recovery_gate(page, passed, ask):
     expect(question).to_have_value('2+3*2')
     assert '8' in ask('2+3*2')
     passed('chat: error restores input and following submission recovers')
+
+
+def chat_episode_anchor_gate(page, passed, ask):
+    page.locator('#newChat').click()
+    page.evaluate("""() => {
+        const originalDate = Date;
+        const originalOptions = Intl.DateTimeFormat.prototype.resolvedOptions;
+        const instant = new originalDate('2026-12-09T14:59:59.999Z').getTime();
+        window.afterEpisodeInput = false;
+        window.Date = new Proxy(originalDate, {
+            construct: (target, args, newTarget) => Reflect.construct(
+                target, args.length ? args : [instant + (window.afterEpisodeInput ? 2 : 0)], newTarget)
+        });
+        Intl.DateTimeFormat.prototype.resolvedOptions = function() {
+            return {...originalOptions.call(this), timeZone:window.afterEpisodeInput ? 'UTC' : 'Asia/Seoul'};
+        };
+        window.restoreEpisodeClock = () => {
+            window.Date = originalDate;
+            Intl.DateTimeFormat.prototype.resolvedOptions = originalOptions;
+        };
+    }""")
+    try:
+        hold_chat_dispatch(page)
+        question = page.locator('#question')
+        question.fill('사건 기억: 나는 어제 도서관에서 책을 읽었어.')
+        question.press('Enter')
+        expect(page.locator('#messages .msg.ai')).to_have_count(0)
+        page.evaluate('() => { window.afterEpisodeInput = true; }')
+        release_chat_dispatch(page)
+        reply = page.locator('#messages .msg.ai .bubble').last
+        expect(reply).to_contain_text('어제 → 2026-12-08 (Asia/Seoul)')
+        expect(reply).to_contain_text('2026-12-09T14:59:59.999Z')
+        request_id = re.search(r'기억 승인: ([\w-]+)', reply.inner_text()).group(1)
+        assert '승인을 취소했습니다' in ask('기억 취소: '+request_id)
+        new_preview = ask('사건 기억: 나는 오늘 도서관에서 책을 읽었어.')
+        request_id = re.search(r'기억 승인: ([\w-]+)', new_preview).group(1)
+        assert 'store 완료' in ask('기억 승인: '+request_id)
+    finally:
+        page.evaluate('() => { window.restoreEpisodeClock(); delete window.restoreEpisodeClock; delete window.afterEpisodeInput; }')
+    passed('chat: input instant and time zone survive deferred dispatch; explicit cancel and approval work')
 
 
 def chat_rendering_gate(page, passed, ask, webgl):
@@ -1455,6 +1549,7 @@ def main():
                     assert '8' in ask('2+3*2')
                     recent_chat_gate(page, passed, ask)
                     chat_recovery_gate(page, passed, ask)
+                    chat_episode_anchor_gate(page, passed, ask)
                     catalog_chat_gate(page, passed, ask)
                     chat_rendering_gate(page, passed, ask, case['webgl'])
                     page.screenshot(

@@ -106,32 +106,40 @@ function submit(raw, fromForm = false) {
  const mark = timeChat ? stage => performance.mark(`logos-chat:${ticket}:${stage}`) : undefined;
  mark?.('accepted');
  setChatBusy(true);
- if (fromForm || !question.value.trim()) question.value = '';
- setState('thinking', 'PROCESSING · 규칙 선택');
-
- // Defer inference to let the input event finish and keep reset able to cancel queued work.
- chatTimer = setTimeout(() => finishChat(input, active, ticket, mark), 0);
-
- appendMessage('user', input, null, ticket);
- messages.scrollTop = messages.scrollHeight;
- chat.push({role:'user', text:input});
+ try {
+  // A pending write can acquire its lock before deferred inference runs.
+  const invalidatesApproval = !/^기억\s*(?:승인|취소)\s*[:：]/u.test(input);
+  if (invalidatesApproval) active.episodes.invalidate();
+  const receivedAt = new Date();
+  if (fromForm || !question.value.trim()) question.value = '';
+  appendMessage('user', input, null, ticket);
+  messages.scrollTop = messages.scrollHeight;
+  chat.push({role:'user', text:input});
+  if (invalidatesApproval) memoryUi?.render();
+  const metadata = {
+   referenceInstant:receivedAt.toISOString(),
+   timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+   mark
+  };
+  setState('thinking', 'PROCESSING · 규칙 선택');
+  // Defer inference to let the input event finish and keep reset able to cancel queued work.
+  chatTimer = setTimeout(() => finishChat(input, active, ticket, metadata), 0);
+ } catch {
+  try {
+   recoverChat(input, ticket, mark, false);
+  } finally {
+   completeChat(mark);
+  }
+ }
 }
 
-async function finishChat(input, active, ticket, mark) {
+async function finishChat(input, active, ticket, metadata) {
  if (ticket !== generation) return;
+ const {mark} = metadata;
  const current = () => ticket === generation;
  let rendered = false;
  try {
   mark?.('start');
-  const metadata = {
-   referenceInstant:new Date().toISOString(),
-   timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-   mark
-  };
-  if (!/^기억\s*(?:승인|취소)\s*[:：]/u.test(input)) {
-   active.episodes.invalidate();
-   memoryUi?.render();
-  }
   const before = JSON.stringify(active.ctx.memory);
   const r = await active.respondAsync(input, metadata);
   mark?.('engine-end');
@@ -174,27 +182,32 @@ async function finishChat(input, active, ticket, mark) {
   setState(r.unknown ? 'unknown' : 'speaking', r.unknown ? 'KNOWLEDGE GAP · 학습 필요' : 'RESPONSE READY · 응답 완료');
   stateTimer = setTimeout(() => setState('idle', 'STANDBY · 입력 대기'), 2300);
  } catch {
-  if (!current()) return;
-  mark?.('error');
-  if (!rendered) {
-   const text = '응답을 완료하지 못했습니다. 질문을 다시 보내 주세요.';
-   appendMessage('ai', text, {confidence:'unknown'}, ticket);
-   chat.push({role:'assistant', text, confidence:'unknown'});
-   // Keep any newer draft the user typed while the conversation was busy.
-   if (!question.value) question.value = input;
-  } else {
-   toast('응답의 상세 화면을 갱신하지 못했습니다.');
-  }
-  setState('idle', 'STANDBY · 입력 대기');
+  if (current()) recoverChat(input, ticket, mark, rendered);
  } finally {
-  if (current()) {
-   mark?.('dom-end');
-   messages.scrollTop = messages.scrollHeight;
-   setChatBusy(false);
-   if (document.activeElement === sendButton || document.activeElement === document.body) {
-    question.focus({preventScroll:true});
-   }
-  }
+  if (current()) completeChat(mark);
+ }
+}
+
+function recoverChat(input, ticket, mark, rendered) {
+ mark?.('error');
+ if (!rendered) {
+  const text = '응답을 완료하지 못했습니다. 질문을 다시 보내 주세요.';
+  appendMessage('ai', text, {confidence:'unknown'}, ticket);
+  chat.push({role:'assistant', text, confidence:'unknown'});
+  // Keep any newer draft the user typed while the conversation was busy.
+  if (!question.value) question.value = input;
+ } else {
+  toast('응답의 상세 화면을 갱신하지 못했습니다.');
+ }
+ setState('idle', 'STANDBY · 입력 대기');
+}
+
+function completeChat(mark) {
+ setChatBusy(false);
+ mark?.('dom-end');
+ messages.scrollTop = messages.scrollHeight;
+ if (document.activeElement === sendButton || document.activeElement === document.body) {
+  question.focus({preventScroll:true});
  }
 }
 
