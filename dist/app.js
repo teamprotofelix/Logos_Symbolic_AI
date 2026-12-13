@@ -4975,7 +4975,7 @@ function createKnowledgeCatalog(raw=bundledKnowledgePacks,{enabled=null,asOf=new
   return {...r,sources:[...ids].sort().map(id=>cards.get(id)).filter(Boolean)};
  }
  function related(id){const ids=new Set(),q={contextId:'pack',scope:'default'};for(const pred of ['is_a','instance_of']){for(const p of reasoningOutgoing(graph.snapshot,q,id,pred,'positive'))ids.add(p.typedArguments[1]);for(const p of reasoningIncoming(graph.snapshot,q,id,pred,'positive'))ids.add(p.typedArguments[0]);}return [...ids].sort().map(i=>entries.get(i));}
- const catalog=Object.freeze({asOf,packFingerprint:check.fingerprint,packInfo:deepFreezeReasoning(packs.map(p=>({id:p.id,version:p.version,category:p.category,enabled:selected.has(p.id),total:p.entries.length,active:p.entries.filter(e=>entries.has(e.id)).length}))),list,snapshot:graph.snapshot,resolve,search,reason,related,get:id=>entries.get(id)||null});
+ const catalog=Object.freeze({asOf,queryTime:at,sourceCard:id=>cards.get(id)??null,packFingerprint:check.fingerprint,packInfo:deepFreezeReasoning(packs.map(p=>({id:p.id,version:p.version,category:p.category,enabled:selected.has(p.id),total:p.entries.length,active:p.entries.filter(e=>entries.has(e.id)).length}))),list,snapshot:graph.snapshot,resolve,search,reason,related,get:id=>entries.get(id)||null});
  if(cacheKey!==null){bundledCatalogCache.set(cacheKey,catalog);while(bundledCatalogCache.size>catalogCacheLimit)bundledCatalogCache.delete(bundledCatalogCache.keys().next().value);}
  return catalog;
 }
@@ -5365,7 +5365,7 @@ const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
 const release='0.3.3';
 const modules=[
- {id:'multilingual',name:'Cross-lingual semantic interface',description:'공통 개념 ID · 제한된 영어 문법 · 기존 증명 및 수량 검증',version:'1.0.0',source:'src/multilingual/semantic-interface.js'},
+ {id:'multilingual',name:'Cross-lingual semantic interface',description:'공통 개념 ID · 제한된 영어 문법 · 기존 증명 및 수량 검증',version:'1.0.2',source:'src/multilingual/semantic-interface.js'},
  {id:'performance',name:'Scalability & performance',description:'격리 합성 그래프·역색인·범위 캐시·취소 가능 질의 배치',version:'1.0.0',source:'src/performance/runner.js'},
  {id:'experiment',name:'Planning, simulation & experiment',description:'선언형 모형·단위 검증·결정론적 계산·사용자 관찰 격리',version:'1.0.0',source:'src/experiment/simulation.js'},
  {id:'creativity',name:'Hypothesis & concept composition',description:'공개 타입 분류 유추·가설 재검증 및 검토 전용',version:'1.0.0',source:'src/creativity/hypotheses.js'},
@@ -6393,7 +6393,7 @@ const {canonicalReasoning, reasoningFingerprint, deepFreezeReasoning} = __module
 
 
 
-const languageVersion='1.0.1';
+const languageVersion='1.0.2';
 const publicWords={
  whale:['whale','whales'],dolphin:['dolphin','dolphins'],human:['human','humans','person','people'],cat:['cat','cats'],dog:['dog','dogs'],mammal:['mammal','mammals'],vertebrate:['vertebrate','vertebrates'],sparrow:['sparrow','sparrows'],penguin:['penguin','penguins'],bird:['bird','birds'],shark:['shark','sharks'],fish:['fish','fishes'],animal:['animal','animals'],life:['living thing','living things','life'],rose:['rose','roses'],plant:['plant','plants'],square:['square','squares'],rectangle:['rectangle','rectangles'],quadrilateral:['quadrilateral','quadrilaterals'],polygon:['polygon','polygons']
 };
@@ -6446,14 +6446,17 @@ function held(frame,diagnostic,candidates=[]){return {...frame,status:'withheld'
 function classification(frame,a,b,polarity,routeRequired=false,intent='classification'){
  if(a.domain!==b.domain||b.kind!=='class'||!['class','individual'].includes(a.kind))return held(frame,'scope-or-type-mismatch');
  const predicateId=a.kind==='individual'?'instance_of':'is_a',contextId=a.domain==='pack'?'pack':'public';
- const canonical=core(intent,{predicateId,typedArguments:[a.id,b.id],polarity,modality:'assertion-query',contextId,scope:'default',at:null});
+ // Public facts are timeless; active pack facts are evaluated at the exact
+ // immutable catalog query time, not a guessed local clock or proof field.
+ const at=contextId==='pack'?currentKnowledgeCatalog().queryTime:null;
+ const canonical=core(intent,{predicateId,typedArguments:[a.id,b.id],polarity,modality:'assertion-query',contextId,scope:'default',at});
  const prefix=contextId==='pack'?'지식 논리: ':'논리 질의: ';
  return resolved(frame,canonical,prefix+a.id+' | '+(polarity==='negative'?'not ':'')+predicateId+' | '+b.id,routeRequired);
 }
 function definition(frame,term,routeRequired=false){
  const rows=lookup(term,'definition');
  if(rows.length!==1)return held(frame,rows.length?'ambiguous-alias':'unknown-concept',rows.map(r=>r.id));
- const a=rows[0],canonical=core('definition',{typedArguments:[a.id],contextId:a.domain,scope:'default',at:null});
+ const a=rows[0],canonical=core('definition',{typedArguments:[a.id],contextId:a.domain,scope:'default',at:a.domain==='pack'?currentKnowledgeCatalog().queryTime:null});
  return resolved(frame,canonical,a.domain==='pack'?'지식팩: '+a.id:a.ko,routeRequired);
 }
 function articleOK(article,term){
@@ -6551,6 +6554,8 @@ function korean(frame,s,prior){
 function follow(frame,prior,intent,term=null){
  if(!prior||prior.lexiconDigest!==dictionary().digest||!prior.canonical)return held(frame,'stale-language-context');
  const c=prior.canonical;
+ // A new UTC day is a different pack query, even if snapshot IDs coincide.
+ if(c.contextId==='pack'&&c.at!==currentKnowledgeCatalog().queryTime)return held(frame,'stale-language-context');
  if(intent==='explanation')return resolved(frame,core('explanation',{referencedMeaning:c}), '근거는?',true);
  if(intent==='related'&&c.intent==='definition')return resolved(frame,core('related',{typedArguments:c.typedArguments,contextId:c.contextId,scope:c.scope,at:c.at}), '더 알려줘',true);
  if(intent==='followup'&&['classification','supertype'].includes(c.intent)){
@@ -6611,7 +6616,8 @@ function matchesProof(c,r){
   const rr=proofResult(r),p=rr?.proof,q=p?.query;
   if(!classificationIntent(c)||!rr||!q||!rr.proofVerified||!p.complete||rr.status!==p.status||!['supported','refuted','unknown','conflict'].includes(rr.status)||r.metaAudit?.action==='withhold')return false;
   if(c.contextId==='public'&&(!r.reasoning||r.packEvidence)||c.contextId==='pack'&&(!r.packEvidence?.proof||r.reasoning))return false;
-  if(!['public','pack'].includes(c.contextId)||!['positive','negative'].includes(c.polarity)||c.scope!=='default'||c.at!==null)return false;
+  if(!['public','pack'].includes(c.contextId)||!['positive','negative'].includes(c.polarity)||c.scope!=='default')return false;
+  if(c.contextId==='public'?c.at!==null:!Number.isSafeInteger(c.at)||c.at!==currentKnowledgeCatalog().queryTime)return false;
   if(!same(q,{predicateId:c.predicateId,typedArguments:c.typedArguments,polarity:c.polarity,contextId:c.contextId,scope:c.scope,at:c.at}))return false;
   // A genuine open-world or conflict result is allowed, but never a certain
   // disposition with an unknown/conflicted judgment.
@@ -6619,14 +6625,24 @@ function matchesProof(c,r){
   return true;
  }catch{return false;}
 }
+function packMetadataMatches(c,r,catalog=currentKnowledgeCatalog()){
+ const e=r?.packEvidence;
+ return c?.contextId==='pack'&&c.at===catalog.queryTime&&!!e&&e.asOf===catalog.asOf&&e.snapshotId===catalog.snapshot.snapshotId&&e.packFingerprint===catalog.packFingerprint;
+}
+function verifiedPackSources(r,catalog){
+ const rr=proofResult(r),p=rr?.proof;
+ if(!p)return false;
+ const ids=proofLines(r).evidence,expected=ids.map(id=>catalog.sourceCard(id));
+ return expected.every(Boolean)&&same(r.packEvidence.sources,expected)&&same(rr.sources,expected);
+}
 function verifyProofBinding(c,r){
  if(!matchesProof(c,r))return false;
  try{
   const rr=proofResult(r),p=rr.proof;
   let snapshot=publicReasoningSnapshot;
   if(c.contextId==='pack'){
-   const catalog=currentKnowledgeCatalog(),e=r.packEvidence;
-   if(e.asOf!==catalog.asOf||e.snapshotId!==catalog.snapshot.snapshotId||e.packFingerprint!==catalog.packFingerprint)return false;
+   const catalog=currentKnowledgeCatalog();
+   if(!packMetadataMatches(c,r,catalog)||!verifiedPackSources(r,catalog))return false;
    snapshot=catalog.snapshot;
   }
   // Reuse the existing independent bounded verifier, not a self-reported flag.
@@ -6643,6 +6659,7 @@ function statusOf(c,r){
  return ['supported','refuted'].includes(rr.status)?rr.status:'unknown';
 }
 const statusText={supported:'Registered evidence supports this claim.',refuted:'Registered evidence refutes this claim.',conflict:'The available evidence is conflicting; no conclusion is asserted.',unknown:'The available evidence is insufficient to determine this claim.'};
+const timeLine=c=>c.contextId==='pack'?'\nAs of UTC: '+new Date(c.at).toISOString().slice(0,10)+'.':'';
 const claim=c=>'Claim: "'+label(c.typedArguments[0])+'" is '+(c.polarity==='negative'?'not ':'')+'classified as "'+label(c.typedArguments[1])+'".';
 function proofLines(r){const sig=proofSignature(r),sides=[sig?.positive,sig?.negative].filter(Boolean);return {premises:[...new Set(sides.flatMap(s=>[...(s.premiseIds??[]),...(s.conflictPremiseIds??[])]))].sort(),evidence:[...new Set(sides.flatMap(s=>[...(s.evidenceIds??[]),...(s.conflictEvidenceIds??[])]))].sort()};}
 function supertypeDetail(c,r){
@@ -6701,14 +6718,14 @@ function renderEnglish(frame,r){
  if(classificationIntent(c)){
   if(!matchesProof(c,r))return notVerified;
   const status=statusOf(c,r),p=proofLines(r);
-  return statusText[status]+'\n'+claim(c)+'\nContext: '+c.contextId+'; scope: '+c.scope+'.\nPremises: '+(p.premises.join(', ')||'none')+'\nEvidence IDs: '+(p.evidence.join(', ')||'none')+supertypeLine(c,r);
+  return statusText[status]+'\n'+claim(c)+'\nContext: '+c.contextId+'; scope: '+c.scope+'.'+timeLine(c)+'\nPremises: '+(p.premises.join(', ')||'none')+'\nEvidence IDs: '+(p.evidence.join(', ')||'none')+supertypeLine(c,r);
  }
  if(['arithmetic','conversion','comparison'].includes(c.intent)){
   const v=quantityOutput(c,r);if(!v)return notVerified;
   if(c.intent==='comparison')return 'Comparison: '+v.left.value+' '+v.left.unitId+' '+({gt:'>',lt:'<',eq:'='}[v.relation])+' '+v.right.value+' '+v.right.unitId+'.\nExact rational comparison.';
   return 'Result: '+v.value+(v.unitId==='1'?'':' '+v.unitId)+'.\nExact rational calculation.';
  }
- if(c.intent==='definition'&&r.topic===c.typedArguments[0]&&!r.unknown){
+ if(c.intent==='definition'&&definitionBinding(c,r)){
   const id=r.topic,g=englishGlosses[id];
   return 'Registered concept: '+label(id)+' ('+id+').\n'+(g?'Developer-authored English gloss: '+g:'A reviewed English definition is not available.')+'\nOriginal registered description and source:\n'+r.text;
  }
@@ -6730,11 +6747,11 @@ function validateRealization(frame,r,text){
   const suffix=supertypeLine(c,r);
   if(suffix&&!text.endsWith(suffix))return fail();
   const main=suffix?text.slice(0,-suffix.length):text;
-  const m=/^([^\n]+)\nClaim: "([^"\n]+)" is (not )?classified as "([^"\n]+)"\.\nContext: (public|pack); scope: (default)\.\nPremises: ([^\n]+)\nEvidence IDs: ([^\n]+)$/.exec(main);
+  const m=/^([^\n]+)\nClaim: "([^"\n]+)" is (not )?classified as "([^"\n]+)"\.\nContext: (public|pack); scope: (default)\.(?:\nAs of UTC: (\d{4}-\d{2}-\d{2})\.)?\nPremises: ([^\n]+)\nEvidence IDs: ([^\n]+)$/.exec(main);
   if(!m)return fail();
   const a=lookup(m[2],'classification').filter(x=>x.domain===(c.contextId==='pack'?'pack':'public')),b=lookup(m[4],'classification').filter(x=>x.domain===(c.contextId==='pack'?'pack':'public'));
   const status=Object.keys(statusText).find(k=>statusText[k]===m[1]),p=proofLines(r),ids=x=>x==='none'?[]:x.split(', ');
-  if(a.length!==1||b.length!==1||a[0].id!==c.typedArguments[0]||b[0].id!==c.typedArguments[1]||(m[3]?'negative':'positive')!==c.polarity||m[5]!==c.contextId||m[6]!==c.scope||status!==statusOf(c,r)||canonicalReasoning(ids(m[7]))!==canonicalReasoning(p.premises)||canonicalReasoning(ids(m[8]))!==canonicalReasoning(p.evidence))return fail();
+  if(a.length!==1||b.length!==1||a[0].id!==c.typedArguments[0]||b[0].id!==c.typedArguments[1]||(m[3]?'negative':'positive')!==c.polarity||m[5]!==c.contextId||m[6]!==c.scope||m[7]!== (c.contextId==='pack'?new Date(c.at).toISOString().slice(0,10):undefined)||status!==statusOf(c,r)||canonicalReasoning(ids(m[8]))!==canonicalReasoning(p.premises)||canonicalReasoning(ids(m[9]))!==canonicalReasoning(p.evidence))return fail();
   return {ok:true,status:'verified-structure',diagnostic:null};
  }
  if(['arithmetic','conversion','comparison'].includes(c.intent)){
@@ -6745,7 +6762,7 @@ function validateRealization(frame,r,text){
  }
  if(c.intent==='definition'){
   const id=c.typedArguments[0],prefix='Registered concept: '+label(id)+' ('+id+').\n',separator='\nOriginal registered description and source:\n';
-  if(r.topic!==id||r.unknown||!text.startsWith(prefix)||!text.endsWith(separator+r.text))return fail();
+  if(!definitionBinding(c,r)||!text.startsWith(prefix)||!text.endsWith(separator+r.text))return fail();
   const gloss=text.slice(prefix.length,text.length-separator.length-r.text.length);
   if(gloss!==(englishGlosses[id]?'Developer-authored English gloss: '+englishGlosses[id]:'A reviewed English definition is not available.'))return fail();
   return {ok:true,status:'source-retained-not-independent',diagnostic:'gloss-not-independently-verified'};
@@ -6753,8 +6770,18 @@ function validateRealization(frame,r,text){
  if(['related','explanation'].includes(c.intent)&&contextBinding(c,r)&&(!classificationIntent(c.referencedMeaning)||verifyProofBinding(c.referencedMeaning,r))&&text==='Registered result details (original language retained):\n'+r.text)return {ok:true,status:'source-retained-not-independent',diagnostic:null};
  return fail();
 }
+function definitionBinding(c,r){
+ try{
+  if(r.topic!==c.typedArguments[0]||r.unknown||r.metaAudit?.action==='withhold')return false;
+  if(c.contextId!=='pack')return c.contextId==='archive'&&!r.packEvidence;
+  const catalog=currentKnowledgeCatalog(),entry=catalog.get(c.typedArguments[0]);
+  return packMetadataMatches(c,r,catalog)&&!!entry&&r.packEvidence.proof===null&&same(r.packEvidence.sources,[entry.source]);
+ }catch{return false;}
+}
 function contextBinding(c,r){
  if(r.metaAudit?.action==='withhold'||r.unknown)return false;
+ const target=c.intent==='explanation'?c.referencedMeaning:c;
+ if(target?.contextId==='pack'&&!packMetadataMatches(target,r))return false;
  if(c.intent==='related')return ['knowledge.related','knowledge.pack.related'].includes(r.rule)&&r.topic===c.typedArguments[0];
  if(c.intent==='explanation')return r.rule==='dialogue.explain'&&(!classificationIntent(c.referencedMeaning)||matchesProof(c.referencedMeaning,r));
  return false;
@@ -6763,7 +6790,7 @@ function contextMeaning(frame,r,previous=null){
  if(frame.status!=='resolved'||r.unknown||r.metaAudit?.action==='withhold')return null;
  const c=frame.canonical;
  if(classificationIntent(c)&&matchesProof(c,r)&&statusOf(c,r)==='supported')return frame;
- if(c.intent==='definition'&&r.topic===c.typedArguments[0])return frame;
+ if(c.intent==='definition'&&definitionBinding(c,r))return frame;
  if(['explanation','related'].includes(c.intent)&&contextBinding(c,r))return previous;
  return null;
 }
@@ -6788,7 +6815,7 @@ function languageResponse(frame,r,preference='auto'){
   }else{
    if(classificationIntent(c)&&!verifyProofBinding(c,r)||classificationIntent(c.referencedMeaning)&&!verifyProofBinding(c.referencedMeaning,r))return rejectedBinding(frame,outputLanguage,'proof-query-mismatch');
    if(['arithmetic','conversion','comparison'].includes(c.intent)&&!quantityOutput(c,r))return rejectedBinding(frame,outputLanguage,'quantity-binding-mismatch');
-   if(c.intent==='definition'&&(r.topic!==c.typedArguments[0]||r.unknown))return rejectedBinding(frame,outputLanguage,'definition-binding-mismatch');
+   if(c.intent==='definition'&&!definitionBinding(c,r))return rejectedBinding(frame,outputLanguage,'definition-binding-mismatch');
    if(['related','explanation'].includes(c.intent)&&!contextBinding(c,r))return rejectedBinding(frame,outputLanguage,'stale-language-context');
    if(c.intent==='supertype'){const detail=supertypeDetail(c,r);text+='\n'+(detail?'검증된 경로의 첫 분류: '+(dictionary().byId.get(detail)?.ko??detail)+'.':'더 구체적인 분류를 검증하지 못했습니다.');}
    if(classificationIntent(c))validation={ok:true,status:'verified-binding-original-output',diagnostic:null};
@@ -8442,7 +8469,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 
 multilingualUi=initMultilingualLab($('multilingual'));
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":371};
+const buildMetrics={"testCount":373};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));

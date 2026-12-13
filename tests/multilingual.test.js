@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Engine} from '../src/core/engine.js';
 import {analyzeLanguage,detectLanguage,sameMeaning,proofSignature,lexiconStats,renderEnglish,validateRealization,languageResponse} from '../src/multilingual/semantic-interface.js';
 import {evaluateMultilingual} from '../scripts/benchmark-multilingual.mjs';
+import {currentKnowledgeCatalog,createKnowledgeCatalog,bundledKnowledgePacks,clearKnowledgeCatalogCache} from '../src/knowledge/catalog.js';
 test('multilingual: exact registered concept IDs and bounded language detection',()=>{
  const a=analyzeLanguage('고래는 동물인가?'),b=analyzeLanguage('Are whales animals?');
  assert.equal(sameMeaning(a,b),true);assert.deepEqual(a.canonical.typedArguments,['class.whale','class.animal']);
@@ -99,4 +100,74 @@ test('multilingual P1: output withholding invalidates stale references; same mea
  assert.equal(e.respond('What about dolphins?').unknown,true);
  e.respond('Is a whale an animal?');assert.match(e.respond('그 근거를 알려줘.').text,/고래/);
  e.respond('Is a whale a fish?');assert.equal(e.respond('What about dolphins?').unknown,true);
+});
+
+test('multilingual P1: all pack paths use the exact catalog UTC query time, with source cards and both output languages',()=>{
+ const catalog=currentKnowledgeCatalog(),stamp=Date.parse(catalog.asOf+'T00:00:00Z');
+ assert.equal(catalog.queryTime,stamp);
+ for(const [ko,en,status] of [
+  ['지식 논리: 이진 탐색 | is_a | 탐색 알고리즘','Is a binary search a search algorithm?','supported'],
+  ['지식 논리: 이진 탐색 | not is_a | 탐색 알고리즘','Is binary search not a search algorithm?','refuted'],
+  ['지식 논리: 스택 | is_a | 이진 트리','Are stacks binary trees?','unknown'],
+  ['지식 논리: 지구 | instance_of | 지구형 행성','Is Earth a terrestrial planet?','supported'],
+  ['지식 논리: 미터 | instance_of | SI 기본 단위','Is a meter an SI base unit?','supported']
+ ]){
+  const a=analyzeLanguage(ko),b=analyzeLanguage(en);
+  assert.equal(a.canonical.at,stamp);assert.equal(b.canonical.at,stamp);assert.equal(sameMeaning(a,b),true);
+  const r=new Engine().respond(ko),v=new Engine().respond(en),k=new Engine().respond(en,{outputLanguage:'ko'});
+  for(const candidate of [r,v,k]){
+   assert.equal(candidate.packEvidence.proof.status,status);assert.equal(candidate.packEvidence.proof.proof.query.at,stamp);
+   assert.deepEqual(candidate.packEvidence.sources,candidate.packEvidence.proof.sources);
+   assert.deepEqual(proofSignature(r),proofSignature(candidate));
+   for(const card of candidate.packEvidence.sources)assert.deepEqual(card,catalog.sourceCard(card.id));
+  }
+  assert.equal(v.language.validation.ok,true);assert.equal(k.language.validation.ok,true);assert.ok(v.text.includes('As of UTC: '+catalog.asOf+'.'));
+  assert.equal(v.unknown===true,status==='unknown');
+ }
+ assert.equal(analyzeLanguage('Is a whale an animal?').canonical.at,null);
+ const f=analyzeLanguage('What is a binary search?'),definition=new Engine().respond(f.route);
+ assert.equal(f.canonical.at,stamp);assert.equal(languageResponse(f,definition,'en').language.validation.ok,true);
+});
+test('multilingual P1: different day, time, source card, fingerprint and stale context cannot be certified',()=>{
+ const NativeDate=globalThis.Date;
+ let utc=NativeDate.parse('2026-12-09T23:59:59Z');
+ globalThis.Date=new Proxy(NativeDate,{construct:(target,args,newTarget)=>Reflect.construct(target,args.length?args:[utc],newTarget),apply:()=>new NativeDate(utc).toString(),get:(target,key,receiver)=>key==='now'?()=>utc:Reflect.get(target,key,receiver)});
+ try{
+  clearKnowledgeCatalogCache();
+  const f=analyzeLanguage('Is a binary search a search algorithm?'),raw=new Engine().respond(f.route),text=renderEnglish(f,raw);
+  assert.equal(f.canonical.at,NativeDate.parse('2026-12-09T00:00:00Z'));assert.equal(validateRealization(f,raw,text).ok,true);
+  const clone=x=>JSON.parse(JSON.stringify(x)),bad=[];
+  for(const value of [null,f.canonical.at-86400000,f.canonical.at+3600000,f.canonical.at+86400000]){
+   const x=clone(raw);x.packEvidence.proof.proof.query.at=value;bad.push(x);
+  }
+  for(const field of ['asOf','snapshotId','packFingerprint']){
+   const x=clone(raw);x.packEvidence[field]='forged';bad.push(x);
+  }
+  for(const location of ['outer','inner']){
+   const x=clone(raw),cards=location==='outer'?x.packEvidence.sources:x.packEvidence.proof.sources;cards[0].url='https://example.invalid/forged';bad.push(x);
+   const missing=clone(raw);(location==='outer'?missing.packEvidence.sources:missing.packEvidence.proof.sources).pop();bad.push(missing);
+  }
+  for(const x of bad){
+   assert.equal(validateRealization(f,x,text).ok,false);
+   for(const lang of ['ko','en']){
+    const v=languageResponse(f,x,lang);assert.equal(v.unknown,true);assert.equal(v.confidence,'unknown');assert.equal(v.packEvidence,undefined);assert.equal(v.metaAudit.action,'withhold');
+   }
+  }
+  assert.equal(validateRealization(f,raw,text.replace('2026-12-09','2026-12-08')).ok,false);
+  const e=new Engine({}, {clock:()=>new NativeDate('2026-12-09T23:59:59Z')});
+  assert.equal(e.respond('Is a binary search a search algorithm?').confidence,'derived');
+  const oldCatalog=currentKnowledgeCatalog(),tomorrow=createKnowledgeCatalog(bundledKnowledgePacks,{asOf:'2026-12-10'});
+  utc+=2000;
+  const next=analyzeLanguage('Is a binary search a search algorithm?');
+  assert.equal(next.canonical.at,tomorrow.queryTime);assert.notEqual(next.canonical.at,f.canonical.at);assert.equal(sameMeaning(f,next),false);
+  assert.equal(currentKnowledgeCatalog().snapshot.snapshotId,tomorrow.snapshot.snapshotId);
+  assert.equal(validateRealization(f,raw,text).ok,false);
+  assert.equal(languageResponse(next,raw,'en').unknown,true);
+  assert.equal(analyzeLanguage('Why?',f).diagnostic,'stale-language-context');
+  assert.equal(e.respond('Why?').language.diagnostic,'stale-language-context');
+  const fresh=new Engine().respond(next.route);assert.equal(languageResponse(next,fresh,'en').confidence,'derived');
+  assert.equal(oldCatalog.queryTime+86400000,tomorrow.queryTime);
+  utc=NativeDate.parse('2026-12-08T12:00:00Z');
+  const inactive=new Engine().respond('Is a binary search a search algorithm?');assert.equal(inactive.unknown,true);assert.equal(inactive.confidence,'unknown');
+ }finally{globalThis.Date=NativeDate;clearKnowledgeCatalogCache();}
 });

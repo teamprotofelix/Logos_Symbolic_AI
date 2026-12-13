@@ -4,6 +4,7 @@ import {performance} from 'node:perf_hooks';
 import {Engine} from '../src/core/engine.js';
 import {analyzeLanguage,sameMeaning,proofSignature,lexiconStats} from '../src/multilingual/semantic-interface.js';
 import {canonicalReasoning} from '../src/reasoning/schema.js';
+import {currentKnowledgeCatalog} from '../src/knowledge/catalog.js';
 export function evaluateMultilingual(){
  const bytes=readFileSync(new URL('../benchmarks/fixtures/multilingual-v033.json',import.meta.url));
  const fixture=JSON.parse(bytes),rows=[],latencies={ko:[],en:[]};
@@ -14,6 +15,11 @@ export function evaluateMultilingual(){
   if(x.intent==='classification')ok&&=a.canonical.polarity===x.polarity&&a.canonical.predicateId===x.predicateId&&pa?.verified===true&&pb?.verified===true&&pa.status===x.status&&pb.status===x.status&&canonicalReasoning(pa)===canonicalReasoning(pb)&&(['unknown','conflict'].includes(x.status)?ra.unknown===true&&rb.unknown===true:ra.confidence==='derived'&&rb.confidence==='derived'&&!ra.unknown&&!rb.unknown);
   else if(x.intent==='definition')ok&&=ra.topic===x.args[0]&&rb.topic===x.args[0]&&!rb.unknown;
   else {const va=ra.queryPlan?.stepResults.find(s=>s.stepId==='answer')?.typedValue,vb=rb.queryPlan?.stepResults.find(s=>s.stepId==='answer')?.typedValue;ok&&=!!va&&!!vb&&canonicalReasoning(va)===canonicalReasoning(vb)&&(x.intent==='comparison'?vb.relation===x.value:vb.value===x.value&&vb.unitId===x.unit)&&ra.queryPlan.verified&&rb.queryPlan.verified;}
+  if(x.intent==='classification'){
+   const expectedAt=a.canonical?.contextId==='pack'?currentKnowledgeCatalog().queryTime:null;
+   ok&&=a.canonical?.at===expectedAt&&b.canonical?.at===expectedAt&&pa?.query.at===expectedAt&&pb?.query.at===expectedAt;
+   if(expectedAt!==null)ok&&=ra.packEvidence?.asOf===currentKnowledgeCatalog().asOf&&rb.packEvidence?.asOf===currentKnowledgeCatalog().asOf;
+  }
   ok&&=rb.language?.validation?.ok===true;
   rows.push({id:x.id,category:x.intent,ok:!!ok,koRule:ra.rule,enRule:rb.rule,koStatus:pa?.status??null,enStatus:pb?.status??null,diagnostic:b.diagnostic??rb.language?.validation?.diagnostic??null});
  }

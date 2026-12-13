@@ -72,7 +72,7 @@ export function createKnowledgeCatalog(raw=bundledKnowledgePacks,{enabled=null,a
   return {...r,sources:[...ids].sort().map(id=>cards.get(id)).filter(Boolean)};
  }
  function related(id){const ids=new Set(),q={contextId:'pack',scope:'default'};for(const pred of ['is_a','instance_of']){for(const p of reasoningOutgoing(graph.snapshot,q,id,pred,'positive'))ids.add(p.typedArguments[1]);for(const p of reasoningIncoming(graph.snapshot,q,id,pred,'positive'))ids.add(p.typedArguments[0]);}return [...ids].sort().map(i=>entries.get(i));}
- const catalog=Object.freeze({asOf,packFingerprint:check.fingerprint,packInfo:deepFreezeReasoning(packs.map(p=>({id:p.id,version:p.version,category:p.category,enabled:selected.has(p.id),total:p.entries.length,active:p.entries.filter(e=>entries.has(e.id)).length}))),list,snapshot:graph.snapshot,resolve,search,reason,related,get:id=>entries.get(id)||null});
+ const catalog=Object.freeze({asOf,queryTime:at,sourceCard:id=>cards.get(id)??null,packFingerprint:check.fingerprint,packInfo:deepFreezeReasoning(packs.map(p=>({id:p.id,version:p.version,category:p.category,enabled:selected.has(p.id),total:p.entries.length,active:p.entries.filter(e=>entries.has(e.id)).length}))),list,snapshot:graph.snapshot,resolve,search,reason,related,get:id=>entries.get(id)||null});
  if(cacheKey!==null){bundledCatalogCache.set(cacheKey,catalog);while(bundledCatalogCache.size>catalogCacheLimit)bundledCatalogCache.delete(bundledCatalogCache.keys().next().value);}
  return catalog;
 }

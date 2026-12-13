@@ -1326,6 +1326,26 @@ def multilingual_gate(page, passed, ask):
     assert 'Verified path first classification: "mammal"' in ask('What kind of animal is a whale?')
     assert 'Result: -3.' in ask('Calculate 7 minus 10.')
     assert 'Registered concept: binary search' in ask('What is 이진 탐색?')
+    # The pack's civil UTC date is explicit in both the proof and surface.
+    as_of = page.evaluate("new Date().toISOString().slice(0,10)")
+    expected_at = int(datetime.fromisoformat(as_of+'T00:00:00+00:00').timestamp()*1000)
+    text = ask('Is a binary search a search algorithm?')
+    assert 'Registered evidence supports' in text and f'As of UTC: {as_of}.' in text
+    assert '출처 기반 지식팩' in ask('지식 논리: 이진 탐색 | is_a | 탐색 알고리즘')
+    assert 'Registered evidence refutes' in ask('Is binary search not a search algorithm?')
+    assert 'insufficient' in ask('Are stacks binary trees?')
+    page.locator('#tab-multilingual').click()
+    page.locator('#languageKo').fill('지식 논리: 미터 | instance_of | SI 기본 단위')
+    page.locator('#languageEn').fill('Is a meter an SI base unit?')
+    page.locator('#languageCompare').click()
+    pack = json.loads(page.locator('#languageReport').input_value())
+    assert pack['meaningEqual'] is True and pack['proofEqual'] is True
+    for side in ('first','second'):
+        assert pack[side]['analysis']['canonical']['at'] == expected_at
+        assert pack[side]['result']['proof']['query']['at'] == expected_at
+        assert pack[side]['result']['proof']['verified'] is True
+    page.locator('#languageKo').fill('고래는 동물인가?')
+    page.locator('#languageEn').fill('Is a whale an animal?')
     mode.select_option('en')
     assert 'Registered evidence supports' in ask('고래는 동물인가?')
     mode.select_option('ko')
