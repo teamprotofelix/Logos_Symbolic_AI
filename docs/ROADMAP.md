@@ -114,3 +114,7 @@ PR #18 was corrected and merged at `f24121981656210a03347bf177cadc1c57d5c028`. P
 ## Actual PR #21 / v0.3.2 — Scalability & Performance
 
 PR #20 merged at `904e24193dee79d361c24db9d46944da520bf9bb`. This candidate adds bounded synthetic 10k/100k graph verification, reverse and substring indexes, immutable catalog caching, cooperative browser lab, reproducible benchmark and isolation tests. Next: Cross-lingual Semantic Interface (v0.3.3).
+
+## Actual PR #23 / v0.3.3 candidate — Cross-lingual Semantic Interface
+
+Bounded Korean/English semantic access to the same registered concept IDs, typed public/pack proofs, exact quantity plans and prior audited result. New read-only language comparison lab and explicit answer-language preference. No runtime LLM, external translation or new propositions. See [contract](MULTILINGUAL_INTELLIGENCE.md) and [candidate verification](PR_V033.md). Merge remains blocked pending complete regression and browser evidence.

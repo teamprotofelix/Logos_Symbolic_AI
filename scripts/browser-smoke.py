@@ -1315,6 +1315,74 @@ def catalog_chat_gate(page, passed, ask):
     passed('chat: first catalog request for each date, repeated lookup, and knowledge panel selection')
 
 
+def multilingual_gate(page, passed, ask):
+    # Run against the built self-contained app, not a mocked DOM.
+    page.locator('#newChat').click()
+    mode = page.locator('#responseLanguage')
+    mode.select_option('auto')
+    stored = page.evaluate(CHAT_STORAGE)
+    assert '성립' in ask('고래는 동물인가?')
+    assert 'Registered evidence supports' in ask('Is a whale an animal?')
+    assert 'Verified path first classification: "mammal"' in ask('What kind of animal is a whale?')
+    assert 'Result: -3.' in ask('Calculate 7 minus 10.')
+    assert 'Registered concept: binary search' in ask('What is 이진 탐색?')
+    # The pack's civil UTC date is explicit in both the proof and surface.
+    as_of = page.evaluate("new Date().toISOString().slice(0,10)")
+    expected_at = int(datetime.fromisoformat(as_of+'T00:00:00+00:00').timestamp()*1000)
+    text = ask('Is a binary search a search algorithm?')
+    assert 'Registered evidence supports' in text and f'As of UTC: {as_of}.' in text
+    assert '출처 기반 지식팩' in ask('지식 논리: 이진 탐색 | is_a | 탐색 알고리즘')
+    assert 'Registered evidence refutes' in ask('Is binary search not a search algorithm?')
+    assert 'insufficient' in ask('Are stacks binary trees?')
+    page.locator('#tab-multilingual').click()
+    page.locator('#languageKo').fill('지식 논리: 미터 | instance_of | SI 기본 단위')
+    page.locator('#languageEn').fill('Is a meter an SI base unit?')
+    page.locator('#languageCompare').click()
+    pack = json.loads(page.locator('#languageReport').input_value())
+    assert pack['meaningEqual'] is True and pack['proofEqual'] is True
+    for side in ('first','second'):
+        assert pack[side]['analysis']['canonical']['at'] == expected_at
+        assert pack[side]['result']['proof']['query']['at'] == expected_at
+        assert pack[side]['result']['proof']['verified'] is True
+    page.locator('#languageKo').fill('고래는 동물인가?')
+    page.locator('#languageEn').fill('Is a whale an animal?')
+    mode.select_option('en')
+    assert 'Registered evidence supports' in ask('고래는 동물인가?')
+    mode.select_option('ko')
+    assert '성립' in ask('Is a whale an animal?')
+    mode.select_option('auto')
+    ask('고래는 동물인가?')
+    assert '고래' in ask('Why?')
+    assert '"dolphin"' in ask('What about dolphins?')
+    assert '돌고래' in ask('그 근거를 알려줘.')
+    assert 'unsupported-language' in ask('고래は動物ですか?')
+    assert 'No conclusion is asserted' in ask('Why?')
+    assert 'No conclusion is asserted' in ask('Is a whale animals?')
+    assert 'Registered evidence supports' in ask('Is a whale an animal?')
+    page.locator('#tab-multilingual').click()
+    page.locator('#languageCompare').click()
+    result = json.loads(page.locator('#languageReport').input_value())
+    assert result['meaningEqual'] is True and result['proofEqual'] is True
+    assert result['second']['result']['proof']['verified'] is True
+    assert result['second']['result']['language']['validation']['ok'] is True
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'multilingual horizontal overflow'
+    page.locator('#newChat').click()
+    assert 'No conclusion is asserted' in ask('What about dolphins?')
+    # A language change cannot authorize a memory write. Existing storage, even
+    # when unavailable, must remain untouched.
+    page.locator('#tab-memory').click()
+    page.locator('#episodeText').fill('나는 어제 도서관에서 책을 읽었어.')
+    page.locator('#episodePreviewButton').click()
+    if stored is not None:
+        expect(page.locator('#episodeApprove')).to_be_enabled()
+    ask('Is a whale an animal?')
+    expect(page.locator('#episodeApprove')).to_be_disabled()
+    assert 'No conclusion is asserted' in ask('Remember my name is Eve.')
+    assert page.evaluate(CHAT_STORAGE) == stored
+    page.locator('#newChat').click()
+    passed('multilingual: both languages, exact arithmetic, supertype, proof lab, context, rejection, memory isolation, layout')
+
+
 def focused_chat(browser, label, url, options, origin, out, index, reference=False):
     case = {'name': label, 'iteration': index, 'passed': False, 'checks': []}
     restricted = label.endswith('desktop-file') and index == 5
@@ -1343,6 +1411,8 @@ def focused_chat(browser, label, url, options, origin, out, index, reference=Fal
         stored = page.evaluate(CHAT_STORAGE)
         ask = functools.partial(ask_reference_chat if reference else ask_chat, page, case)
         recent_chat_gate(page, case['checks'].append, ask)
+        if not reference:
+            multilingual_gate(page, case['checks'].append, ask)
         if restricted:
             expect(page.locator('#memoryStatus')).to_contain_text('세션 전용')
             assert '세션' in ask('기억: 색=파랑')
@@ -1551,6 +1621,7 @@ def main():
                     chat_recovery_gate(page, passed, ask)
                     chat_episode_anchor_gate(page, passed, ask)
                     catalog_chat_gate(page, passed, ask)
+                    multilingual_gate(page, passed, ask)
                     chat_rendering_gate(page, passed, ask, case['webgl'])
                     page.screenshot(
                         path=str(out / (label + '-reasoning.png')),
