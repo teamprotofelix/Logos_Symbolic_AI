@@ -40,7 +40,7 @@ export function interactionIntent(raw){
   ['evidence',/^(?:상호작용 설명:\s*근거|근거를 보여줘|show the evidence)$/iu],
   ['default',/^(?:상호작용 설명:\s*기본|explain the previous answer)$/iu]
  ];
- for(const [style,re] of styles)if(re.test(s))return p(style==='detailed'?'expand':'explain','EXPLAIN','I12.explain',{style});
+ for(const [style,re] of styles)if(re.test(s))return p(style==='detailed'?'expand':'explain','EXPLAIN','I12.explain',{style,legacyFallback:s==='쉽게 설명해줘'});
  m=conversionKo.exec(s)||conversionEn.exec(s);
  if(m)return p('ask','CLARIFY','I02.missing-unit',{amount:m[1],from:m[2]?.toLowerCase()??null,requiredSlots:m[2]?['target-unit']:['source-unit','target-unit']});
  if(/^(?:두 가지 중 뭐가 더 좋아|두 가지 중 뭐가 더 커|어느 것이 더 큰가|which is larger|which is better)$/iu.test(s))return p('compare','CLARIFY','I03.missing-comparison',{requiredSlots:['left-quantity','right-quantity','criterion']});

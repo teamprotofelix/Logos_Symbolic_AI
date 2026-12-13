@@ -17,3 +17,7 @@ Policy identifiers describe deterministic rule selection, not probabilities or a
 ## Review hardening
 
 The existing DialogueState reference epoch now invalidates interaction pending state and public replay targets on expiry, reset or storage-driven reference removal. Managed responses are checked by a separate structural transition validator (request binding, goal changes, action/response correspondence and replayed source binding); failed transitions restore the prior goal and withhold the candidate. An exercise answer is checked against a fresh exact calculation, not only the pending expected value. The UI provides request-bound answer controls and preserves the language of explicit choices. The expanded developer-authored fixture distinguishes scenarios, turns and assertions; it is not independent human evaluation.
+
+## Regression correction
+
+The legacy general Korean request `쉽게 설명해줘` retains its original conversational clarification if there is no replay target. If a verified target exists, the managed replay is used; explicit interaction commands do not bypass verification. Pruning or reference removal also clears the original Engine's cached topic, response and cross-lingual reference so that a wrapper cannot accidentally preempt the legacy expiry check. The release header, footer and explicit version assertion are coordinated at 0.3.4.

@@ -52,3 +52,29 @@ test('goal quiz rejects a modified expected rational without advancing',()=>{
  const id=pending(e);assert.ok(id);e.interaction.pending.expected.numerator='30';
  assert.ok(answer(e,id,'30 m').unknown);assert.equal(e.interaction.view().goal.completedSteps.length,2);
 });
+
+test('legacy generic explanation remains concrete without a replay target',()=>{
+ for(const q of ['쉽게 설명해줘','쉽게 설명해줘?','쉽게 설명해줘。']){
+  const legacy=new Engine().respondWithoutInteraction(q),actual=new Engine().respond(q);
+  assert.equal(actual.rule,legacy.rule);assert.equal(actual.text,legacy.text);assert.ok(!actual.unknown);
+ }
+ const e=new Engine();const original=e.respond('Is a whale an animal?');
+ const explained=e.respond('쉽게 설명해줘');
+ assert.ok(explained.text.includes(original.text));assert.equal(action(e),'EXPLAIN');
+ assert.equal(explained.interaction.verification.status,'source-replayed');
+});
+test('legacy clarification does not disclose private response or approve memory',()=>{
+ const e=new Engine();e.respond('기억: 비밀=PRIVATE_TOKEN');const r=e.respond('쉽게 설명해줘');
+ assert.ok(!r.unknown);assert.ok(!r.text.includes('PRIVATE_TOKEN'));
+ e.respond('사건 기억: 나는 어제 도서관에서 책을 읽었어.');assert.ok(e.episodes.pendingView());
+ e.respond('쉽게 설명해줘');assert.equal(e.episodes.pendingView(),null);assert.equal(e.episodes.store.view().count,0);
+ assert.ok(e.respond('상호작용 설명: 간결').unknown);
+});
+test('interaction pruning clears expired legacy topic and response before dispatch',()=>{
+ let now=Date.parse('2026-12-13T00:00:00Z');
+ const e=new Engine({}, {clock:()=>new Date(now)});
+ e.respond('LLM이 뭐야?');assert.ok(e.ctx.lastResult);assert.ok(e.ctx.topic);
+ now+=1800000;e.interaction.view();assert.equal(e.ctx.lastResult,null);assert.equal(e.ctx.topic,null);assert.equal(e.ctx.crossLingual,null);
+ e.respond('고래는 동물인가?');now+=1800000;
+ const r=e.respond('왜?');assert.notEqual(r.rule,'dialogue.explain');
+});

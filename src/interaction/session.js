@@ -41,7 +41,7 @@ export class InteractionSession{
  revoke(){this.sequence++;this.pending=null;this.target=null;this.phase='idle';}
  prune(){
   this.state.prune();
-  if(this.referenceEpoch!==this.state.referenceEpoch){this.referenceEpoch=this.state.referenceEpoch;this.revoke();this.history=[];this.style='default';this.lastAt=null;}
+  if(this.referenceEpoch!==this.state.referenceEpoch){this.referenceEpoch=this.state.referenceEpoch;this.revoke();this.clearPrior();this.history=[];this.style='default';this.lastAt=null;}
   const now=this.now();
   if(this.lastAt!==null&&now>=this.lastAt+sessionTtl){this.revoke();this.style='default';this.history=[];this.lastAt=null;}
   if(this.pending&&(now>=this.pending.expiresAt||this.pending.sessionId!==this.state.sessionId)){this.pending=null;if(['clarification-required','awaiting-selection','awaiting-feedback'].includes(this.phase))this.phase='withheld';}
@@ -109,7 +109,9 @@ export class InteractionSession{
   const input=String(raw??'').trim(),intent=interactionIntent(input),lang=interactionLanguage(intent,metadata.outputLanguage),before=this.phase;
   const id=this.state.sessionId+'-i'+(++this.sequence),previous=this.pending,oldTarget=this.target;
   this.pending=null;
-  if(intent.action==='DELEGATE'||!['auto','ko','en',undefined].includes(metadata.outputLanguage)){
+  // Preserve the preexisting conversational fallback if the user has not
+  // supplied a replayable target. Explicit interaction commands still abstain.
+  if(intent.action==='DELEGATE'||intent.legacyFallback&&!oldTarget||!['auto','ko','en',undefined].includes(metadata.outputLanguage)){
    const r=this.run(raw,metadata);
    return this.observe(input,r,metadata,intent,id,before,lang);
   }
