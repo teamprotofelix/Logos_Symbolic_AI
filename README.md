@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.3.2 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.3.4 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -150,3 +150,7 @@ Open **실험** for a bounded declarative model: typed units, exact rational AST
 
 ## Scalability & Performance / v0.3.2
 Open **성능** to run isolated synthetic 1,000/10,000-proposition proofs with exact replay, cancellation and session-only report export. The Node benchmark (`npm run benchmark:scale`) tests 10,000 and 100,000 propositions. Public pack limits and proof budgets remain unchanged. Lazy reverse/substring indexes, bounded bundled-catalog caching and canonical digest improvements preserve old semantics. See [contract](docs/SCALABILITY_PERFORMANCE.md) and [PR notes](docs/PR_V032.md).
+
+### Interactive intelligence (v0.3.4 candidate)
+
+Read the [interaction contract](docs/INTERACTION_INTELLIGENCE.md). Try `100을 환산해줘`, `길이 단위 환산을 공부하고 싶어`, or an audited public query followed by `좀 더 쉽게 설명해줘`. The new Interaction Lab is isolated from actual conversation and storage. Run `npm run benchmark:interaction` for the scoped evaluation.

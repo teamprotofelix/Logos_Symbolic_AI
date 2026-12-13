@@ -118,3 +118,7 @@ PR #20 merged at `904e24193dee79d361c24db9d46944da520bf9bb`. This candidate adds
 ## Actual PR #23 / v0.3.3 candidate — Cross-lingual Semantic Interface
 
 Bounded Korean/English semantic access to the same registered concept IDs, typed public/pack proofs, exact quantity plans and prior audited result. New read-only language comparison lab and explicit answer-language preference. No runtime LLM, external translation or new propositions. See [contract](MULTILINGUAL_INTELLIGENCE.md) and [candidate verification](PR_V033.md). Merge remains blocked pending complete regression and browser evidence.
+
+## Actual PR #24 / v0.3.4 candidate — Interactive Intelligence
+
+Bounded Korean/English dialogue-act policy, single-use clarification, explicit collaborative length-conversion workflow, public-result replay and isolated lab. See [contract](INTERACTION_INTELLIGENCE.md) and [candidate verification](PR_V034.md). Merge requires final-SHA regression and browser evidence.

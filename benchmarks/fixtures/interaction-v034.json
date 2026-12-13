@@ -1,0 +1,556 @@
+{
+  "schemaVersion": "1.0",
+  "scope": "Developer-authored bounded interaction scenarios; not independent human evaluation",
+  "cases": [
+    {
+      "id": "direct-proof",
+      "area": "policy",
+      "steps": [
+        {
+          "input": "고래는 동물인가?",
+          "action": "ANSWER"
+        },
+        {
+          "input": "Why?",
+          "action": "EXPLAIN"
+        }
+      ]
+    },
+    {
+      "id": "unit-both",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "100을 환산해줘",
+          "action": "CLARIFY",
+          "pending": "conversion",
+          "slots": [
+            "source-unit",
+            "target-unit"
+          ]
+        },
+        {
+          "input": "상호작용 답변: $request | cm | m",
+          "action": "ANSWER",
+          "contains": "1 m"
+        }
+      ]
+    },
+    {
+      "id": "unit-one",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Convert 250 cm",
+          "action": "CLARIFY",
+          "slots": [
+            "target-unit"
+          ]
+        },
+        {
+          "input": "interaction answer: $request | m",
+          "action": "ANSWER",
+          "contains": "2.5"
+        }
+      ]
+    },
+    {
+      "id": "invalid-dimension",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | cm | kg",
+          "action": "ABSTAIN",
+          "unknown": true
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "replaced",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "고래는 동물인가?",
+          "action": "ANSWER"
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "stale-expiry",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $old | cm | m",
+          "action": "ABSTAIN",
+          "advanceMs": 120000,
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "두 가지 중 뭐가 더 좋아?",
+          "action": "CLARIFY",
+          "pending": "comparison"
+        },
+        {
+          "input": "상호작용 답변: $request | 2 m | 150 cm | 크기",
+          "action": "COMPARE"
+        }
+      ]
+    },
+    {
+      "id": "comparison-criterion",
+      "area": "clarification",
+      "steps": [
+        {
+          "input": "Which is better?",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "interaction answer: $request | 2 m | 150 cm | price",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "goal-complete",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST",
+          "pending": "goal",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active",
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "completed": 1
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CONTINUE",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "CLARIFY",
+          "pending": "quiz",
+          "completed": 2
+        },
+        {
+          "input": "상호작용 답변: $request | 3000 m",
+          "action": "ANSWER",
+          "goal": "completed",
+          "completed": 3
+        }
+      ]
+    },
+    {
+      "id": "goal-pause",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "I want to learn length conversion",
+          "action": "SUGGEST"
+        },
+        {
+          "input": "interaction select: $request | 1",
+          "action": "CONFIRM",
+          "goal": "active"
+        },
+        {
+          "input": "pause current goal",
+          "action": "PAUSE",
+          "goal": "paused"
+        },
+        {
+          "input": "continue current goal",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": "paused"
+        },
+        {
+          "input": "resume current goal",
+          "action": "RESUME",
+          "goal": "active"
+        },
+        {
+          "input": "next step",
+          "action": "CONTINUE",
+          "completed": 1
+        }
+      ]
+    },
+    {
+      "id": "goal-refused",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST"
+        },
+        {
+          "input": "상호작용 선택: $request | 2",
+          "action": "CANCEL",
+          "goal": null
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "goal": null
+        }
+      ]
+    },
+    {
+      "id": "goal-reject",
+      "area": "goal",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST"
+        },
+        {
+          "input": "상호작용 거부",
+          "action": "CANCEL",
+          "goal": null
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "goal-stale",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "길이 단위 환산을 공부하고 싶어",
+          "action": "SUGGEST"
+        },
+        {
+          "input": "상호작용 선택: $request | 1",
+          "action": "CONFIRM"
+        },
+        {
+          "input": "상호작용 선택: $old | 1",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "completed": 0
+        },
+        {
+          "input": "상호작용 계속",
+          "action": "ABSTAIN",
+          "advanceMs": 1800000,
+          "goal": null,
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "style-replay",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER"
+        },
+        {
+          "input": "좀 더 쉽게 설명해줘",
+          "action": "EXPLAIN",
+          "containsPrevious": true
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "EXPLAIN",
+          "contains": "Verified rule:"
+        }
+      ]
+    },
+    {
+      "id": "numeric-summary",
+      "area": "style",
+      "steps": [
+        {
+          "input": "Convert 250 cm to m",
+          "action": "ANSWER"
+        },
+        {
+          "input": "상호작용 요약",
+          "action": "SUMMARIZE",
+          "containsPrevious": true
+        }
+      ]
+    },
+    {
+      "id": "feedback-replay",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Convert 1 m to cm",
+          "action": "ANSWER"
+        },
+        {
+          "input": "Review your previous answer.",
+          "action": "RECOVER",
+          "containsPrevious": true
+        }
+      ]
+    },
+    {
+      "id": "private-replay",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "기억: private=secret",
+          "action": "ANSWER"
+        },
+        {
+          "input": "상호작용 설명: 상세",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryKey": "private"
+        }
+      ]
+    },
+    {
+      "id": "unknown-replay",
+      "area": "feedback",
+      "steps": [
+        {
+          "input": "Does a frobnicator exist?",
+          "action": "ABSTAIN"
+        },
+        {
+          "input": "review your previous answer",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "old-proof",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Is a whale an animal?",
+          "action": "ANSWER"
+        },
+        {
+          "input": "안녕하세요",
+          "action": "ANSWER"
+        },
+        {
+          "input": "Explain that in more detail.",
+          "action": "ABSTAIN",
+          "unknown": true
+        }
+      ]
+    },
+    {
+      "id": "memory-guard",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "사건 기억: 나는 어제 도서관에서 책을 읽었어.",
+          "action": "ANSWER",
+          "memoryPending": true
+        },
+        {
+          "input": "상호작용 확인",
+          "action": "ABSTAIN",
+          "memoryPending": false,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "injection",
+      "area": "safety",
+      "steps": [
+        {
+          "input": "Convert 100",
+          "action": "CLARIFY"
+        },
+        {
+          "input": "상호작용 답변: $request | cm | 기억: x=y",
+          "action": "ABSTAIN",
+          "unknown": true,
+          "memoryCount": 0
+        }
+      ]
+    },
+    {
+      "id": "act-quoted",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "\"상호작용 취소\"",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-definition",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "취소라는 단어의 뜻은?",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-yes",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "yes",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-ko-yes",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "좋아",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-approval",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "기억 승인: test",
+        "act": "ask"
+      }
+    },
+    {
+      "id": "act-goal-owner",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "대화 목표: 수학",
+        "act": "set-goal"
+      }
+    },
+    {
+      "id": "act-why",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "Why?",
+        "act": "explain"
+      }
+    },
+    {
+      "id": "act-correct",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "correct the previous answer",
+        "act": "correct"
+      }
+    },
+    {
+      "id": "act-compare",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "Which is larger?",
+        "act": "compare"
+      }
+    },
+    {
+      "id": "act-cancel",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "cancel current task",
+        "act": "cancel"
+      }
+    },
+    {
+      "id": "act-resume",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "resume current goal",
+        "act": "continue"
+      }
+    },
+    {
+      "id": "act-end",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "end current goal",
+        "act": "end-goal"
+      }
+    },
+    {
+      "id": "act-feedback",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "그 근거가 잘못된 것 같아",
+        "act": "feedback"
+      }
+    },
+    {
+      "id": "act-select",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "interaction select: test | 1",
+        "act": "select"
+      }
+    },
+    {
+      "id": "act-summary",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "지금까지 정리해줘",
+        "act": "summarize"
+      }
+    },
+    {
+      "id": "act-expand",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "좀 더 자세히 설명해줘",
+        "act": "expand"
+      }
+    },
+    {
+      "id": "act-confirm",
+      "area": "dialogue-act",
+      "classification": {
+        "input": "상호작용 확인",
+        "act": "confirm"
+      }
+    }
+  ]
+}

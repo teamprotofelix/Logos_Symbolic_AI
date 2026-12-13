@@ -1,3 +1,4 @@
+import {InteractionSession} from '../interaction/session.js';
 import {LearningSession} from '../learning/proposals.js';
 import {modules,entries} from '../modules/registry.js';
 import {auditResponse} from '../meta/audit.js';
@@ -16,11 +17,12 @@ const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은
 export function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
 export class Engine{
- constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;this.learning=new LearningSession({clock:options.clock});}
+ constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;this.learning=new LearningSession({clock:options.clock});this.interaction=new InteractionSession(this.episodes.state,{run:(q,m)=>this.respondWithoutInteraction(q,m),replay:(q,m)=>new Engine({}, {clock:this.episodes.clock,timeZone:this.episodes.zone}).respondWithoutInteraction(q,m),invalidate:()=>this.episodes.invalidate(),clearPrior:()=>{this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.crossLingual=null;},audit:(q,r,m)=>applyAudit(r,auditResponse(q,r,{episodes:this.episodes,metadata:m}))});}
  contextView(){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}return this.ctx.dialogueState.conversation.view();}
  audit(raw,r,previous,priorTopic,metadata){metadata.mark?.('audit-start');const report=auditResponse(raw,r,{episodes:this.episodes,previous,priorTopic,definitionAlternative:compact(raw).replace(defSuffix,''),metadata});const out=applyAudit(r,report);metadata.mark?.('audit-end');if(report.action==='withhold'){this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.dialogueState.conversation.clearThread('meta-withheld');}else if(this.ctx.lastResult===r)this.ctx.lastResult=out;let hint=null;try{hint=this.learning.observe(String(raw??''),out,{module:r.module,privatePlan:!!r.queryPlan?.plan?.context?.memory,privateContext:!!r.contextEvidence||r.semantics?.epistemicStatus==='user_report'});}catch{/* Optional learning diagnostics cannot block chat. */}return hint?{...out,learningHint:hint}:out;}
- async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);this.ctx.crossLingual=null;const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return this.audit(raw,r,previous,priorTopic,metadata);}
- respond(raw,metadata={}){
+ async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);this.interaction.revoke();this.ctx.crossLingual=null;const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return this.audit(raw,r,previous,priorTopic,metadata);}
+ respond(raw,metadata={}){return this.interaction.dispatch(raw,metadata);}
+ respondWithoutInteraction(raw,metadata={}){
   const previous=this.ctx.lastResult,priorTopic=this.ctx.topic,state=this.ctx.dialogueState;
   const fresh=state.expiry!==null&&+state.clock()<state.expiry;
   const prior=fresh?this.ctx.crossLingual??null:null;
