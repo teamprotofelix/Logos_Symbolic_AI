@@ -122,3 +122,7 @@ Bounded Korean/English semantic access to the same registered concept IDs, typed
 ## Actual PR #24 / v0.3.4 candidate — Interactive Intelligence
 
 Bounded Korean/English dialogue-act policy, single-use clarification, explicit collaborative length-conversion workflow, public-result replay and isolated lab. See [contract](INTERACTION_INTELLIGENCE.md) and [candidate verification](PR_V034.md). Merge requires final-SHA regression and browser evidence.
+
+## PR #25 / v0.4.0 candidate — Integrated Intelligence Research Lab
+
+A closed typed DAG links existing public proof, catalog, hypothesis and experiment modules. Explicit research review, evidence ledger, deterministic replay, cancellation and local export. No autonomous research or write authority. Candidate validation is separate from merge approval.
