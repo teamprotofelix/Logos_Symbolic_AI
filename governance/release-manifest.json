@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "release": "0.3.4",
+  "release": "0.4.0",
   "dependencies": [
     {
       "id": "pack.astronomy",
@@ -46,8 +46,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 838,
-      "sha256": "1f51bddb8c7dbfe14f3e159c1aacbf172b4b8fe612beced855e83352af67f121"
+      "bytes": 878,
+      "sha256": "72e6f13274069ad9605107f38e923a6d9f82043f998678df4d5a50b717e7ed95"
     },
     {
       "path": ".github/workflows/evaluation.yml",
@@ -81,8 +81,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 19957,
-      "sha256": "d68fc00b03e5c242e07cee24d2ae0eb051908b6719040edca9545cae57601d97"
+      "bytes": 20320,
+      "sha256": "b029c939b6b7e6268f2e6cd75e34b3064fdc4760bd421b813fd321f3da2bf57f"
     },
     {
       "path": "benchmarks/dashboard.html",
@@ -160,6 +160,11 @@
       "sha256": "0bfbff7f40936c19b14e80bac1af4c6d618a67110977aaeb2d2b987074991e0d"
     },
     {
+      "path": "benchmarks/fixtures/research-v040.json",
+      "bytes": 21842,
+      "sha256": "279beef2f092cebaf8bc680b2a0244cbd9f29b0889a5b61e07b4fb577d6a3fdd"
+    },
+    {
       "path": "benchmarks/manifest.json",
       "bytes": 643,
       "sha256": "5a84bc6e96113a8905f9cabaeaecd688b3bfacf8c33b4a984cf92d0148aea7f7"
@@ -182,12 +187,12 @@
     {
       "path": "benchmarks/tests/report.test.mjs",
       "bytes": 10902,
-      "sha256": "a73799fdc262b023698d750468260c4d176bc4aee42cdac313e56ef129b9996b"
+      "sha256": "99849b6870ed58316fd5290e8085f8920b0d701180bb04355cd4b166ca060a5e"
     },
     {
       "path": "dist/app.js",
-      "bytes": 817238,
-      "sha256": "6164ac0511f36bf9ebda3c3e151c3001c6d62258f352e1aa320ba980eec3d91b"
+      "bytes": 866106,
+      "sha256": "fa8440c062cc673ff4da31e951cdfb84be8c25753ed4d86d46d5383e464f6811"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -223,6 +228,11 @@
       "path": "docs/GOVERNANCE.md",
       "bytes": 10747,
       "sha256": "6c78169cc6ddbd074e41bad1c7823b62b4d010dea29003b4215f0eaa6963dac7"
+    },
+    {
+      "path": "docs/INTEGRATED_RESEARCH_INTELLIGENCE.md",
+      "bytes": 4173,
+      "sha256": "461fb222d0dcddb3856ae87e3bc46693d1894fc6eba9c77c3029431e8619e80c"
     },
     {
       "path": "docs/INTERACTION_INTELLIGENCE.md",
@@ -365,9 +375,14 @@
       "sha256": "531e52d7b9c57324bce163f8b6f94f1b25b3215b35122c9d95e4081120ad7564"
     },
     {
+      "path": "docs/PR_V040.md",
+      "bytes": 2386,
+      "sha256": "097d7f0de3c1be976293b4526c27fbc2a3a5391eea9713f4dae1a77698567778"
+    },
+    {
       "path": "docs/ROADMAP.md",
-      "bytes": 17559,
-      "sha256": "f540ef524a2ffd663a6028e7ad942877cf5ccd8eb9a6dfc433ac03267e31286d"
+      "bytes": 17916,
+      "sha256": "0fc9cd7d7051fe429b68453f7b6259716282eb32a8a86cad8e8b016a7c8638d3"
     },
     {
       "path": "docs/SCALABILITY_PERFORMANCE.md",
@@ -396,18 +411,18 @@
     },
     {
       "path": "index.html",
-      "bytes": 885236,
-      "sha256": "8761730915346d266b333ab793291b02e7ebf1d288bbd1564ede889976fc5483"
+      "bytes": 939096,
+      "sha256": "6d6169369449a9b13ba5424f584372b827fd91cf483262d80a09acbbb51fc53c"
     },
     {
       "path": "index.template.html",
-      "bytes": 42837,
-      "sha256": "560bcc92263db063103c931d36fde47421fa132aa6d47e61ab64bf9208510cdd"
+      "bytes": 47639,
+      "sha256": "84b2528c055d289d742c73c30ac0678a4d2913211617c20316a65fb5089bef87"
     },
     {
       "path": "package.json",
-      "bytes": 5309,
-      "sha256": "e0e13802cc75420e5fba890a29804daa64c6561e250b25dd3c0f0688d40f7868"
+      "bytes": 5840,
+      "sha256": "5689c382b93e9b77e06a1247cae3fd9ac112827a23e2259125057200b412452d"
     },
     {
       "path": "scripts/benchmark-cold.mjs",
@@ -475,6 +490,11 @@
       "sha256": "0eec2a77a653b275405087ada0ba615373faaf4df546cd552f66478084ee8956"
     },
     {
+      "path": "scripts/benchmark-research.mjs",
+      "bytes": 959,
+      "sha256": "0f909a068b83dd6f586488f65ecb424ad4428dd17e25748319b7361186"
+    },
+    {
       "path": "scripts/benchmark-scale.mjs",
       "bytes": 7291,
       "sha256": "42002582538bd8fbbc25cce767c0e181da3edf86b95b19753ab653c8da9b1538"
@@ -486,8 +506,8 @@
     },
     {
       "path": "scripts/browser-smoke.py",
-      "bytes": 98565,
-      "sha256": "003c5bf80df0e9cb0d83b016916b4f46ee4c1c14a9b6d9109ae2bac190900e1e"
+      "bytes": 102221,
+      "sha256": "861a0dae52331527dfe177191e39f53a7b1b5cb6a88a7c1d38f79c6e08b3a6ea"
     },
     {
       "path": "scripts/build.mjs",
@@ -511,8 +531,8 @@
     },
     {
       "path": "src/app.js",
-      "bytes": 23056,
-      "sha256": "a5c2ab4cbb3c102267960be6bc302fdbb4411b3af75697dd7363eeb2ccc44f53"
+      "bytes": 23515,
+      "sha256": "7f2079856c238f7145bb796865e507c8d61dd278a07b543b2c6c8b4309d33bac"
     },
     {
       "path": "src/context/dialogue.js",
@@ -601,8 +621,8 @@
     },
     {
       "path": "src/governance/contribution.js",
-      "bytes": 23451,
-      "sha256": "858ad29ebc1845f4d40e3603032622e7b34833e31a2c70d3505ef7dc8d0c142a"
+      "bytes": 23459,
+      "sha256": "7c141bf536906d95f10a719fc14c0a0efd5ee31f6685b02ed769b9fe74f2b114"
     },
     {
       "path": "src/interaction/policy.js",
@@ -700,6 +720,11 @@
       "sha256": "12ae058dfd216c8ec980e45ea0aefb3001cfb518af163d57a64de969152f93f6"
     },
     {
+      "path": "src/meta/research-audit.js",
+      "bytes": 1057,
+      "sha256": "70662cdf3b118629dc5dce134e1a9fb1d7f2a6be607bc2a2718cecd0b5b2c0db"
+    },
+    {
       "path": "src/modules/compositional-reasoning.js",
       "bytes": 5573,
       "sha256": "6e66f1bc05c8c21c3f5242124caa21b15cf578e82ae308069f7c4bcdf2850cdd"
@@ -771,8 +796,8 @@
     },
     {
       "path": "src/modules/registry.js",
-      "bytes": 5078,
-      "sha256": "684b7b0a1b655c13cd54afa7f387e13e9ac0e191e9d742b6fecb7846380ff626"
+      "bytes": 5280,
+      "sha256": "f42aea8cd049ee1b5c502901d2a4b099aeb09112635e5f7ac30c40fc3c0643ff"
     },
     {
       "path": "src/modules/smalltalk.js",
@@ -880,6 +905,41 @@
       "sha256": "ed1a59bcc0e02cc33c4db72424a678dbf996ecf7ccab73041863427d8798fce6"
     },
     {
+      "path": "src/research/adapters.js",
+      "bytes": 10879,
+      "sha256": "6eb5d605d3c0a7bc90d4552a2b898f1e86dad723d7a1f43bac6797808e23b896"
+    },
+    {
+      "path": "src/research/evaluation.js",
+      "bytes": 3452,
+      "sha256": "00a592baae8796d696a63727668d96109678b911af846e9a3cf36dae7544719d"
+    },
+    {
+      "path": "src/research/orchestrator.js",
+      "bytes": 1860,
+      "sha256": "b79f4442683ec1d2889fc5d39063a040e2a3dac7d61663e24f96e8c766c6aca0"
+    },
+    {
+      "path": "src/research/planner.js",
+      "bytes": 4194,
+      "sha256": "404687fc2ba1782e4054911b868e0b01bb4408ac2e3ecdefb6e830906ee2dbe5"
+    },
+    {
+      "path": "src/research/report.js",
+      "bytes": 9270,
+      "sha256": "4cab365dcbc5aed2f2d9dad324953cd9ed8d086470d2ef373e5822cb83b3ea6a"
+    },
+    {
+      "path": "src/research/schema.js",
+      "bytes": 3602,
+      "sha256": "11863e1ad302c39e3f33b41a5e7c76fc7cf9b62cff5867926c8afd6d1d4b775c"
+    },
+    {
+      "path": "src/research/session.js",
+      "bytes": 8933,
+      "sha256": "c6598bd8023f1b746f57e2c5304b47269d61d9bb17678b2b4b38a84ad285418a"
+    },
+    {
       "path": "src/ui/context-panel.js",
       "bytes": 2794,
       "sha256": "b6249a769c050844464015bf991890683cfb0580b418eb9b7fd207eb66d7e56d"
@@ -955,6 +1015,11 @@
       "sha256": "f0cf612a79b9f219a2b4883bcdde243345ce82010e6a3e02c2af13e030d8cdfc"
     },
     {
+      "path": "src/ui/research-lab.js",
+      "bytes": 7187,
+      "sha256": "3c7a231ab547dc2a134ec863920819d147600e4425e8fa362726ed4915b82abf"
+    },
+    {
       "path": "src/ui/robot.js",
       "bytes": 9636,
       "sha256": "dc9bcae090b2095ab75f13718fe488cecde919126d91d223216bef120a8160ef"
@@ -966,8 +1031,8 @@
     },
     {
       "path": "style.css",
-      "bytes": 25116,
-      "sha256": "868ef8d9e2993384e78edd28ba72658643c1131096092b26400d0e89aae11451"
+      "bytes": 25306,
+      "sha256": "70e4a8b6960b392b974f3e1e539a3988ebb614a7f12ea3192280062a9fbfd7a4"
     },
     {
       "path": "tests/compositional-reasoning.test.js",
@@ -1008,6 +1073,11 @@
       "path": "tests/governance.test.js",
       "bytes": 11245,
       "sha256": "fc49da547918449f4edcf9122531bef04f587a5c8e6f4c4c2463146bfeafff7b"
+    },
+    {
+      "path": "tests/integrated-research.test.js",
+      "bytes": 10179,
+      "sha256": "7dc3c5ac02eb62154ece02becdfa56760b4f533d1e7312e35bc2daffd282d156"
     },
     {
       "path": "tests/interaction-benchmark.test.js",
@@ -1105,5 +1175,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "ad2d5eafb6edc57462d95cea88c570afd1cec2c4e14845581ea60edf9499ca14"
+  "manifestSha256": "5f896ea7a208740a8e5160c19eda6c459610b1c55c9bb1b9263df44de95e7f40"
 }
