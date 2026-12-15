@@ -40,12 +40,18 @@ export function initScopeComparison(root){
   add(evidence,'p','앱의 등록 기록을 비교한 결과입니다. 외부 자료 자체의 변경이나 사실의 변화를 확인한 것은 아닙니다.');
  }
  function render(result){
-  status.textContent=resultLabels[result.status];renderDelta(result.evidenceDelta);
+  status.textContent=resultLabels[result.status]+(result.sameDateActivePacks?' 같은 기준일에 활성인 지식팩 목록도 같습니다.':'');
+  renderDelta(result.evidenceDelta);
   [result.left,result.right].forEach((side,i)=>{
    const col=columns[i];col.hidden=false;
    add(col,'h5',i===0?'범위 A':'범위 B');
-   const packs=side.enabled===null?'전체 중 기준일에 활성인 팩':side.enabled.join(', ')||'선택한 팩 없음';
+   const packs=side.enabled===null?'전체 (자동)':side.enabled.join(', ')||'선택한 팩 없음';
    add(col,'p','UTC '+side.asOf+' · 팩 선택: '+packs);
+   const packList=add(col,'ul','');
+   for(const [label,ids] of [['기준일에 활성',side.packScope.active],['선택에서 제외',side.packScope.excluded],['선택했으나 기준일에 비활성',side.packScope.inactive]]){
+    add(packList,'li',label+': '+(ids.join(', ')||'없음'));
+   }
+   add(col,'p','활성 팩은 조회 가능한 등록 개념이 있는 팩이며, 판정에 사용한 근거 목록과는 다릅니다.');
    if(!side.proposition){add(col,'p',researchExplanationLabel(side.reason));return;}
    const q=side.proposition;
    add(col,'p',q.typedArguments.join(' / ')+' · '+q.polarity+' '+q.predicateId+' · '+q.contextId+'/'+q.scope);
