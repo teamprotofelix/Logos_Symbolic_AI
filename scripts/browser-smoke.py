@@ -1453,6 +1453,8 @@ def research_gate(page, passed):
     page.locator('#researchExplanationLang').select_option('ko')
     scope = page.locator('#researchScopePanel')
     scope.locator('summary').click()
+    scope_export = page.locator('#researchScopeExport')
+    assert scope_export.is_disabled()
     page.locator('#researchScopeDateA').fill('2026-12-09')
     page.locator('#researchScopeDateB').fill('2026-12-10')
     page.locator('#researchScopeRun').click()
@@ -1461,8 +1463,20 @@ def research_gate(page, passed):
     assert '증명 판정: 지지' in page.locator('#researchScopeResultB').inner_text()
     assert '사용한 등록 근거가 같습니다' in page.locator('#researchScopeEvidence').inner_text()
     assert '동일 2건' in page.locator('#researchScopeEvidence').inner_text()
+    with page.expect_download() as scope_dl:
+        scope_export.click()
+    assert scope_dl.value.suggested_filename == 'logos-research-scope-summary.json'
+    summary = json.loads(scope_dl.value.path().read_text(encoding='utf-8'))
+    assert summary['schema'] == 'logos.research-scope-summary'
+    assert summary['schemaVersion'] == '1.0'
+    assert summary['replayable'] is False and 'question' not in summary
+    assert summary['left']['asOf'] == '2026-12-09'
+    assert summary['right']['asOf'] == '2026-12-10'
+    assert summary['left']['judgment'] == 'supported'
+    assert len(summary['evidenceDelta']['unchanged']) == 2
     assert json.loads(page.locator('#researchReport').input_value()) == claim
     page.locator('#researchScopePacksB').fill('computing')
+    assert scope_export.is_disabled()
     assert page.locator('#researchScopeResultA').is_hidden()
     assert page.locator('#researchScopeResultA').inner_text() == ''
     assert page.locator('#researchScopeEvidence').is_hidden()
@@ -1499,6 +1513,7 @@ def research_gate(page, passed):
     page.wait_for_function("() => document.querySelector('#researchScopeStatus').textContent.includes('활성인 지식팩 목록도 같습니다')")
     assert '기준일에 활성: astronomy, computing, measurement' in b_result.inner_text()
     page.locator('#researchScopeClear').click()
+    assert scope_export.is_disabled()
     assert page.locator('#researchScopeResultB').is_hidden()
     assert json.loads(page.locator('#researchReport').input_value()) == claim
     scope.locator('summary').click()

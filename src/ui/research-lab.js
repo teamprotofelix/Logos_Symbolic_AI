@@ -11,7 +11,7 @@ const examples={
 };
 export function initResearchLab(root,download,openLearning){
  const $=id=>root.querySelector('#'+id),session=new ResearchSession(),type=$('researchType'),date=$('researchDate'),fields=$('researchFields'),status=$('researchStatus'),plan=$('researchPlan'),progress=$('researchProgress'),output=$('researchReport'),summary=$('researchSummary');
- const scopeComparison=initScopeComparison($('researchScopePanel'));
+ const scopeComparison=initScopeComparison($('researchScopePanel'),download);
  const candidate=$('researchHypothesisChoice'),observationValue=$('researchObservationValue'),observationUnit=$('researchObservationUnit');
  let shownReport=null,explanationError=null;
  function renderExplanation(v){

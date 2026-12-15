@@ -6178,7 +6178,7 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.4.5';
+const release='0.4.6';
 const modules=[
  {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
@@ -8228,7 +8228,7 @@ function learningPayload(p){
  // Strict allowlisted PR16/17 export. Never trust its approval or frequency as
  // authenticated review, and never ingest raw chat or personal evidence fields.
  reasoningFields(p,['schemaVersion','release','kind','diagnostic','example','expectation','observation','affectedModules','evidence','acceptanceTests','risk','priority','source','review']);
- requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2','0.4.3','0.4.4','0.4.5'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
+ requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2','0.4.3','0.4.4','0.4.5','0.4.6'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
  requireOK(['manual-review','explicit-request','lexical-gap','morphology-gap','semantic-ambiguity','knowledge-gap','proof-conflict','proof-invalid','claim-mismatch','source-invalid','generation-conflict','generation-limit','budget-exhausted','partial-plan','verification-error'].includes(p.diagnostic),'learning-diagnostic');text(p.example,180);reasoningFields(p.expectation,['status','behavior','judgment']);requireOK(p.expectation.status==='hypothesis-unverified'&&['review','supported','refuted'].includes(p.expectation.judgment)&&(p.kind==='proposition'||p.expectation.judgment==='review'),'learning-hypothesis');text(p.expectation.behavior,240);
  reasoningFields(p.observation,['kind','behavior','count','frequencyScope']);requireOK(['session-category-count','manual-no-observation'].includes(p.observation.kind)&&Number.isSafeInteger(p.observation.count)&&p.observation.count>=0&&p.observation.count<=10000&&(p.observation.kind==='manual-no-observation'?p.observation.count===0:p.observation.count>0)&&p.observation.frequencyScope==='session-only; category count, not example frequency','learning-frequency');requireOK(p.observation.behavior===(p.observation.kind==='manual-no-observation'?'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.':'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.'),'learning-observation');
  reasoningList(p.affectedModules,8,1);for(const x of p.affectedModules)requireOK(['core','vocabulary','morphology','semantics','nlg','knowledge','knowledge-packs','logic','composition','meta'].includes(x),'learning-module');requireOK(new Set(p.affectedModules).size===p.affectedModules.length,'learning-module');reasoningFields(p.evidence,['kind','registeredCoverage','registeredJudgment','independentFactCheck']);requireOK(p.evidence.kind==='diagnostic-category-only'&&p.evidence.independentFactCheck===false&&(p.evidence.registeredJudgment===null||verdicts.includes(p.evidence.registeredJudgment)),'learning-evidence');requireOK(['not-checked','registered-lexeme','not-found','registered-concept','ambiguous-alias','inactive-source','registered-proof-supported','registered-proof-refuted','registered-proof-unknown','registered-proof-conflict','no-verified-proof'].includes(p.evidence.registeredCoverage),'learning-coverage');
@@ -9286,12 +9286,32 @@ function compareSides(left,right){
  return left.judgment===right.judgment?'same-judgment':'different-judgment';
 }
 
+// Deliberately project each field from the completed internal snapshot.
+// This file does not carry enough information to replay or verify a proof.
+function comparisonSummary(result){
+ function sideSummary(side){
+  const p=side.proposition,d=side.packScope;
+  return {asOf:side.asOf,requestedPacks:side.enabled===null?null:[...side.enabled],
+   packScope:{active:[...d.active],excluded:[...d.excluded],inactive:[...d.inactive]},
+   status:side.status,reason:side.reason,judgment:side.judgment,
+   proposition:p?{typedArguments:[...p.typedArguments],predicateId:p.predicateId,polarity:p.polarity,contextId:p.contextId,scope:p.scope}:null,
+   reportId:side.reportId,proofId:side.proofId,
+   operands:side.operands.map(({role,status})=>({role,status})),
+   sources:side.sources.map(({id,ledgerId,locator})=>({id,ledgerId,locator}))};
+ }
+ const d=result.evidenceDelta;
+ return {schema:'logos.research-scope-summary',schemaVersion:'1.0',externalValidation:false,replayable:false,
+  status:result.status,sameDateActivePacks:result.sameDateActivePacks,left:sideSummary(result.left),right:sideSummary(result.right),
+  evidenceDelta:{status:d.status,unchanged:[...d.unchanged],revised:[...d.revised],leftOnly:[...d.leftOnly],rightOnly:[...d.rightOnly]}};
+}
+
 class ScopeComparisonSession {
  #generation=0;#active=null;#result=null;
  clear(){
   this.#generation++;this.#active?.cancel();this.#active=null;this.#result=null;
  }
  view(){return this.#result?clone(this.#result):null;}
+ exportSummary(){return this.#result?comparisonSummary(this.#result):null;}
  async run(raw,{yieldTask=()=>Promise.resolve()}={}){
   this.clear();
   const runId=this.#generation;
@@ -9344,16 +9364,16 @@ const operandLabels={
 };
 const verdictLabels={supported:'지지',refuted:'반박',unknown:'근거 부족',conflict:'상충'};
 
-function initScopeComparison(root){
+function initScopeComparison(root,download){
  const $=id=>root.querySelector('#'+id),engine=new ScopeComparisonSession();
  const question=$('researchScopeQuestion'),aDate=$('researchScopeDateA'),bDate=$('researchScopeDateB');
  const aPacks=$('researchScopePacksA'),bPacks=$('researchScopePacksB');
- const status=$('researchScopeStatus'),run=$('researchScopeRun'),clear=$('researchScopeClear');
+ const status=$('researchScopeStatus'),run=$('researchScopeRun'),clear=$('researchScopeClear'),exportBtn=$('researchScopeExport');
  const columns=[$('researchScopeResultA'),$('researchScopeResultB')],evidence=$('researchScopeEvidence');
  let epoch=0;
  const readPacks=field=>field.value.trim()?field.value.split(',').map(v=>v.trim()):null;
  function reset(){
-  epoch++;engine.clear();run.disabled=false;status.textContent='';evidence.replaceChildren();evidence.hidden=true;
+  epoch++;engine.clear();run.disabled=false;exportBtn.disabled=true;status.textContent='';evidence.replaceChildren();evidence.hidden=true;
   for(const col of columns){col.replaceChildren();col.hidden=true;}
  }
  function add(parent,tag,content){const e=document.createElement(tag);e.textContent=content;parent.append(e);return e;}
@@ -9374,6 +9394,7 @@ function initScopeComparison(root){
   add(evidence,'p','앱의 등록 기록을 비교한 결과입니다. 외부 자료 자체의 변경이나 사실의 변화를 확인한 것은 아닙니다.');
  }
  function render(result){
+  exportBtn.disabled=false;
   status.textContent=resultLabels[result.status]+(result.sameDateActivePacks?' 같은 기준일에 활성인 지식팩 목록도 같습니다.':'');
   renderDelta(result.evidenceDelta);
   [result.left,result.right].forEach((side,i)=>{
@@ -9404,6 +9425,10 @@ function initScopeComparison(root){
  now.setUTCDate(now.getUTCDate()-1);aDate.value=now.toISOString().slice(0,10);
  for(const input of [question,aDate,bDate,aPacks,bPacks])for(const event of ['input','change'])input.addEventListener(event,reset);
  clear.addEventListener('click',reset);
+ exportBtn.addEventListener('click',()=>{
+  const summary=engine.exportSummary();
+  if(summary)download('logos-research-scope-summary.json',JSON.stringify(summary,null,2),'application/json');
+ });
  run.addEventListener('click',async()=>{
   reset();const id=epoch;run.disabled=true;status.textContent='두 범위를 각각 검증 중입니다.';
   const r=await engine.run({question:question.value,left:{asOf:aDate.value,enabled:readPacks(aPacks)},right:{asOf:bDate.value,enabled:readPacks(bPacks)}},{yieldTask:()=>new Promise(resolve=>setTimeout(resolve,0))});
@@ -9432,7 +9457,7 @@ const examples={
 };
 function initResearchLab(root,download,openLearning){
  const $=id=>root.querySelector('#'+id),session=new ResearchSession(),type=$('researchType'),date=$('researchDate'),fields=$('researchFields'),status=$('researchStatus'),plan=$('researchPlan'),progress=$('researchProgress'),output=$('researchReport'),summary=$('researchSummary');
- const scopeComparison=initScopeComparison($('researchScopePanel'));
+ const scopeComparison=initScopeComparison($('researchScopePanel'),download);
  const candidate=$('researchHypothesisChoice'),observationValue=$('researchObservationValue'),observationUnit=$('researchObservationUnit');
  let shownReport=null,explanationError=null;
  function renderExplanation(v){
@@ -9785,7 +9810,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 multilingualUi=initMultilingualLab($('multilingual'));
 interactionUi=initInteractionPanel($('interaction'),()=>engine.interaction.view());interactionUi.render();
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":443};
+const buildMetrics={"testCount":445};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));
