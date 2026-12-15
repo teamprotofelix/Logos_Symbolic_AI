@@ -207,7 +207,7 @@
     {
       "path": "dist/app.js",
       "bytes": 889538,
-      "sha256": "148d2526494a31d48758f793fc3783beed85750c783413bc5488907d4e0d09ee"
+      "sha256": "e74a66fb3850d2da1f5f2453027fa4decd0704f899e788e1869181f342df1627"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -406,8 +406,8 @@
     },
     {
       "path": "docs/RESEARCH_SCOPE_COMPARISON.md",
-      "bytes": 4732,
-      "sha256": "a31f2f1516e79d59d7ce98de569df8b5e24150a1d130e48f23d1795414b2e0b3"
+      "bytes": 5736,
+      "sha256": "bc75434d27fa297563e2c52195c3cfb2e3a84fe7c464420476ba76d15454988b"
     },
     {
       "path": "docs/RESEARCH_SCOPE_EVALUATION.md",
@@ -447,7 +447,7 @@
     {
       "path": "index.html",
       "bytes": 965560,
-      "sha256": "f039ca49c2b2aa7593cda91dcbb13d9747fa2103d37a2ce4a8c33441a1b4a547"
+      "sha256": "3707372f620367091e7108ceaeb94a5faf91da310c29579ed872efb058772e7e"
     },
     {
       "path": "index.template.html",
@@ -1230,6 +1230,11 @@
       "sha256": "ebbd221d36dbf66a6105ce68ca029158177126e6c32d27c040bbe87ee63e13e4"
     },
     {
+      "path": "tests/research-scope-transition.test.js",
+      "bytes": 6893,
+      "sha256": "722a4eaa2e535ce31c3d504c0858f345f1dbc64cb0154b65defe827a563ee3b0"
+    },
+    {
       "path": "tests/research-scope.test.js",
       "bytes": 10985,
       "sha256": "6e62eb245b86fefb2cd17d2ecfbef093a757c6a9079db21298ea558c21d78b3b"
@@ -1250,5 +1255,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "1d2ed9649eb199e5716b967effb8cd35c5e548bba81bb45b53e61e7e4d051bf6"
+  "manifestSha256": "2c37da5203ba94aba4198dd80bca7bc8ba6b9c44a2c8ee408205ccc0d24930e9"
 }
