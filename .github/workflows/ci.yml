@@ -19,6 +19,14 @@ jobs:
       - run: npm run check
       - run: npm run benchmark:multilingual
       - run: npm run benchmark:research
+      - run: node scripts/benchmark-research-scope.mjs | tee "$RUNNER_TEMP/logos-research-scope.json"
+        shell: bash
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: logos-research-scope
+          path: ${{ runner.temp }}/logos-research-scope.json
+          if-no-files-found: ignore
       - run: npm run benchmark:scale -- --out "$RUNNER_TEMP/logos-scale.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
