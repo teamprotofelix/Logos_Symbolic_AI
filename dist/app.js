@@ -6178,8 +6178,9 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.3.4';
+const release='0.4.0';
 const modules=[
+ {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
  {id:'multilingual',name:'Cross-lingual semantic interface',description:'공통 개념 ID · 제한된 영어 문법 · 기존 증명 및 수량 검증',version:'1.0.2',source:'src/multilingual/semantic-interface.js'},
  {id:'performance',name:'Scalability & performance',description:'격리 합성 그래프·역색인·범위 캐시·취소 가능 질의 배치',version:'1.0.0',source:'src/performance/runner.js'},
@@ -8227,7 +8228,7 @@ function learningPayload(p){
  // Strict allowlisted PR16/17 export. Never trust its approval or frequency as
  // authenticated review, and never ingest raw chat or personal evidence fields.
  reasoningFields(p,['schemaVersion','release','kind','diagnostic','example','expectation','observation','affectedModules','evidence','acceptanceTests','risk','priority','source','review']);
- requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
+ requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
  requireOK(['manual-review','explicit-request','lexical-gap','morphology-gap','semantic-ambiguity','knowledge-gap','proof-conflict','proof-invalid','claim-mismatch','source-invalid','generation-conflict','generation-limit','budget-exhausted','partial-plan','verification-error'].includes(p.diagnostic),'learning-diagnostic');text(p.example,180);reasoningFields(p.expectation,['status','behavior','judgment']);requireOK(p.expectation.status==='hypothesis-unverified'&&['review','supported','refuted'].includes(p.expectation.judgment)&&(p.kind==='proposition'||p.expectation.judgment==='review'),'learning-hypothesis');text(p.expectation.behavior,240);
  reasoningFields(p.observation,['kind','behavior','count','frequencyScope']);requireOK(['session-category-count','manual-no-observation'].includes(p.observation.kind)&&Number.isSafeInteger(p.observation.count)&&p.observation.count>=0&&p.observation.count<=10000&&(p.observation.kind==='manual-no-observation'?p.observation.count===0:p.observation.count>0)&&p.observation.frequencyScope==='session-only; category count, not example frequency','learning-frequency');requireOK(p.observation.behavior===(p.observation.kind==='manual-no-observation'?'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.':'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.'),'learning-observation');
  reasoningList(p.affectedModules,8,1);for(const x of p.affectedModules)requireOK(['core','vocabulary','morphology','semantics','nlg','knowledge','knowledge-packs','logic','composition','meta'].includes(x),'learning-module');requireOK(new Set(p.affectedModules).size===p.affectedModules.length,'learning-module');reasoningFields(p.evidence,['kind','registeredCoverage','registeredJudgment','independentFactCheck']);requireOK(p.evidence.kind==='diagnostic-category-only'&&p.evidence.independentFactCheck===false&&(p.evidence.registeredJudgment===null||verdicts.includes(p.evidence.registeredJudgment)),'learning-evidence');requireOK(['not-checked','registered-lexeme','not-found','registered-concept','ambiguous-alias','inactive-source','registered-proof-supported','registered-proof-refuted','registered-proof-unknown','registered-proof-conflict','no-verified-proof'].includes(p.evidence.registeredCoverage),'learning-coverage');
@@ -8572,6 +8573,581 @@ function initMultilingualLab(root){
 return {initMultilingualLab};
 })();
 
+// research/schema.js
+__modules["research/schema.js"] = (() => {
+const {safeReasoningData, fingerprintCanonicalJSON, reasoningFields, deepFreezeReasoning} = __modules["reasoning/schema.js"];
+const {quantity} = __modules["experiment/quantities.js"];
+const researchVersion='1.0.0';
+const researchLimits=Object.freeze({nodes:32,edges:64,depth:12,bytes:1500000,items:80000,ledger:128,classes:16,candidates:4,maxMillis:15000});
+function canonicalResearch(x){return JSON.stringify(safeReasoningData(x,{bytes:researchLimits.bytes,items:researchLimits.items,depth:32}));}
+function researchDigest(x){return fingerprintCanonicalJSON(canonicalResearch(x));}
+function requireResearch(ok,code){if(!ok)throw Error(code);}
+function researchError(e){const s=String(e?.message??'invalid-research');return /^[a-z0-9-]{1,80}$/.test(s)?s:'invalid-research';}
+const types=['claim','comparison','hypothesis','quantitative','compound'];
+const alias=/^[\p{L}\p{N}_. -]{1,120}$/u;
+const question=/^[\p{L}\p{N}_. ,?？:：|!-]{1,200}$/u;
+const date=/^\d{4}-\d{2}-\d{2}$/;
+const packs=['astronomy','computing','measurement'];
+function normalizeResearch(raw){
+ const r=safeReasoningData(raw,{bytes:12000,items:100,depth:6});
+ reasoningFields(r,['type','asOf'],['enabled','question','secondQuestion','source','target','model']);
+ requireResearch(types.includes(r.type),'research-type');
+ requireResearch(typeof r.asOf==='string'&&date.test(r.asOf)&&Number.isFinite(Date.parse(r.asOf+'T00:00:00Z'))&&new Date(r.asOf+'T00:00:00Z').toISOString().slice(0,10)===r.asOf,'reference-date');
+ const enabled=Object.hasOwn(r,'enabled')?r.enabled:null;
+ requireResearch(enabled===null||Array.isArray(enabled)&&enabled.length<=packs.length&&new Set(enabled).size===enabled.length&&enabled.every(x=>packs.includes(x)),'pack-selection');
+ const out={type:r.type,asOf:r.asOf,enabled:enabled===null?null:[...enabled].sort()};
+ if(r.type==='claim'||r.type==='compound'){
+  const keys=r.type==='claim'?['question']:['question','secondQuestion'];
+  for(const k of keys){requireResearch(typeof r[k]==='string'&&question.test(r[k].trim())&&!r[k].includes('://'),'classification-question-required');out[k]=r[k].trim();}
+  requireResearch(r.type!=='compound'||out.question!==out.secondQuestion,'distinct-questions-required');
+  reasoningFields(r,['type','asOf',...keys],['enabled']);
+ }else if(r.type==='comparison'||r.type==='hypothesis'){
+  reasoningFields(r,['type','asOf','source','target'],['enabled']);
+  for(const k of ['source','target']){requireResearch(typeof r[k]==='string'&&alias.test(r[k].trim()),'concept-required');out[k]=r[k].trim();}
+  requireResearch(out.source!==out.target,'distinct-concepts-required');
+ }else{
+  reasoningFields(r,['type','asOf','model'],['enabled']);
+  const m=r.model;reasoningFields(m,['preset','values','goalOp','threshold','seed']);
+  requireResearch(['motion','conduction'].includes(m.preset)&&['lt','le','eq','ne','ge','gt'].includes(m.goalOp)&&Number.isSafeInteger(m.seed)&&m.seed>=1&&m.seed<=0xffffffff,'model-options');
+  const units=m.preset==='motion'?{speed:'m/s',duration:'s'}:{thickness:'cm',conductivity:'W/m/K',area:'m2',delta_t:'deltaK'};
+  reasoningFields(m.values,Object.keys(units));
+  const values={};for(const k of Object.keys(units)){requireResearch(typeof m.values[k]==='string','explicit-decimal-required');quantity(m.values[k],units[k]);values[k]=m.values[k];}
+  requireResearch(typeof m.threshold==='string','explicit-decimal-required');quantity(m.threshold,m.preset==='motion'?'m':'W');
+  out.model={preset:m.preset,values,goalOp:m.goalOp,threshold:m.threshold,seed:m.seed};
+ }
+ return deepFreezeReasoning(out);
+}
+return {researchVersion, researchLimits, canonicalResearch, researchDigest, requireResearch, researchError, normalizeResearch};
+})();
+
+// research/planner.js
+__modules["research/planner.js"] = (() => {
+const {normalizeResearch, canonicalResearch, researchDigest, researchVersion, researchLimits, requireResearch, researchError} = __modules["research/schema.js"];
+const {safeReasoningData, reasoningFields, deepFreezeReasoning} = __modules["reasoning/schema.js"];
+// Closed operation registry. User input never supplies executable modules or paths.
+const researchOperations=deepFreezeReasoning({
+ analyze:{module:'multilingual',in:[],out:'TypedProposition'},
+ analyzePublic:{module:'logic',in:[],out:'TypedProposition'},
+ analyzePack:{module:'knowledge-packs',in:[],out:'TypedProposition'},
+ prove:{module:'logic',in:['TypedProposition'],out:'VerifiedProof'},
+ resolve:{module:'knowledge-packs',in:[],out:'ConceptPair'},
+ compare:{module:'logic',in:['ConceptPair'],out:'VerifiedComparison'},
+ hypothesize:{module:'creativity',in:['VerifiedComparison'],out:'HypothesisReview'},
+ counterexample:{module:'creativity',in:['HypothesisReview'],out:'CounterexampleReview'},
+ calculate:{module:'experiment',in:[],out:'ExactQuantity'},
+ simulate:{module:'experiment',in:['ExactQuantity'],out:'SimulationReview'},
+ verifyModel:{module:'meta',in:['ExactQuantity','SimulationReview'],out:'ConditionalResult'},
+ compose:{module:'composition',in:['VerifiedProof','VerifiedProof'],out:'ComposedJudgment'}
+});
+function makeResearchPlan(raw){
+ const request=normalizeResearch(raw),nodes=[];
+ function add(id,op,depends=[],slot=null){const a=researchOperations[op];nodes.push({id,op,module:a.module,inputTypes:a.in,outputType:a.out,depends,slot});}
+ function analyzer(q){return /^논리\s*질의\s*[:：]/u.test(q)?'analyzePublic':/^지식\s*논리\s*[:：]/u.test(q)?'analyzePack':'analyze';}
+ if(request.type==='claim'||request.type==='compound'){
+  add('meaning',analyzer(request.question),[],'question');add('proof','prove',['meaning']);
+  if(request.type==='compound'){add('meaning2',analyzer(request.secondQuestion),[],'secondQuestion');add('proof2','prove',['meaning2']);add('combined','compose',['proof','proof2']);}
+ }else if(request.type==='comparison'||request.type==='hypothesis'){
+  add('concepts','resolve');add('comparison','compare',['concepts']);
+  if(request.type==='hypothesis'){add('hypotheses','hypothesize',['comparison']);add('opposition','counterexample',['hypotheses']);}
+ }else{add('exact','calculate');add('simulation','simulate',['exact']);add('model-check','verifyModel',['exact','simulation']);}
+ const body={schemaVersion:researchVersion,requestDigest:researchDigest(request),nodes,budget:{nodes:researchLimits.nodes,edges:researchLimits.edges,depth:researchLimits.depth,maxMillis:researchLimits.maxMillis}};
+ return deepFreezeReasoning({...body,digest:researchDigest(body)});
+}
+function validateResearchPlan(raw,request){
+ try{
+  const p=safeReasoningData(raw,{bytes:30000,items:1000,depth:8});
+  reasoningFields(p,['schemaVersion','requestDigest','nodes','budget','digest']);
+  requireResearch(Array.isArray(p.nodes)&&p.nodes.length>0&&p.nodes.length<=researchLimits.nodes,'node-limit');
+  const seen=new Map();let edges=0;
+  for(const n of p.nodes){
+   reasoningFields(n,['id','op','module','inputTypes','outputType','depends','slot']);
+   requireResearch(typeof n.id==='string'&&/^[a-z0-9-]{1,40}$/.test(n.id)&&!seen.has(n.id),'node-id');
+   const a=Object.hasOwn(researchOperations,n.op)?researchOperations[n.op]:null;
+   requireResearch(a&&n.module===a.module&&n.outputType===a.out&&canonicalResearch(n.inputTypes)===canonicalResearch(a.in),'operation-type');
+   requireResearch(Array.isArray(n.depends)&&n.depends.length===a.in.length&&new Set(n.depends).size===n.depends.length,'dependency-count');
+   const parents=n.depends.map(id=>seen.get(id));
+   requireResearch(parents.every((x,i)=>x&&x.type===a.in[i]),'dependency-order-or-type');
+   edges+=parents.length;const depth=1+Math.max(0,...parents.map(x=>x.depth));
+   requireResearch(edges<=researchLimits.edges&&depth<=researchLimits.depth,'dag-budget');
+   seen.set(n.id,{type:a.out,depth});
+  }
+  const expected=makeResearchPlan(request);
+  requireResearch(canonicalResearch(p)===canonicalResearch(expected),'plan-request-mismatch');
+  return {ok:true,plan:expected};
+ }catch(e){return {ok:false,reason:researchError(e)};}
+}
+return {researchOperations, makeResearchPlan, validateResearchPlan};
+})();
+
+// research/adapters.js
+__modules["research/adapters.js"] = (() => {
+const {analyzeLanguage} = __modules["multilingual/semantic-interface.js"];
+const {publicReasoningSnapshot} = __modules["data/reasoning-knowledge.js"];
+const {createKnowledgeCatalog, bundledKnowledgePacks} = __modules["knowledge/catalog.js"];
+const {reasoningByAliases, parseReasoningCommand} = __modules["reasoning/query.js"];
+const {resolveEntity} = __modules["reasoning/graph.js"];
+const {auditExperiment} = __modules["meta/experiment-audit.js"];
+const {replayProof} = __modules["reasoning/proof.js"];
+const {combineEvidence} = __modules["reasoning/composition.js"];
+const {HypothesisSession} = __modules["creativity/session.js"];
+const {ExperimentSession} = __modules["experiment/session.js"];
+const {experimentPresets} = __modules["experiment/simulation.js"];
+const {quantity, operate, compare, serializeQuantity} = __modules["experiment/quantities.js"];
+const {canonicalResearch, researchDigest, researchLimits, requireResearch} = __modules["research/schema.js"];
+const clone=x=>JSON.parse(JSON.stringify(x));
+function researchResources(request){
+ let catalog=null;
+ return {catalog(){catalog??=createKnowledgeCatalog(bundledKnowledgePacks,{asOf:request.asOf,enabled:request.enabled});return catalog;}};
+}
+function resolve(c,alias){const m=c.resolve(alias);requireResearch(m.status==='resolved','inactive-ambiguous-or-unknown-concept');return m.entry;}
+function proposition(subject,predicateId,object,polarity,contextId,at){return {typedArguments:[subject,object],predicateId,polarity,contextId,scope:'default',at};}
+function analyzePublic(q){
+ const p=parseReasoningCommand(q);requireResearch(p&&!p.error&&['is_a','instance_of'].includes(p.predicateId),'unsupported-classification-grammar');
+ const a=resolveEntity(p.subject,publicReasoningSnapshot),b=resolveEntity(p.object,publicReasoningSnapshot);
+ requireResearch(a.status==='resolved'&&b.status==='resolved'&&b.entity.kind==='class'&&a.entity.kind===(p.predicateId==='is_a'?'class':'individual'),'concept-type');
+ return {language:'ko',lexiconDigest:null,query:proposition(a.entity.id,p.predicateId,b.entity.id,p.polarity,'public',null)};
+}
+function analyzePack(q,resources){
+ // Explicit pack queries are bound to the selected historical UTC catalog.
+ const explicit=/^지식\s*논리\s*[:：]\s*([^|]+)\|\s*(not )?(is_a|instance_of)\s*\|\s*([^|]+)$/u.exec(q);
+ requireResearch(explicit,'unsupported-classification-grammar');const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind==='class'&&(explicit[3]==='instance_of'?a.kind==='individual':a.kind==='class'),'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};
+}
+function analyze(q,resources){
+ const f=analyzeLanguage(q),p=f.canonical;
+ requireResearch(f.status==='resolved'&&['classification','supertype'].includes(p?.intent)&&['is_a','instance_of'].includes(p.predicateId)&&['public','pack'].includes(p.contextId),'unsupported-classification-grammar');
+ let at=null;
+ if(p.contextId==='pack'){const c=resources.catalog();requireResearch(p.typedArguments.every(id=>c.get(id)),'inactive-ambiguous-or-unknown-concept');at=c.queryTime;}
+ return {language:f.language,lexiconDigest:f.lexiconDigest,query:proposition(p.typedArguments[0],p.predicateId,p.typedArguments[1],p.polarity,p.contextId,at)};
+}
+function checkedProof(query,resources){
+ const pack=query.contextId==='pack',c=pack?resources.catalog():null,snapshot=c?.snapshot??publicReasoningSnapshot;
+ const [subject,object]=query.typedArguments;
+ const r=pack?c.reason(subject,query.predicateId,object,query.polarity):reasoningByAliases({subject,object,predicateId:query.predicateId,polarity:query.polarity,contextId:query.contextId,scope:query.scope,at:query.at},snapshot);
+ requireResearch(r.proofVerified&&r.proof?.complete&&replayProof(r.proof,snapshot).ok&&canonicalResearch(r.proof.query)===canonicalResearch(query),'proof-not-verified');
+ const proof=r.proof,ids=new Set();
+ for(const side of [proof.positiveProof,proof.negativeProof])if(side)for(const id of [...side.evidenceIds,...side.conflictEvidenceIds])ids.add(id);
+ const sources=[...ids].sort().map(id=>{const e=snapshot.evidence.find(x=>x.id===id);requireResearch(e,'source-missing');return {id,record:e,card:c?.sourceCard(id)??null};});
+ return {query,judgment:r.status,conflictDependent:proof.conflictDependent,proofId:researchDigest(proof),proof,sources,snapshotId:snapshot.snapshotId,disposition:['supported','refuted'].includes(r.status)&&!proof.conflictDependent&&sources.length?'locally-supported':'withheld'};
+}
+function conceptPair(r,res){
+ const c=res.catalog(),a=resolve(c,r.source),b=resolve(c,r.target);
+ requireResearch(a.id!==b.id&&a.kind===b.kind&&['class','individual'].includes(a.kind),'distinct-compatible-concepts-required');
+ return {left:{id:a.id,label:a.label,kind:a.kind,source:a.source},right:{id:b.id,label:b.label,kind:b.kind,source:b.source},predicate:a.kind==='individual'?'instance_of':'is_a',snapshotId:c.snapshot.snapshotId,asOf:c.asOf};
+}
+// Select potential classification targets from registered edges only. The
+// existing proof engine, including negative witnesses, decides every claim.
+function candidates(c,id,predicate){
+ const found=new Set(),queue=[{id,predicate,depth:0}],seen=new Set([id]);
+ for(let i=0;i<queue.length;i++){
+  const q=queue[i];
+  for(const p of c.snapshot.propositions){if(p.contextId!=='pack'||p.scope!=='default'||p.predicateId!==q.predicate||p.typedArguments[0]!==q.id)continue;
+   const target=p.typedArguments[1];if(p.polarity==='negative'){if(q.depth===0){found.add(target);requireResearch(found.size<=researchLimits.classes,'comparison-budget');}continue;}if(seen.has(target))continue;
+   requireResearch(q.depth<8&&found.size<researchLimits.classes,'comparison-budget');seen.add(target);found.add(target);queue.push({id:target,predicate:'is_a',depth:q.depth+1});}
+ }
+ return [...found].sort();
+}
+function comparePair(pair,res){
+ const c=res.catalog();requireResearch(pair.snapshotId===c.snapshot.snapshotId,'snapshot-mismatch');
+ const targets=[...new Set([...candidates(c,pair.left.id,pair.predicate),...candidates(c,pair.right.id,pair.predicate)])].sort();
+ requireResearch(targets.length<=researchLimits.classes,'comparison-budget');
+ const rows=targets.map(id=>{
+  const left=checkedProof(proposition(pair.left.id,pair.predicate,id,'positive','pack',c.queryTime),res),right=checkedProof(proposition(pair.right.id,pair.predicate,id,'positive','pack',c.queryTime),res);
+  return {classId:id,label:c.get(id)?.label??id,left,right};
+ });
+ const yes=x=>x.judgment==='supported'&&x.disposition==='locally-supported';
+ return {pair,rows,shared:rows.filter(x=>yes(x.left)&&yes(x.right)).map(x=>x.classId),leftOnlyRegistered:rows.filter(x=>yes(x.left)&&!yes(x.right)).map(x=>x.classId),rightOnlyRegistered:rows.filter(x=>yes(x.right)&&!yes(x.left)).map(x=>x.classId),limitation:'One-sided registered support does not prove absence on the other side; classification is not physical equivalence.'};
+}
+function hypothesis(comparison,r){
+ const p=comparison.pair,session=new HypothesisSession({asOf:r.asOf,enabled:r.enabled,limits:{maxCandidates:researchLimits.candidates}});
+ const result=session.generate({source:p.left.id,target:p.right.id,predicate:p.predicate,purpose:'comparison'},{asOf:r.asOf});
+ requireResearch(result.ok&&result.audit?.ok&&result.snapshot===p.snapshotId,'hypothesis-replay-failed');
+ for(const h of result.candidates){requireResearch(h.relation.subject===p.right.id&&h.relation.predicate===p.predicate&&h.relation.polarity==='positive'&&comparison.shared.includes(h.combination.sharedClass.id),'hypothesis-comparison-binding');}
+ return {kind:'hypothesis-only',confirmed:false,report:result,shared:comparison.shared};
+}
+function opposition(h){
+ return {kind:'planning-only',confirmed:false,complete:h.report.complete,items:h.report.candidates.map(x=>({id:x.id,status:x.status,relation:x.relation,missingPremises:x.missingPremises,counterexamples:x.counterexamples.map(y=>({kind:y.kind,relation:y.relation,sources:y.sources,proof:y.proof,sharedClassProof:y.sharedClassProof??null})),falsificationCondition:x.falsificationCondition,verificationMethod:x.verificationMethod})),limitation:'Independent documentary review required; no external search, experiment or quantitative bridge.'};
+}
+function calculate(r){
+ const m=r.model,v=m.values;
+ let exact,unit;
+ if(m.preset==='motion'){exact=operate('mul',quantity(v.speed,'m/s'),quantity(v.duration,'s'));unit='m';}
+ else{exact=operate('div',operate('mul',operate('mul',quantity(v.conductivity,'W/m/K'),quantity(v.area,'m2')),quantity(v.delta_t,'deltaK')),quantity(v.thickness,'cm'));unit='W';}
+ return {kind:'conditional',quantity:serializeQuantity(exact,unit),goalMet:compare(m.goalOp,exact,quantity(m.threshold,unit)),assumptions:clone(m)};
+}
+function simulate(exact,r){
+ requireResearch(canonicalResearch(exact.assumptions)===canonicalResearch(r.model),'model-binding');
+ const m=clone(experimentPresets[r.model.preset]);
+ for(const v of m.variables){v.value=r.model.values[v.id];if(v.role==='independent')v.spread='0';}
+ m.seed=r.model.seed;m.trials=1;m.goal.op=r.model.goalOp;m.goal.threshold.value=r.model.threshold;
+ const session=new ExperimentSession(),record=session.run(m);
+ requireResearch(record?.ok&&record.report?.kind==='simulation-report'&&record.observations.length===0&&record.report.rows.length===1,'simulation-withheld');
+ return {model:m,record};
+}
+function verifyModel(exact,sim){
+ const report=sim.record.report,row=report.rows[0],v=row.values[sim.model.goal.output];
+ requireResearch(auditExperiment(report,sim.model).ok&&canonicalResearch(v)===canonicalResearch(exact.quantity)&&row.goalMet===exact.goalMet,'calculation-simulation-mismatch');
+ return {kind:'conditional',quantity:exact.quantity,goalMet:exact.goalMet,simulationId:report.id,modelDigest:report.modelDigest,empiricalValidation:false};
+}
+function executeResearchOperation(node,inputs,r,res){
+ switch(node.op){
+  case 'analyze':return analyze(r[node.slot],res);
+  case 'analyzePublic':return analyzePublic(r[node.slot]);
+  case 'analyzePack':return analyzePack(r[node.slot],res);
+  case 'prove':return checkedProof(inputs[0].query,res);
+  case 'resolve':return conceptPair(r,res);
+  case 'compare':return comparePair(inputs[0],res);
+  case 'hypothesize':return hypothesis(inputs[0],r);
+  case 'counterexample':return opposition(inputs[0]);
+  case 'calculate':return calculate(r);
+  case 'simulate':return simulate(inputs[0],r);
+  case 'verifyModel':return verifyModel(inputs[0],inputs[1]);
+  case 'compose':{const judgment=combineEvidence('and',inputs.map(x=>x.judgment));return {judgment,proofIds:inputs.map(x=>x.proofId),disposition:inputs.every(x=>x.disposition==='locally-supported')&&['supported','refuted'].includes(judgment)?'locally-supported':'withheld'};}
+  default:throw Error('unregistered-operation');
+ }
+}
+return {researchResources, executeResearchOperation};
+})();
+
+// research/report.js
+__modules["research/report.js"] = (() => {
+const {researchDigest, researchLimits, requireResearch, canonicalResearch, researchVersion} = __modules["research/schema.js"];
+const {modules} = __modules["modules/registry.js"];
+const {deepFreezeReasoning} = __modules["reasoning/schema.js"];
+// The ledger contains references to actual module results. Same source and
+// scope are deduplicated; counts never contribute to a confidence score.
+function buildResearchReport(request,plan,steps){
+ const evidence=new Map(),claims=[];
+ function put(kind,key,value,stepId){
+  const id='e-'+researchDigest({kind,key}).slice(0,32),old=evidence.get(id);
+  if(old){requireResearch(canonicalResearch(old.value)===canonicalResearch(value),'evidence-collision');if(!old.stepIds.includes(stepId))old.stepIds.push(stepId);}
+  else{requireResearch(evidence.size<researchLimits.ledger,'ledger-limit');evidence.set(id,{id,kind,key,value,stepIds:[stepId]});}
+  return id;
+ }
+ function source(snapshotId,s,stepId){
+  const card=s.card??(s.packId?s:null),record=card?null:s.record;
+  requireResearch(card||record,'source-missing');
+  return put('public-source',snapshotId+'|'+s.id,{id:s.id,record,card},stepId);
+ }
+ function proof(p,stepId){
+  const raw=p.proof,proofId=researchDigest(raw),snapshotId=raw.snapshotId;
+  const sides=[['positive',raw.positiveProof],['negative',raw.negativeProof]];
+  const sourceIds=(p.sources??[]).map(s=>source(snapshotId,s,stepId)).sort();
+  const directions=sides.filter(x=>x[1]).map(x=>({polarity:x[0],premiseIds:x[1].premiseIds,evidenceIds:x[1].evidenceIds,conflictEvidenceIds:x[1].conflictEvidenceIds}));
+  const id=put('logical-proof',proofId,{proofId,query:raw.query,snapshotId,judgment:raw.status,conflictDependent:raw.conflictDependent,directions,sourceIds},stepId);
+  const related=[id,...sourceIds];
+  if(raw.status==='unknown'||raw.status==='conflict'||raw.conflictDependent)related.push(put('missing-evidence',proofId,{reason:raw.status==='unknown'?'open-world-no-proof':'conflicting-witness-or-premise'},stepId));
+  return related;
+ }
+ function claim(id,kind,judgment,disposition,value,evidenceIds){
+  requireResearch(evidenceIds.length>0&&evidenceIds.every(x=>evidence.has(x)),'claim-without-evidence');
+  claims.push({id,kind,judgment,disposition,value,evidenceIds:[...new Set(evidenceIds)]});
+ }
+ const proofById=new Map();
+ for(const s of steps){
+  const v=s.value;
+  if(s.outputType==='VerifiedProof'){const ids=proof(v,s.id);proofById.set(v.proofId,ids);claim(s.id,'classification',v.judgment,v.disposition,v.query,ids);}
+  else if(s.outputType==='VerifiedComparison'){
+   for(const row of v.rows){for(const side of ['left','right']){const p=row[side];claim(s.id+'-'+side+'-'+row.classId,'classification',p.judgment,p.disposition,p.query,proof(p,s.id));}}
+   const ids=[v.pair.left,v.pair.right].map(x=>source(v.pair.snapshotId,x.source,s.id));
+   // A concept-card may also be a proof source, but concept cards are not
+   // independent deductive witnesses. Class comparisons refer to proof claims.
+   claim(s.id,'comparison',null,'planning-only',{shared:v.shared,leftOnlyRegistered:v.leftOnlyRegistered,rightOnlyRegistered:v.rightOnlyRegistered,limitation:v.limitation},[...ids,...claims.filter(x=>x.id.startsWith(s.id+'-')).flatMap(x=>x.evidenceIds)]);
+  }else if(s.outputType==='HypothesisReview'){
+   for(const h of v.report.candidates){
+    const id=put('hypothesis',h.id,{id:h.id,digest:h.digest,status:h.status,relation:h.relation,versions:h.versions,confirmed:false},s.id);
+    const supporting=h.supportSources.map(x=>source(h.versions.snapshot,x,s.id));
+    const premises=h.premises.flatMap(p=>proof(p,s.id));
+    const target=proof(h.targetCheck,s.id);
+    const opposing=h.counterexamples.flatMap((x,i)=>{
+     const refs=[...proof(x,s.id),...(x.sharedClassProof?proof(x.sharedClassProof,s.id):[])];
+     return [put('counterevidence',h.id+'|'+i,{kind:x.kind,relation:x.relation,proofId:researchDigest(x.proof),evidenceIds:refs},s.id),...refs];
+    });
+    claim(h.id,'hypothesis',h.status==='conflict'?'conflict':h.status==='refuted'?'refuted':'unknown','hypothesis-only',{relation:h.relation,missingPremises:h.missingPremises,falsificationCondition:h.falsificationCondition},[id,...supporting,...premises,...target,...opposing]);
+   }
+   if(!v.report.candidates.length){const id=put('missing-evidence',s.id,{reason:v.report.reason},s.id);claim(s.id,'hypothesis','unknown','withheld',{reason:v.report.reason},[id]);}
+  }else if(s.outputType==='CounterexampleReview'){
+   const ids=claims.filter(c=>c.kind==='hypothesis').flatMap(c=>c.evidenceIds);
+   const missing=put('missing-evidence',s.id,{reason:'independent-documentary-evidence-required',complete:v.complete},s.id);
+   claim(s.id,'followup-plan',null,'planning-only',{items:v.items.map(x=>({id:x.id,status:x.status,missingPremises:x.missingPremises,falsificationCondition:x.falsificationCondition,verificationMethod:x.verificationMethod})),limitation:v.limitation},[...ids,missing]);
+  }else if(s.outputType==='ComposedJudgment'){
+   claim(s.id,'conjunction',v.judgment,v.disposition,{operator:'and',proofIds:v.proofIds},v.proofIds.flatMap(id=>proofById.get(id)??[]));
+  }else if(s.outputType==='ConditionalResult'){
+   const ex=steps.find(x=>x.id==='exact').value,sim=steps.find(x=>x.id==='simulation').value;
+   const a=put('hypothetical-assumption','model',ex.assumptions,'exact');
+   const b=put('exact-calculation',researchDigest(ex),ex,'exact');
+   const c=put('simulated-result',v.simulationId,{id:v.simulationId,modelDigest:v.modelDigest,goalMet:v.goalMet,rows:sim.record.report.rows,empiricalValidation:false},'simulation');
+   claim(s.id,'model',null,'conditional',v,[a,b,c]);
+  }
+ }
+ requireResearch(claims.length>0,'no-research-claims');
+ const chosen=[...new Set(steps.map(x=>x.module).concat('meta','research'))].sort();
+ const status=claims.every(x=>x.disposition==='withheld')?'withheld':claims.some(x=>x.disposition==='withheld'||x.disposition==='hypothesis-only'||x.disposition==='planning-only')?'limited':'completed';
+ const body={schemaVersion:researchVersion,kind:'research-review-only',request,plan,steps,claims,ledger:[...evidence.values()],status,modules:chosen.map(id=>({id,version:modules.find(m=>m.id===id)?.version??researchVersion})),limits:['Local registered knowledge only; no external source authentication.','Open-world unknown is not false.','Hypotheses are not facts; simulations are not observations.','Research execution is read-only.'],authority:{authenticated:false,empiricalValidation:false,publicKnowledgeWrite:false,memoryWrite:false,automaticApply:false,publicSubmission:false}};
+ return deepFreezeReasoning({...body,id:'research-'+researchDigest(body)});
+}
+function researchMarkdown(r){
+ const lines=['# LOGOS-01 Research Report','research-review-only','UTC '+r.request.asOf,'Type: '+r.request.type,'Status: '+r.status,'Report: '+r.id,'','## Request',JSON.stringify(r.request),'','## Plan and modules',...r.plan.nodes.map(x=>'- '+x.id+' / '+x.module+' / '+x.outputType+' <- '+x.depends.join(', ')),'','## Claims',...r.claims.map(c=>'- '+c.id+' | '+c.disposition+' | '+(c.judgment??'not-applicable')+' | '+JSON.stringify(c.value)+' | evidence: '+c.evidenceIds.join(', ')),'','## Evidence ledger',...r.ledger.map(e=>'- '+e.id+' | '+e.kind+' | '+JSON.stringify(e.value)),'','## Limits and further review',...r.limits.map(x=>'- '+x),'','## Reproduction','Plan digest: '+r.plan.digest,...r.steps.map(s=>'- '+s.id+': '+s.outputDigest),'Modules: '+JSON.stringify(r.modules)];
+ return lines.join('\n')+'\n';
+}
+
+function researchSummaryLines(r,language='ko'){
+ const ko=language==='ko',labels={supported:'지지',refuted:'반박',conflict:'상충',unknown:'근거 부족','locally-supported':'로컬 근거',conditional:'조건부','hypothesis-only':'가설만','planning-only':'계획만',withheld:'판단 유보'};
+ const name=(id)=>r.steps.flatMap(s=>s.outputType==='ConceptPair'?[s.value.left,s.value.right]:[]).find(x=>x.id===id)?.label??id;
+ const lines=[ko?'연구 검토 전용 · 외부 검증 아님':'Research review only · not externally verified',ko?'UTC 기준일: '+r.request.asOf:'UTC reference date: '+r.request.asOf];
+ for(const c of r.claims){let content;
+  if(c.kind==='classification'){const q=c.value;content=q.typedArguments.map(name).join(' → ')+' | '+(q.polarity==='negative'?'not ':'')+q.predicateId;}
+  else if(c.kind==='model'){const q=c.value.quantity;content=q.value+' '+q.unit+' · '+(ko?(c.value.goalMet?'가정상 목표 충족':'가정상 목표 미충족'):(c.value.goalMet?'goal met under assumptions':'goal not met under assumptions'));}
+  else if(c.kind==='comparison')content=(ko?'공통 등록 분류: ':'Shared registered classes: ')+(c.value.shared.join(', ')||'—');
+  else if(c.kind==='hypothesis'&&c.value.relation){const q=c.value.relation;content=q.subject+' '+q.predicate+' '+q.object+' · '+(ko?'독립 근거 필요':'independent evidence required');}
+  else if(c.kind==='followup-plan')content=ko?'후속 문헌 및 반증 조건 검토':'Review documentary evidence and falsification conditions';
+  else content=c.kind;
+  lines.push(content+' · '+(ko?labels[c.disposition]??c.disposition:c.disposition)+(c.judgment?' / '+(ko?labels[c.judgment]??c.judgment:c.judgment):'')+' ['+c.evidenceIds.join(', ')+']');
+ }
+ return lines;
+}
+return {buildResearchReport, researchMarkdown, researchSummaryLines};
+})();
+
+// research/orchestrator.js
+__modules["research/orchestrator.js"] = (() => {
+const {normalizeResearch, canonicalResearch, researchDigest, researchLimits, requireResearch, researchError} = __modules["research/schema.js"];
+const {makeResearchPlan, validateResearchPlan} = __modules["research/planner.js"];
+const {executeResearchOperation, researchResources} = __modules["research/adapters.js"];
+const {buildResearchReport} = __modules["research/report.js"];
+const {deepFreezeReasoning} = __modules["reasoning/schema.js"];
+function researchIterator(raw,rawPlan){
+ return (function*(){
+  try{
+   const request=normalizeResearch(raw),checked=validateResearchPlan(rawPlan??makeResearchPlan(request),request);
+   requireResearch(checked.ok,checked.reason??'invalid-plan');
+   const plan=checked.plan,res=researchResources(request),steps=[],byId=new Map(),start=Date.now();
+   for(const n of plan.nodes){
+    requireResearch(Date.now()-start<=researchLimits.maxMillis,'research-time-limit');
+    const parents=n.depends.map(id=>byId.get(id)),inputDigests=parents.map(p=>p.outputDigest);
+    const v=executeResearchOperation(n,parents.map(p=>p.value),request,res);
+    const step=deepFreezeReasoning({id:n.id,op:n.op,module:n.module,outputType:n.outputType,depends:n.depends,inputDigests,inputDigest:researchDigest({request:plan.requestDigest,node:n.id,parents:inputDigests}),value:v,outputDigest:researchDigest(v)});
+    steps.push(step);byId.set(n.id,step);canonicalResearch(steps);
+    yield {id:n.id,module:n.module,outputType:n.outputType,outputDigest:step.outputDigest};
+   }
+   requireResearch(Date.now()-start<=researchLimits.maxMillis,'research-time-limit');
+   const report=buildResearchReport(request,plan,steps);canonicalResearch(report);return {ok:true,report};
+  }catch(e){return {ok:false,status:'withheld',reason:researchError(e),report:null};}
+ })();
+}
+function runResearch(raw,plan){
+ const it=researchIterator(raw,plan);let x=it.next();while(!x.done)x=it.next();return x.value;
+}
+return {researchIterator, runResearch};
+})();
+
+// meta/research-audit.js
+__modules["meta/research-audit.js"] = (() => {
+const {canonicalResearch, normalizeResearch, researchError} = __modules["research/schema.js"];
+const {makeResearchPlan, validateResearchPlan} = __modules["research/planner.js"];
+const {runResearch} = __modules["research/orchestrator.js"];
+// Full reconstruction from the independently supplied request, never the
+// candidate's self-asserted plan, status, evidence or re-computed digest.
+function auditResearch(rawRequest,report){
+ try{
+  const request=normalizeResearch(rawRequest),plan=makeResearchPlan(request);
+  const candidate=JSON.parse(canonicalResearch(report));
+  if(!candidate||!validateResearchPlan(candidate.plan,request).ok)return {ok:false,status:'withheld',reason:'plan-mismatch'};
+  const fresh=runResearch(request,plan);
+  if(!fresh.ok||canonicalResearch(candidate)!==canonicalResearch(fresh.report))return {ok:false,status:'withheld',reason:'research-replay-mismatch'};
+  return {ok:true,status:'verified-local-replay',reportId:fresh.report.id,externalValidation:false};
+ }catch(e){return {ok:false,status:'withheld',reason:researchError(e)};}
+}
+return {auditResearch};
+})();
+
+// research/session.js
+__modules["research/session.js"] = (() => {
+const {normalizeResearch, researchError} = __modules["research/schema.js"];
+const {makeResearchPlan} = __modules["research/planner.js"];
+const {researchIterator} = __modules["research/orchestrator.js"];
+const {auditResearch} = __modules["meta/research-audit.js"];
+const {researchMarkdown, researchSummaryLines} = __modules["research/report.js"];
+const {interactionIntent} = __modules["interaction/policy.js"];
+const {ExperimentSession} = __modules["experiment/session.js"];
+const {HypothesisSession} = __modules["creativity/session.js"];
+const {canonicalResearch, researchLimits} = __modules["research/schema.js"];
+let serial=0;
+const clone=x=>JSON.parse(JSON.stringify(x));
+class ResearchSession{
+ #id=++serial;#revision=0;#generation=0;#request=null;#plan=null;#report=null;#approval=null;#export=null;#progress=[];#audit=null;#status='draft';#reason=null;#ticketSerial=0;#clock;#expires=0;#sideTicket=null;#documentary=null;#observationSession=null;
+ constructor(clock=()=>Date.now()){this.#clock=clock;}
+ #ticket(kind){return kind+'-'+this.#id+'-'+this.#revision+'-'+this.#generation+'-'+(++this.#ticketSerial);}
+ #clear(status){this.#generation++;this.#expires=0;this.#sideTicket=null;this.#documentary=null;this.#observationSession?.reset();this.#observationSession=null;this.#approval=null;this.#export=null;this.#report=null;this.#audit=null;this.#progress=[];this.#reason=null;this.#status=status;}
+ reset(){this.#clear('draft');this.#revision++;this.#request=null;this.#plan=null;}
+ cancel(){this.#clear('cancelled');this.#request=null;this.#plan=null;}
+ prepare(raw){this.reset();try{this.#request=normalizeResearch(raw);this.#plan=makeResearchPlan(this.#request);this.#status='ready-for-review';this.#approval=this.#ticket('run');this.#expires=this.#clock()+300000;}catch(e){this.#status='clarification-required';this.#reason=researchError(e);}return this.view();}
+ view(){return clone({sessionId:this.#id,revision:this.#revision,status:this.#status,reason:this.#reason,plan:this.#plan,approval:this.#approval,progress:this.#progress,report:this.#report,audit:this.#audit,documentary:this.#documentary,observations:this.#observationSession?.view()?.observations??[]});}
+ async run(ticket,consent,{yieldTask=()=>Promise.resolve(),onProgress=()=>{}}={}){
+  if(consent!==true||!ticket||ticket!==this.#approval||this.#status!=='ready-for-review')return {ok:false,reason:'run-not-authorized'};
+  if(this.#clock()>=this.#expires){this.#clear('stale');this.#reason='approval-expired';return {ok:false,reason:this.#reason};}
+  this.#approval=null;this.#status='running';const generation=++this.#generation,request=this.#request,plan=this.#plan;
+  const active=()=>generation===this.#generation&&this.#status==='running';
+  const it=researchIterator(request,plan);
+  try{
+   while(true){await yieldTask();if(!active()){it.return();return {ok:false,reason:'cancelled'};}
+    const step=it.next();
+    if(step.done){const r=step.value;if(!r.ok){this.#status='withheld';this.#reason=r.reason;return {ok:false,reason:r.reason};}
+     const audit=auditResearch(request,r.report);
+     await yieldTask();if(!active())return {ok:false,reason:'cancelled'};
+     if(!audit.ok){this.#status='withheld';this.#reason=audit.reason;return {ok:false,reason:audit.reason};}
+     this.#report=r.report;this.#audit=audit;this.#status=r.report.status;return {ok:true,reportId:r.report.id};
+    }
+    this.#progress.push(step.value);onProgress(this.view());
+   }
+  }catch(e){if(active()){this.#clear('failed');this.#reason=researchError(e);}return {ok:false,reason:'research-execution-failed'};}
+ }
+ replay(reportId){if(!this.#report||reportId!==this.#report.id)return {ok:false,reason:'no-current-report'};const a=auditResearch(this.#request,this.#report);if(!a.ok){this.#clear('stale');this.#reason=a.reason;}return a;}
+ // Read-only follow-up is bound to the current report, not a general "yes".
+ followup(reportId,text){
+  if(!this.#report||reportId!==this.#report.id)return null;
+  const intent=interactionIntent(text);
+  const reportRequest=/^그 근거를 연구 보고서 형태로 보여줘[.!?？]?$/u.test(String(text??'').trim());
+  if(!reportRequest&&!['EXPLAIN','SUMMARIZE'].includes(intent.action))return null;
+  if(!this.replay(reportId).ok)return null;
+  const language=reportRequest?'ko':intent.language;return {language,summary:researchSummaryLines(this.#report,language),report:clone(this.#report)};
+ }
+ // Sidecars never change the canonical research report or its authority.
+ #side(kind,reportId,subject=null){
+  this.#sideTicket=null;
+  if(!this.#report||this.#report.id!==reportId||!this.#audit?.ok)return null;
+  const ticket=this.#ticket(kind);this.#sideTicket={ticket,kind,reportId,subject,expires:this.#clock()+300000};return ticket;
+ }
+ #take(kind,ticket,consent){
+  const x=this.#sideTicket;this.#sideTicket=null;
+  if(!x||x.kind!==kind||x.ticket!==ticket||consent!==true||this.#clock()>=x.expires||this.#report?.id!==x.reportId||!this.replay(x.reportId).ok)return null;
+  return x;
+ }
+ prepareHypothesisReview(reportId,hypothesisId){
+  this.#sideTicket=null;
+  const h=this.#report?.steps.find(s=>s.outputType==='HypothesisReview')?.value.report.candidates.find(c=>c.id===hypothesisId);
+  if(!h||h.status!=='unverified')return null;
+  return this.#side('hypothesis-review',reportId,hypothesisId);
+ }
+ reviewHypothesis(ticket,consent){
+  const x=this.#take('hypothesis-review',ticket,consent);if(!x)return {ok:false,reason:'hypothesis-review-not-authorized'};
+  this.#documentary=null;
+  try{
+   const r=this.#request,stored=this.#report.steps.find(s=>s.outputType==='HypothesisReview').value.report;
+   const hs=new HypothesisSession({asOf:r.asOf,enabled:r.enabled,limits:{maxCandidates:researchLimits.candidates}});
+   const fresh=hs.generate(stored.request,{asOf:r.asOf});
+   if(!fresh.ok||!fresh.audit?.ok||canonicalResearch(fresh)!==canonicalResearch(stored))return {ok:false,reason:'hypothesis-replay-mismatch'};
+   const selected=hs.select(x.subject);if(!selected||!hs.decide(selected.ticket,'review-approved',true))return {ok:false,reason:'hypothesis-review-rejected'};
+   const es=new ExperimentSession(id=>hs.researchLink(id)),record=es.planHypothesis(x.subject);
+   if(!record?.ok||record.report.kind!=='documentary-plan'||record.report.missingQuantitativeBridge!==true||record.confirmed!==false)return {ok:false,reason:'documentary-plan-withheld'};
+   this.#documentary={kind:'research-documentary-review-only',researchId:x.reportId,confirmed:false,record};
+   return {ok:true,documentary:clone(this.#documentary)};
+  }catch(e){return {ok:false,reason:researchError(e)};}
+ }
+ prepareObservation(reportId){
+  this.#sideTicket=null;
+  if(!this.#report?.steps.some(s=>s.outputType==='SimulationReview'))return null;
+  return this.#side('observation',reportId);
+ }
+ recordObservation(ticket,raw,consent){
+  const x=this.#take('observation',ticket,consent);if(!x)return {ok:false,reason:'observation-not-authorized'};
+  try{
+   if(!this.#observationSession){
+    const sim=this.#report.steps.find(s=>s.outputType==='SimulationReview').value,es=new ExperimentSession(),record=es.run(sim.model);
+    if(!record?.ok||record.report.id!==sim.record.report.id||canonicalResearch(record.report)!==canonicalResearch(sim.record.report))return {ok:false,reason:'observation-simulation-mismatch'};
+    this.#observationSession=es;
+   }
+   const result=this.#observationSession.recordObservation(raw,true);
+   return result.ok?{ok:true,confirmed:false,observations:clone(result.record.observations)}:{ok:false,reason:result.reason};
+  }catch(e){return {ok:false,reason:researchError(e)};}
+ }
+ clearObservations(reportId){this.#sideTicket=null;if(this.#report?.id!==reportId)return false;this.#observationSession?.reset();this.#observationSession=null;return true;}
+ prepareObservationExport(reportId){this.#sideTicket=null;if(!this.#observationSession?.view()?.observations.length)return null;return this.#side('observation-export',reportId);}
+ exportObservations(ticket,consent){
+  const x=this.#take('observation-export',ticket,consent);if(!x)return null;
+  const es=this.#observationSession,record=es?.view();if(!record?.observations.length)return null;
+  const exportTicket=es.prepareExport(record.recordId),value=es.exportSelected(exportTicket,true,true);
+  return value?{kind:'research-observation-review-only',researchId:x.reportId,confirmed:false,record:value}:null;
+ }
+ prepareExport(reportId){this.#export=null;if(!this.#report||reportId!==this.#report.id||!this.#audit?.ok||!['completed','limited','withheld'].includes(this.#status))return null;return {...(this.#export={ticket:this.#ticket('export'),reportId,expires:this.#clock()+300000})};}
+ exportSelected(ticket,consent,format='json'){
+  const x=this.#export;this.#export=null;
+  if(consent!==true||!x||x.ticket!==ticket||this.#clock()>=x.expires||this.#report?.id!==x.reportId||!['json','markdown'].includes(format)||!this.replay(x.reportId).ok)return null;
+  return format==='json'?clone(this.#report):researchMarkdown(this.#report);
+ }
+}
+return {ResearchSession};
+})();
+
+// ui/research-lab.js
+__modules["ui/research-lab.js"] = (() => {
+const {ResearchSession} = __modules["research/session.js"];
+const {researchSummaryLines} = __modules["research/report.js"];
+const examples={
+ claim:{question:'고래는 동물인가?'},
+ comparison:{source:'astronomy.earth',target:'astronomy.jupiter'},
+ hypothesis:{source:'astronomy.earth',target:'astronomy.jupiter'},
+ quantitative:{model:{preset:'motion',values:{speed:'2',duration:'30'},goalOp:'ge',threshold:'60',seed:42}},
+ compound:{question:'Is a whale an animal?',secondQuestion:'참새는 동물인가?'}
+};
+function initResearchLab(root,download,openLearning){
+ const $=id=>root.querySelector('#'+id),session=new ResearchSession(),type=$('researchType'),date=$('researchDate'),fields=$('researchFields'),status=$('researchStatus'),plan=$('researchPlan'),progress=$('researchProgress'),output=$('researchReport'),summary=$('researchSummary');
+ const candidate=$('researchHypothesisChoice'),observationValue=$('researchObservationValue'),observationUnit=$('researchObservationUnit');
+ let shownReport=null;
+ const buttons=['researchRun','researchCancel','researchReplay','researchExport','researchMarkdown','researchFollowup','researchLearning'];
+ function render(){
+  const v=session.view();status.textContent=v.status+(v.reason?' / '+v.reason:'');
+  plan.textContent=v.plan?v.plan.nodes.map(n=>n.id+' ['+n.module+'] '+n.inputTypes.join(' + ')+' → '+n.outputType+' ← '+(n.depends.join(', ')||'request')).join('\n'):'';
+  progress.textContent=v.progress.map(n=>n.id+' · '+n.outputType+' · '+n.outputDigest.slice(0,12)).join('\n');
+  const r=v.report;
+  if(shownReport!==(r?.id??null)){shownReport=r?.id??null;candidate.replaceChildren();const candidates=r?.steps.find(s=>s.outputType==='HypothesisReview')?.value.report.candidates??[];for(const c of candidates.filter(c=>c.status==='unverified')){const option=document.createElement('option');option.value=c.id;option.textContent=c.relation.subject+' '+c.relation.predicate+' '+c.relation.object;candidate.append(option);}const model=r?.claims.find(c=>c.kind==='model');observationValue.value='';observationUnit.value=model?.value.quantity.unit??'';$('researchSameConditions').checked=false;$('researchHypothesisConsent').checked=false;}
+  $('researchHypothesisReview').disabled=!r||!candidate.options.length;
+  $('researchDocumentary').value=v.documentary?JSON.stringify(v.documentary,null,2):'';
+  $('researchObservationPanel').hidden=!r?.steps.some(s=>s.outputType==='SimulationReview');
+  $('researchObservationRecord').value=v.observations.length?JSON.stringify(v.observations,null,2):'';
+  $('researchObservationExport').disabled=!v.observations.length;
+  $('researchObservationClear').disabled=!v.observations.length;
+  summary.textContent=r?researchSummaryLines(r).join('\n')+'\n로컬 근거 '+r.ledger.length+'개 · 외부 검증 아님':'';
+  output.value=r?JSON.stringify(r,null,2):'';
+  for(const id of buttons)$(id).disabled=id==='researchRun'?!v.approval:id==='researchCancel'?!v.plan:!r;
+ }
+ function invalidate(){session.reset();shownReport=null;candidate.replaceChildren();observationValue.value='';observationUnit.value='';$('researchSameConditions').checked=false;$('researchHypothesisConsent').checked=false;render();}
+ function example(){fields.value=JSON.stringify(examples[type.value],null,2);invalidate();}
+ date.value=new Date().toISOString().slice(0,10);type.addEventListener('change',example);
+ for(const field of [date,fields,$('researchPacks')])for(const ev of ['input','change'])field.addEventListener(ev,invalidate);
+ $('researchPrepare').addEventListener('click',()=>{
+  try{const raw=JSON.parse(fields.value),p=$('researchPacks').value.trim();if(!raw||typeof raw!=='object'||Array.isArray(raw)||['type','asOf','enabled','__proto__','constructor','prototype'].some(k=>Object.hasOwn(raw,k)))throw Error('invalid-research-fields');session.prepare({...raw,type:type.value,asOf:date.value,enabled:p?p.split(',').map(x=>x.trim()):null});render();}
+  catch{invalidate();status.textContent='clarification-required / invalid-json';}
+ });
+ $('researchRun').addEventListener('click',async()=>{const ticket=session.view().approval;if(!ticket)return;const work=session.run(ticket,true,{yieldTask:()=>new Promise(resolve=>setTimeout(resolve,0)),onProgress:render});render();await work;render();});
+ $('researchCancel').addEventListener('click',()=>{session.cancel();render();});
+ $('researchReset').addEventListener('click',()=>{session.reset();example();});
+ $('researchReplay').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const a=session.replay(r.id);render();status.textContent+=' / '+(a.ok?'verified-local-replay':a.reason);});
+ $('researchFollowup').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const v=session.followup(r.id,'그 근거를 연구 보고서 형태로 보여줘');render();if(v){status.textContent+=' / 동일 근거의 한국어 연구 보고서 · '+v.report.id;summary.textContent=v.summary.join('\n');}});
+ function exportReport(format){
+  const r=session.view().report;if(!r)return;const x=session.prepareExport(r.id);if(!x)return;
+  const value=session.exportSelected(x.ticket,true,format);render();if(value)download(format==='json'?'logos-research.json':'logos-research.md',format==='json'?JSON.stringify(value,null,2):value,format==='json'?'application/json':'text/markdown');
+ }
+ $('researchExport').addEventListener('click',()=>exportReport('json'));
+ $('researchMarkdown').addEventListener('click',()=>exportReport('markdown'));
+ $('researchLearning').addEventListener('click',()=>{if(session.view().report)openLearning();});
+ $('researchHypothesisReview').addEventListener('click',()=>{
+  const r=session.view().report;if(!r||!$('researchHypothesisConsent').checked)return;
+  const ticket=session.prepareHypothesisReview(r.id,candidate.value),x=session.reviewHypothesis(ticket,true);$('researchHypothesisConsent').checked=false;render();status.textContent+=' / '+(x.ok?'문헌 검토 계획만 생성 (실증 아님)':x.reason);
+ });
+ $('researchObservationAdd').addEventListener('click',()=>{
+  const r=session.view().report;if(!r||!$('researchSameConditions').checked)return;
+  const ticket=session.prepareObservation(r.id),x=session.recordObservation(ticket,{trial:1,value:observationValue.value,unit:observationUnit.value,sameConditions:true},true);
+  $('researchSameConditions').checked=false;render();status.textContent+=' / '+(x.ok?'사용자 보고 관측값 (미검증)':x.reason);
+ });
+ $('researchObservationClear').addEventListener('click',()=>{const r=session.view().report;if(r)session.clearObservations(r.id);render();});
+ $('researchObservationExport').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const t=session.prepareObservationExport(r.id),v=session.exportObservations(t,true);if(v)download('logos-research-observation.json',JSON.stringify(v,null,2),'application/json');render();});
+ candidate.addEventListener('change',()=>{$('researchHypothesisConsent').checked=false;});
+ for(const input of [observationValue,observationUnit])input.addEventListener('input',()=>{$('researchSameConditions').checked=false;});
+ example();return {reset(){invalidate();},render};
+}
+return {initResearchLab};
+})();
+
 // app.js
 __modules["app.js"] = (() => {
 const {Engine} = __modules["core/engine.js"];
@@ -8601,7 +9177,8 @@ const {initGovernancePanel} = __modules["ui/governance-panel.js"];
 const {initEvaluationPanel} = __modules["ui/evaluation-panel.js"];
 const {initInteractionPanel} = __modules["ui/interaction-panel.js"];
 const {initMultilingualLab} = __modules["ui/multilingual-lab.js"];
-let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null,hypothesisUi=null,experimentUi=null,performanceUi=null,multilingualUi=null,interactionUi=null;
+const {initResearchLab} = __modules["ui/research-lab.js"];
+let nlgUi=null,memoryUi=null,reasoningUi=null,queryPlanUi=null,knowledgeUi=null,contextUi=null,metaUi=null,learningUi=null,governanceUi=null,hypothesisUi=null,experimentUi=null,performanceUi=null,multilingualUi=null,interactionUi=null,researchUi=null;
 const episodeStore=new EpisodeStore(createBrowserAdapter());
 const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const prefix='logos01.v1.';let storageOK=true;function read(key,fallback){try{const d=localStorage.getItem(prefix+key);return d?JSON.parse(d):fallback;}catch{storageOK=false;return fallback;}}function save(key,v){try{localStorage.setItem(prefix+key,JSON.stringify(v));return true;}catch{storageOK=false;return false;}}
@@ -8611,7 +9188,7 @@ try{legacyStamp=localStorage.getItem(prefix+'memory');const raw=legacyStamp===nu
 async function saveLegacy(value){try{if(!legacyValid)throw Error('legacy-storage-invalid');const write=()=>{if(localStorage.getItem(prefix+'memory')!==legacyStamp)throw Error('legacy-stale');const raw=JSON.stringify(value);localStorage.setItem(prefix+'memory',raw);legacyStamp=raw;};if(navigator.locks?.request)await navigator.locks.request(prefix+'memory',write);else write();return true;}catch{storageOK=false;return false;}}
 let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore}),chat=[],generation=0,chatTimer,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length+currentKnowledgeCatalog().list.length;$('relationCount').textContent=relations.length+currentKnowledgeCatalog().snapshot.propositions.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
-function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual','interaction']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual','interaction'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();if(x==='experiment')experimentUi?.refresh();if(x==='interaction')interactionUi?.render();});
+function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual','interaction','research']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual','interaction','research'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();if(x==='experiment')experimentUi?.refresh();if(x==='interaction')interactionUi?.render();if(x==='research')researchUi?.render();});
 function renderSemantics(frame) {
  const list=$('semanticList');
  list.replaceChildren();
@@ -8818,6 +9395,7 @@ $('newChat').addEventListener('click', () => {
  performanceUi?.reset();
  multilingualUi?.reset();
  interactionUi?.reset();
+  researchUi?.reset();
  memoryUi?.reset();
  chat = [];
  messages.replaceChildren(welcome);
@@ -8839,7 +9417,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 multilingualUi=initMultilingualLab($('multilingual'));
 interactionUi=initInteractionPanel($('interaction'),()=>engine.interaction.view());interactionUi.render();
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":401};
+const buildMetrics={"testCount":419};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));
@@ -8869,6 +9447,7 @@ hypothesisUi=initHypothesisLab($('hypothesis'),(name,text,mime)=>{const url=URL.
 experimentUi=initExperimentLab($('experiment'),download,id=>hypothesisUi?.researchLink(id));
 
 performanceUi=initPerformancePanel($('performance'),download);
+researchUi=initResearchLab($('research'),(name,text,mime)=>{const url=URL.createObjectURL(new Blob([text],{type:mime})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},()=>{learningUi.open('manual');showTab('learning');});
 
 setChatBusy(false);
 $('engineStatus').textContent = 'LOCAL ENGINE ONLINE';

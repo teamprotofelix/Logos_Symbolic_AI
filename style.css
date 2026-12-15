@@ -152,3 +152,5 @@
 #expChart svg{display:block;width:100%;height:auto;max-height:260px;}
 .exp-axis{stroke:currentColor;stroke-width:1;opacity:.7;}.exp-grid{stroke:currentColor;stroke-width:.6;opacity:.18;}.exp-tick{fill:currentColor;font-size:9px;}.exp-sim-line{stroke:#20a69a;stroke-width:2;fill:none;}.exp-sim-point{fill:#20a69a;}.exp-obs-point{fill:#d88421;stroke:currentColor;stroke-width:.6;}
 .exp-table{max-width:100%;overflow-x:auto;}.exp-table table{border-collapse:collapse;font-size:.72rem;min-width:100%;}.exp-table th,.exp-table td{padding:.35rem;vertical-align:top;border-bottom:1px solid currentColor;text-align:left;overflow-wrap:anywhere;}.exp-table td:first-child{white-space:nowrap;}
+
+#research pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font:inherit;margin:8px 0}#research textarea,#research input,#research select{max-width:100%;box-sizing:border-box}

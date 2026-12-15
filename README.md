@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.3.4 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.4.0 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -154,3 +154,7 @@ Open **성능** to run isolated synthetic 1,000/10,000-proposition proofs with e
 ### Interactive intelligence (v0.3.4 candidate)
 
 Read the [interaction contract](docs/INTERACTION_INTELLIGENCE.md). Try `100을 환산해줘`, `길이 단위 환산을 공부하고 싶어`, or an audited public query followed by `좀 더 쉽게 설명해줘`. The new Interaction Lab is isolated from actual conversation and storage. Run `npm run benchmark:interaction` for the scoped evaluation.
+
+### Integrated research intelligence (v0.4.0 candidate)
+
+The Research Lab orchestrates bounded public classification proofs, comparisons, hypothesis review, exact arithmetic and conditional model replay. Results and exports remain research-review-only. See [the research contract](docs/INTEGRATED_RESEARCH_INTELLIGENCE.md). This draft is not a verified release.

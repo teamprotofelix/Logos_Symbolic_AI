@@ -1432,6 +1432,61 @@ def interaction_gate(page, passed, ask):
     passed('interaction: clarification, request reuse, cooperative goal, bilingual replay, lab/storage isolation, layout')
 
 
+def research_gate(page, passed):
+    page.locator('#tab-research').click()
+    page.locator('#researchDate').fill('2026-12-15')
+    def run(kind, request):
+        page.locator('#researchType').select_option(kind)
+        page.locator('#researchFields').fill(json.dumps(request, ensure_ascii=False))
+        page.locator('#researchPrepare').click()
+        assert page.locator('#researchPlan').inner_text()
+        page.locator('#researchRun').click()
+        page.wait_for_function("() => ['completed','limited','withheld'].includes(document.querySelector('#researchStatus').textContent.split(' / ')[0])")
+        return json.loads(page.locator('#researchReport').input_value())
+    claim = run('claim', {'question':'Is a whale an animal?'})
+    assert claim['claims'][0]['judgment'] == 'supported'
+    page.locator('#researchFollowup').click()
+    assert claim['id'] in page.locator('#researchStatus').inner_text()
+    page.locator('#researchReplay').click()
+    assert 'verified-local-replay' in page.locator('#researchStatus').inner_text()
+    with page.expect_download() as dl:
+        page.locator('#researchExport').click()
+    assert dl.value.suggested_filename == 'logos-research.json'
+    comparison = run('hypothesis', {'source':'astronomy.earth','target':'astronomy.jupiter'})
+    assert any(c['kind']=='hypothesis' and c['disposition']=='hypothesis-only' for c in comparison['claims'])
+    page.locator('#researchHypothesisChoice').locator('xpath=ancestor::details').locator('summary').click()
+    page.locator('#researchHypothesisConsent').check()
+    page.locator('#researchHypothesisReview').click()
+    documentary = json.loads(page.locator('#researchDocumentary').input_value())
+    assert documentary['record']['report']['missingQuantitativeBridge'] is True
+    assert documentary['confirmed'] is False
+    assert json.loads(page.locator('#researchReport').input_value())['id'] == comparison['id']
+    model = run('quantitative', {'model':{'preset':'motion','values':{'speed':'2','duration':'30'},'goalOp':'ge','threshold':'60','seed':42}})
+    assert model['claims'][0]['value']['quantity']['value'] == '60'
+    assert model['claims'][0]['disposition'] == 'conditional'
+    page.locator('#researchObservationPanel summary').click()
+    page.locator('#researchObservationValue').fill('59')
+    page.locator('#researchSameConditions').check()
+    page.locator('#researchObservationAdd').click()
+    observed = json.loads(page.locator('#researchObservationRecord').input_value())
+    assert observed[0]['verified'] is False and observed[0]['residual']['value'] == '-1'
+    assert json.loads(page.locator('#researchReport').input_value()) == model
+    with page.expect_download() as side:
+        page.locator('#researchObservationExport').click()
+    assert side.value.suggested_filename == 'logos-research-observation.json'
+    page.locator('#researchFields').fill('{}')
+    assert page.locator('#researchObservationRecord').input_value() == ''
+    assert page.locator('#researchReport').input_value() == ''
+    assert page.locator('#researchExport').is_disabled()
+    page.locator('#researchType').select_option('claim')
+    page.locator('#researchFields').fill('{"question":"고래는 동물인가?"}')
+    page.locator('#researchPrepare').click()
+    page.locator('#researchCancel').click()
+    assert page.locator('#researchStatus').inner_text() == 'cancelled'
+    assert page.locator('#researchRun').is_disabled()
+    passed('research: proof, hypothesis, conditional model, bilingual followup, replay, export and invalidation')
+
+
 def focused_chat(browser, label, url, options, origin, out, index, reference=False):
     case = {'name': label, 'iteration': index, 'passed': False, 'checks': []}
     restricted = label.endswith('desktop-file') and index == 5
@@ -1463,6 +1518,7 @@ def focused_chat(browser, label, url, options, origin, out, index, reference=Fal
         if not reference:
             multilingual_gate(page, case['checks'].append, ask)
             interaction_gate(page, case['checks'].append, ask)
+            research_gate(page, case['checks'].append)
         if restricted:
             expect(page.locator('#memoryStatus')).to_contain_text('세션 전용')
             assert '세션' in ask('기억: 색=파랑')
@@ -1673,6 +1729,7 @@ def main():
                     catalog_chat_gate(page, passed, ask)
                     multilingual_gate(page, passed, ask)
                     interaction_gate(page, passed, ask)
+                    research_gate(page, passed)
                     chat_rendering_gate(page, passed, ask, case['webgl'])
                     page.screenshot(
                         path=str(out / (label + '-reasoning.png')),
