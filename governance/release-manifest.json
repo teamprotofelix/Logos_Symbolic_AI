@@ -46,8 +46,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 878,
-      "sha256": "72e6f13274069ad9605107f38e923a6d9f82043f998678df4d5a50b717e7ed95"
+      "bytes": 1248,
+      "sha256": "72d0ae8af269b0d0157bdc8d72486880543801ff160198bce865e79fd3de3965"
     },
     {
       "path": ".github/workflows/evaluation.yml",
@@ -165,9 +165,19 @@
       "sha256": "279beef2f092cebaf8bc680b2a0244cbd9f29b0889a5b61e07b4fb577d6a3fdd"
     },
     {
+      "path": "benchmarks/fixtures/scope-comparison-v1.json",
+      "bytes": 14519,
+      "sha256": "8b3dca07b5994a838af13db80c3cc1185bba2059af54c1ad514f1f47138c5f0f"
+    },
+    {
       "path": "benchmarks/manifest.json",
       "bytes": 643,
       "sha256": "5a84bc6e96113a8905f9cabaeaecd688b3bfacf8c33b4a984cf92d0148aea7f7"
+    },
+    {
+      "path": "benchmarks/scope-comparison-evaluation.mjs",
+      "bytes": 4691,
+      "sha256": "1dfda2ab5cf45b40f82dcbb59c5e4f39674e634e046b5518cb6519a9e7cf0148"
     },
     {
       "path": "benchmarks/tests/dashboard-smoke.py",
@@ -188,6 +198,11 @@
       "path": "benchmarks/tests/report.test.mjs",
       "bytes": 10902,
       "sha256": "d89eacd8e676df4b7324823c1687ff25e7cba900157a3f084c83e65a2c930409"
+    },
+    {
+      "path": "benchmarks/tests/scope-comparison.test.mjs",
+      "bytes": 2183,
+      "sha256": "f76527815491b7eb2cd9ff08b08c80c95eaaf5708a2e76fae55f1e9aba3228b9"
     },
     {
       "path": "dist/app.js",
@@ -390,6 +405,11 @@
       "sha256": "0ce1809adfc63b2f7b8ec76a085bfef67ca102b3084f45e129e6ecdac110ef7b"
     },
     {
+      "path": "docs/RESEARCH_SCOPE_EVALUATION.md",
+      "bytes": 1952,
+      "sha256": "ec9227a8a5635d742757ab4a19df3b054cb84340c250b4bf2b2ac1a7c9dc6a48"
+    },
+    {
       "path": "docs/ROADMAP.md",
       "bytes": 17916,
       "sha256": "0fc9cd7d7051fe429b68453f7b6259716282eb32a8a86cad8e8b016a7c8638d3"
@@ -431,8 +451,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 6072,
-      "sha256": "a9a523c17850e53d778918cfa8875f3e284e2d2bd98ca733659c5db50a63dc90"
+      "bytes": 6261,
+      "sha256": "723afb4dc9bb2f4ef039a3c92325f668a402a93376330870237cdbeb68326e06"
     },
     {
       "path": "scripts/benchmark-cold.mjs",
@@ -498,6 +518,11 @@
       "path": "scripts/benchmark-reasoning.mjs",
       "bytes": 4903,
       "sha256": "0eec2a77a653b275405087ada0ba615373faaf4df546cd552f66478084ee8956"
+    },
+    {
+      "path": "scripts/benchmark-research-scope.mjs",
+      "bytes": 224,
+      "sha256": "bce4113c15594f6dac2403690ad6648e2bb1e98bb80a6de3b182fde37f64f5eb"
     },
     {
       "path": "scripts/benchmark-research.mjs",
@@ -1210,5 +1235,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "aad9288aab6eb0716274abaa152250229db5f2ec753023e85f03893fc2f8cf2b"
+  "manifestSha256": "47559dab717014b52efb798004b59fdd7f137eda4a4fb108bd87bad49f30a21a"
 }

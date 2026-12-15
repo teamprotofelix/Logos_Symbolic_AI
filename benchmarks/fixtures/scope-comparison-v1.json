@@ -1,0 +1,538 @@
+{
+  "version": "1.0",
+  "basis": "Source-derived expectations for registered LOGOS behavior; not external truth or a hidden holdout.",
+  "omissions": [
+    "No live external evidence/source authentication.",
+    "No real catalog example with two determinate opposite outcomes is asserted.",
+    "CI does not infer general bilingual grammar coverage."
+  ],
+  "rows": [
+    {
+      "id": "activation-inclusive",
+      "input": {
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-08",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2026-12-09",
+          "enabled": null
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "left": {
+          "status": "unavailable",
+          "judgment": null,
+          "sourceIds": [],
+          "reason": "unresolved-scope"
+        },
+        "right": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.earth-type",
+            "e.astronomy.terrestrial-planet"
+          ],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.earth",
+            "astronomy.planet"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "Earth and its terrestrial-to-planet link begin on 2026-12-09; UTC activation is inclusive."
+    },
+    {
+      "id": "expiration-exclusive",
+      "input": {
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2028-12-08",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2028-12-09",
+          "enabled": null
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "left": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.earth-type",
+            "e.astronomy.terrestrial-planet"
+          ],
+          "reason": null
+        },
+        "right": {
+          "status": "unavailable",
+          "judgment": null,
+          "sourceIds": [],
+          "reason": "unresolved-scope"
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.earth",
+            "astronomy.planet"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "Both required astronomy propositions end on 2028-12-09; the catalog excludes the endpoint."
+    },
+    {
+      "id": "same-active-claim",
+      "input": {
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2026-12-10",
+          "enabled": null
+        }
+      },
+      "expected": {
+        "status": "same-judgment",
+        "left": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.earth-type",
+            "e.astronomy.terrestrial-planet"
+          ],
+          "reason": null
+        },
+        "right": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.earth-type",
+            "e.astronomy.terrestrial-planet"
+          ],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.earth",
+            "astronomy.planet"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "Earth is a terrestrial planet, and the terrestrial class is a subclass of planet on both dates."
+    },
+    {
+      "id": "pack-removal-is-not-refutation",
+      "input": {
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": [
+            "astronomy"
+          ]
+        },
+        "right": {
+          "asOf": "2026-12-09",
+          "enabled": [
+            "computing"
+          ]
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "left": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.earth-type",
+            "e.astronomy.terrestrial-planet"
+          ],
+          "reason": null
+        },
+        "right": {
+          "status": "unavailable",
+          "judgment": null,
+          "sourceIds": [],
+          "reason": "unresolved-scope"
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.earth",
+            "astronomy.planet"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "The right selection omits astronomy, which makes the two concept IDs unavailable."
+    },
+    {
+      "id": "right-only-packs",
+      "input": {
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": []
+        },
+        "right": {
+          "asOf": "2026-12-09",
+          "enabled": [
+            "astronomy"
+          ]
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "left": {
+          "status": "unavailable",
+          "judgment": null,
+          "sourceIds": [],
+          "reason": "unresolved-scope"
+        },
+        "right": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.earth-type",
+            "e.astronomy.terrestrial-planet"
+          ],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.earth",
+            "astronomy.planet"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "No packs are active on the left; astronomy is allowed on the right."
+    },
+    {
+      "id": "pluto-explicit-negative-evidence",
+      "input": {
+        "question": "지식 논리: astronomy.pluto | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2028-12-08",
+          "enabled": null
+        }
+      },
+      "expected": {
+        "status": "same-judgment",
+        "left": {
+          "status": "determinate",
+          "judgment": "refuted",
+          "sourceIds": [
+            "e.astronomy.pluto-not-planet"
+          ],
+          "reason": null
+        },
+        "right": {
+          "status": "determinate",
+          "judgment": "refuted",
+          "sourceIds": [
+            "e.astronomy.pluto-not-planet"
+          ],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.pluto",
+            "astronomy.planet"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "The registered negative planet proposition gives a negative witness for positive input."
+    },
+    {
+      "id": "pluto-negated-input",
+      "input": {
+        "question": "지식 논리: astronomy.pluto | not instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2026-12-10",
+          "enabled": null
+        }
+      },
+      "expected": {
+        "status": "same-judgment",
+        "left": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.pluto-not-planet"
+          ],
+          "reason": null
+        },
+        "right": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.astronomy.pluto-not-planet"
+          ],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.pluto",
+            "astronomy.planet"
+          ],
+          "polarity": "negative",
+          "scope": "default"
+        }
+      },
+      "rationale": "The exact same negative proposition supports negated input; retain input polarity."
+    },
+    {
+      "id": "ceres-unknown-not-false",
+      "input": {
+        "question": "지식 논리: astronomy.ceres | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2026-12-10",
+          "enabled": null
+        }
+      },
+      "expected": {
+        "status": "inconclusive",
+        "left": {
+          "status": "inconclusive",
+          "judgment": "unknown",
+          "sourceIds": [],
+          "reason": null
+        },
+        "right": {
+          "status": "inconclusive",
+          "judgment": "unknown",
+          "sourceIds": [],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "pack",
+          "predicateId": "instance_of",
+          "typedArguments": [
+            "astronomy.ceres",
+            "astronomy.planet"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "The Ceres dwarf-planet registration supplies neither proof nor explicit opposition for its planet query."
+    },
+    {
+      "id": "whale-public-ko",
+      "input": {
+        "question": "고래는 동물인가?",
+        "left": {
+          "asOf": "1900-01-01",
+          "enabled": []
+        },
+        "right": {
+          "asOf": "2099-01-01",
+          "enabled": []
+        }
+      },
+      "expected": {
+        "status": "same-judgment",
+        "left": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.whale_mammal",
+            "e.mammal_vertebrate",
+            "e.vertebrate_animal"
+          ],
+          "reason": null
+        },
+        "right": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.whale_mammal",
+            "e.mammal_vertebrate",
+            "e.vertebrate_animal"
+          ],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "public",
+          "predicateId": "is_a",
+          "typedArguments": [
+            "class.whale",
+            "class.animal"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "The base public graph has timeless whale-to-mammal-to-vertebrate-to-animal links independent of pack dates."
+    },
+    {
+      "id": "whale-public-en",
+      "input": {
+        "question": "Is a whale an animal?",
+        "left": {
+          "asOf": "1900-01-01",
+          "enabled": []
+        },
+        "right": {
+          "asOf": "2099-01-01",
+          "enabled": []
+        }
+      },
+      "expected": {
+        "status": "same-judgment",
+        "left": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.whale_mammal",
+            "e.mammal_vertebrate",
+            "e.vertebrate_animal"
+          ],
+          "reason": null
+        },
+        "right": {
+          "status": "determinate",
+          "judgment": "supported",
+          "sourceIds": [
+            "e.whale_mammal",
+            "e.mammal_vertebrate",
+            "e.vertebrate_animal"
+          ],
+          "reason": null
+        },
+        "proposition": {
+          "contextId": "public",
+          "predicateId": "is_a",
+          "typedArguments": [
+            "class.whale",
+            "class.animal"
+          ],
+          "polarity": "positive",
+          "scope": "default"
+        }
+      },
+      "rationale": "This registered English template must access the same canonical public graph as the Korean case."
+    },
+    {
+      "id": "unsupported-is-not-refutation",
+      "input": {
+        "question": "Can you tell a story?",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2026-12-10",
+          "enabled": null
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "left": {
+          "status": "unavailable",
+          "judgment": null,
+          "sourceIds": [],
+          "reason": "unsupported-input"
+        },
+        "right": {
+          "status": "unavailable",
+          "judgment": null,
+          "sourceIds": [],
+          "reason": "unsupported-input"
+        }
+      },
+      "rationale": "Story generation is outside the classification grammar."
+    },
+    {
+      "id": "identical-normalized-scope",
+      "input": {
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": [
+            "astronomy",
+            "computing"
+          ]
+        },
+        "right": {
+          "asOf": "2026-12-09",
+          "enabled": [
+            "computing",
+            "astronomy"
+          ]
+        }
+      },
+      "expected": {
+        "error": "comparison-same-scope"
+      },
+      "rationale": "Pack order is not a scope change."
+    },
+    {
+      "id": "no-second-question",
+      "input": {
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "left": {
+          "asOf": "2026-12-09",
+          "enabled": null
+        },
+        "right": {
+          "asOf": "2026-12-10",
+          "enabled": null,
+          "question": "지식 논리: astronomy.pluto | instance_of | astronomy.planet"
+        }
+      },
+      "expected": {
+        "error": "invalid-fields"
+      },
+      "rationale": "Input only accepts a single shared question and scope metadata on each side."
+    }
+  ],
+  "bilingualPairs": [
+    {
+      "left": "whale-public-ko",
+      "right": "whale-public-en"
+    }
+  ]
+}
