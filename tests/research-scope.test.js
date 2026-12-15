@@ -150,3 +150,50 @@ test('diagnostic reports ambiguity from a synthetic real catalog, without echoin
  assert.deepEqual(diagnosePackOperands('Is a whale an animal?',catalog),[]);
  assert.deepEqual(diagnosePackOperands(earth.replace('instance_of','unsupported'),catalog),[]);
 });
+
+test('summary exports a detached allowlist, not the question, proof, or normal report',async()=>{
+ const session=new ScopeComparisonSession();
+ assert.equal(session.exportSummary(),null);
+ const word='astronomy.unregistered-test';
+ const result=await compare(scopes({asOf:start,enabled:['computing']},{asOf:later,enabled:['astronomy']},
+  earth.replace('astronomy.earth',word)),session);
+ const x=session.exportSummary();
+ assert.equal(x.schema,'logos.research-scope-summary');
+ assert.equal(x.schemaVersion,'1.0');
+ assert.equal(x.replayable,false);
+ assert.equal(x.externalValidation,false);
+ assert.equal(x.status,'unavailable');
+ assert.equal(x.right.judgment,null);
+ assert.equal(x.right.reportId,null);
+ assert.deepEqual(x.left.operands,result.left.operands);
+ assert.equal(JSON.stringify(x).includes(word),false);
+ assert.equal(Object.hasOwn(x,'question'),false);
+ assert.equal(x.evidenceDelta.status,'not-comparable');
+ x.left.operands[0].status='forged';
+ x.left.packScope.active.length=0;
+ assert.equal(session.exportSummary().left.operands[0].status,'unknown');
+ assert.deepEqual(session.exportSummary().left.packScope.active,['computing']);
+});
+
+test('summary keeps typed evidence separate and cannot export stale results during a rerun',async()=>{
+ const session=new ScopeComparisonSession();
+ const r=await compare(scopes(),session),x=session.exportSummary();
+ assert.deepEqual(x.left.proposition,r.left.proposition);
+ assert.deepEqual(x.left.sources,r.left.sources.map(({id,ledgerId,locator})=>({id,ledgerId,locator})));
+ assert.equal(x.left.proofId,r.left.proofId);
+ assert.equal(x.right.reportId,r.right.reportId);
+ assert.equal(Object.hasOwn(x.left,'proof'),false);
+ assert.deepEqual(x.evidenceDelta,r.evidenceDelta);
+ let resume;
+ const pending=session.run(scopes(),{yieldTask:()=>new Promise(ok=>{resume=ok;})});
+ assert.equal(session.exportSummary(),null);
+ session.clear();
+ resume();
+ assert.equal((await pending).reason,'cancelled');
+ assert.equal(session.exportSummary(),null);
+ await compare(scopes(undefined,undefined,ceres),session);
+ assert.equal(session.exportSummary().status,'inconclusive');
+ assert.equal(session.exportSummary().left.judgment,'unknown');
+ assert.equal((await session.run(scopes({asOf:start},{asOf:start}))).ok,false);
+ assert.equal(session.exportSummary(),null);
+});

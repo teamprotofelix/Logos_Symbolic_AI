@@ -15,16 +15,16 @@ const operandLabels={
 };
 const verdictLabels={supported:'지지',refuted:'반박',unknown:'근거 부족',conflict:'상충'};
 
-export function initScopeComparison(root){
+export function initScopeComparison(root,download){
  const $=id=>root.querySelector('#'+id),engine=new ScopeComparisonSession();
  const question=$('researchScopeQuestion'),aDate=$('researchScopeDateA'),bDate=$('researchScopeDateB');
  const aPacks=$('researchScopePacksA'),bPacks=$('researchScopePacksB');
- const status=$('researchScopeStatus'),run=$('researchScopeRun'),clear=$('researchScopeClear');
+ const status=$('researchScopeStatus'),run=$('researchScopeRun'),clear=$('researchScopeClear'),exportBtn=$('researchScopeExport');
  const columns=[$('researchScopeResultA'),$('researchScopeResultB')],evidence=$('researchScopeEvidence');
  let epoch=0;
  const readPacks=field=>field.value.trim()?field.value.split(',').map(v=>v.trim()):null;
  function reset(){
-  epoch++;engine.clear();run.disabled=false;status.textContent='';evidence.replaceChildren();evidence.hidden=true;
+  epoch++;engine.clear();run.disabled=false;exportBtn.disabled=true;status.textContent='';evidence.replaceChildren();evidence.hidden=true;
   for(const col of columns){col.replaceChildren();col.hidden=true;}
  }
  function add(parent,tag,content){const e=document.createElement(tag);e.textContent=content;parent.append(e);return e;}
@@ -45,6 +45,7 @@ export function initScopeComparison(root){
   add(evidence,'p','앱의 등록 기록을 비교한 결과입니다. 외부 자료 자체의 변경이나 사실의 변화를 확인한 것은 아닙니다.');
  }
  function render(result){
+  exportBtn.disabled=false;
   status.textContent=resultLabels[result.status]+(result.sameDateActivePacks?' 같은 기준일에 활성인 지식팩 목록도 같습니다.':'');
   renderDelta(result.evidenceDelta);
   [result.left,result.right].forEach((side,i)=>{
@@ -75,6 +76,10 @@ export function initScopeComparison(root){
  now.setUTCDate(now.getUTCDate()-1);aDate.value=now.toISOString().slice(0,10);
  for(const input of [question,aDate,bDate,aPacks,bPacks])for(const event of ['input','change'])input.addEventListener(event,reset);
  clear.addEventListener('click',reset);
+ exportBtn.addEventListener('click',()=>{
+  const summary=engine.exportSummary();
+  if(summary)download('logos-research-scope-summary.json',JSON.stringify(summary,null,2),'application/json');
+ });
  run.addEventListener('click',async()=>{
   reset();const id=epoch;run.disabled=true;status.textContent='두 범위를 각각 검증 중입니다.';
   const r=await engine.run({question:question.value,left:{asOf:aDate.value,enabled:readPacks(aPacks)},right:{asOf:bDate.value,enabled:readPacks(bPacks)}},{yieldTask:()=>new Promise(resolve=>setTimeout(resolve,0))});

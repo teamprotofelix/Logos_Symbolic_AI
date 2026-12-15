@@ -56,12 +56,32 @@ function compareSides(left,right){
  return left.judgment===right.judgment?'same-judgment':'different-judgment';
 }
 
+// Deliberately project each field from the completed internal snapshot.
+// This file does not carry enough information to replay or verify a proof.
+function comparisonSummary(result){
+ function sideSummary(side){
+  const p=side.proposition,d=side.packScope;
+  return {asOf:side.asOf,requestedPacks:side.enabled===null?null:[...side.enabled],
+   packScope:{active:[...d.active],excluded:[...d.excluded],inactive:[...d.inactive]},
+   status:side.status,reason:side.reason,judgment:side.judgment,
+   proposition:p?{typedArguments:[...p.typedArguments],predicateId:p.predicateId,polarity:p.polarity,contextId:p.contextId,scope:p.scope}:null,
+   reportId:side.reportId,proofId:side.proofId,
+   operands:side.operands.map(({role,status})=>({role,status})),
+   sources:side.sources.map(({id,ledgerId,locator})=>({id,ledgerId,locator}))};
+ }
+ const d=result.evidenceDelta;
+ return {schema:'logos.research-scope-summary',schemaVersion:'1.0',externalValidation:false,replayable:false,
+  status:result.status,sameDateActivePacks:result.sameDateActivePacks,left:sideSummary(result.left),right:sideSummary(result.right),
+  evidenceDelta:{status:d.status,unchanged:[...d.unchanged],revised:[...d.revised],leftOnly:[...d.leftOnly],rightOnly:[...d.rightOnly]}};
+}
+
 export class ScopeComparisonSession {
  #generation=0;#active=null;#result=null;
  clear(){
   this.#generation++;this.#active?.cancel();this.#active=null;this.#result=null;
  }
  view(){return this.#result?clone(this.#result):null;}
+ exportSummary(){return this.#result?comparisonSummary(this.#result):null;}
  async run(raw,{yieldTask=()=>Promise.resolve()}={}){
   this.clear();
   const runId=this.#generation;
