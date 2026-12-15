@@ -2,6 +2,7 @@ import {normalizeResearch,researchError} from './schema.js';
 import {makeResearchPlan} from './planner.js';
 import {researchIterator} from './orchestrator.js';
 import {auditResearch} from '../meta/research-audit.js';
+import {projectAuditedResearch} from './explanation.js';
 import {researchMarkdown,researchSummaryLines} from './report.js';
 import {interactionIntent} from '../interaction/policy.js';
 import {ExperimentSession} from '../experiment/session.js';
@@ -10,10 +11,10 @@ import {canonicalResearch,researchLimits} from './schema.js';
 let serial=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
 export class ResearchSession{
- #id=++serial;#revision=0;#generation=0;#request=null;#plan=null;#report=null;#approval=null;#export=null;#progress=[];#audit=null;#status='draft';#reason=null;#ticketSerial=0;#clock;#expires=0;#sideTicket=null;#documentary=null;#observationSession=null;
+ #id=++serial;#revision=0;#generation=0;#request=null;#plan=null;#report=null;#approval=null;#export=null;#progress=[];#audit=null;#explanation=null;#status='draft';#reason=null;#ticketSerial=0;#clock;#expires=0;#sideTicket=null;#documentary=null;#observationSession=null;
  constructor(clock=()=>Date.now()){this.#clock=clock;}
  #ticket(kind){return kind+'-'+this.#id+'-'+this.#revision+'-'+this.#generation+'-'+(++this.#ticketSerial);}
- #clear(status){this.#generation++;this.#expires=0;this.#sideTicket=null;this.#documentary=null;this.#observationSession?.reset();this.#observationSession=null;this.#approval=null;this.#export=null;this.#report=null;this.#audit=null;this.#progress=[];this.#reason=null;this.#status=status;}
+ #clear(status){this.#generation++;this.#expires=0;this.#sideTicket=null;this.#documentary=null;this.#observationSession?.reset();this.#observationSession=null;this.#approval=null;this.#export=null;this.#report=null;this.#audit=null;this.#explanation=null;this.#progress=[];this.#reason=null;this.#status=status;}
  reset(){this.#clear('draft');this.#revision++;this.#request=null;this.#plan=null;}
  cancel(){this.#clear('cancelled');this.#request=null;this.#plan=null;}
  prepare(raw){this.reset();try{this.#request=normalizeResearch(raw);this.#plan=makeResearchPlan(this.#request);this.#status='ready-for-review';this.#approval=this.#ticket('run');this.#expires=this.#clock()+300000;}catch(e){this.#status='clarification-required';this.#reason=researchError(e);}return this.view();}
@@ -31,12 +32,14 @@ export class ResearchSession{
      const audit=auditResearch(request,r.report);
      await yieldTask();if(!active())return {ok:false,reason:'cancelled'};
      if(!audit.ok){this.#status='withheld';this.#reason=audit.reason;return {ok:false,reason:audit.reason};}
-     this.#report=r.report;this.#audit=audit;this.#status=r.report.status;return {ok:true,reportId:r.report.id};
+     const explanation=projectAuditedResearch(r.report);
+     this.#report=r.report;this.#audit=audit;this.#explanation=explanation;this.#status=r.report.status;return {ok:true,reportId:r.report.id};
     }
     this.#progress.push(step.value);onProgress(this.view());
    }
   }catch(e){if(active()){this.#clear('failed');this.#reason=researchError(e);}return {ok:false,reason:'research-execution-failed'};}
  }
+ explain(){return this.#audit?.ok&&this.#explanation?clone(this.#explanation):null;}
  replay(reportId){if(!this.#report||reportId!==this.#report.id)return {ok:false,reason:'no-current-report'};const a=auditResearch(this.#request,this.#report);if(!a.ok){this.#clear('stale');this.#reason=a.reason;}return a;}
  // Read-only follow-up is bound to the current report, not a general "yes".
  followup(reportId,text){

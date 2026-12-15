@@ -154,3 +154,7 @@
 .exp-table{max-width:100%;overflow-x:auto;}.exp-table table{border-collapse:collapse;font-size:.72rem;min-width:100%;}.exp-table th,.exp-table td{padding:.35rem;vertical-align:top;border-bottom:1px solid currentColor;text-align:left;overflow-wrap:anywhere;}.exp-table td:first-child{white-space:nowrap;}
 
 #research pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font:inherit;margin:8px 0}#research textarea,#research input,#research select{max-width:100%;box-sizing:border-box}
+
+#researchExplanationPanel { margin-block: .75rem; }
+#researchExplanationPanel p, #researchExplanationPanel li { overflow-wrap: anywhere; }
+#researchExplanationPanel li + li { margin-top: .35rem; }
