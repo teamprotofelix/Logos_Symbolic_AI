@@ -6178,7 +6178,7 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.4.6';
+const release='0.4.7';
 const modules=[
  {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
@@ -8228,7 +8228,7 @@ function learningPayload(p){
  // Strict allowlisted PR16/17 export. Never trust its approval or frequency as
  // authenticated review, and never ingest raw chat or personal evidence fields.
  reasoningFields(p,['schemaVersion','release','kind','diagnostic','example','expectation','observation','affectedModules','evidence','acceptanceTests','risk','priority','source','review']);
- requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2','0.4.3','0.4.4','0.4.5','0.4.6'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
+ requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2','0.4.3','0.4.4','0.4.5','0.4.6','0.4.7'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
  requireOK(['manual-review','explicit-request','lexical-gap','morphology-gap','semantic-ambiguity','knowledge-gap','proof-conflict','proof-invalid','claim-mismatch','source-invalid','generation-conflict','generation-limit','budget-exhausted','partial-plan','verification-error'].includes(p.diagnostic),'learning-diagnostic');text(p.example,180);reasoningFields(p.expectation,['status','behavior','judgment']);requireOK(p.expectation.status==='hypothesis-unverified'&&['review','supported','refuted'].includes(p.expectation.judgment)&&(p.kind==='proposition'||p.expectation.judgment==='review'),'learning-hypothesis');text(p.expectation.behavior,240);
  reasoningFields(p.observation,['kind','behavior','count','frequencyScope']);requireOK(['session-category-count','manual-no-observation'].includes(p.observation.kind)&&Number.isSafeInteger(p.observation.count)&&p.observation.count>=0&&p.observation.count<=10000&&(p.observation.kind==='manual-no-observation'?p.observation.count===0:p.observation.count>0)&&p.observation.frequencyScope==='session-only; category count, not example frequency','learning-frequency');requireOK(p.observation.behavior===(p.observation.kind==='manual-no-observation'?'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.':'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.'),'learning-observation');
  reasoningList(p.affectedModules,8,1);for(const x of p.affectedModules)requireOK(['core','vocabulary','morphology','semantics','nlg','knowledge','knowledge-packs','logic','composition','meta'].includes(x),'learning-module');requireOK(new Set(p.affectedModules).size===p.affectedModules.length,'learning-module');reasoningFields(p.evidence,['kind','registeredCoverage','registeredJudgment','independentFactCheck']);requireOK(p.evidence.kind==='diagnostic-category-only'&&p.evidence.independentFactCheck===false&&(p.evidence.registeredJudgment===null||verdicts.includes(p.evidence.registeredJudgment)),'learning-evidence');requireOK(['not-checked','registered-lexeme','not-found','registered-concept','ambiguous-alias','inactive-source','registered-proof-supported','registered-proof-refuted','registered-proof-unknown','registered-proof-conflict','no-verified-proof'].includes(p.evidence.registeredCoverage),'learning-coverage');
@@ -8681,15 +8681,21 @@ function analyzePublic(q){
  return {language:'ko',lexiconDigest:null,query:proposition(a.entity.id,p.predicateId,b.entity.id,p.polarity,'public',null)};
 }
 const explicitPackClassification=q=>/^지식\s*논리\s*[:：]\s*([^|]+)\|\s*(not )?(is_a|instance_of)\s*\|\s*([^|]+)$/u.exec(q);
+const packOperandKinds=predicate=>({subject:predicate==='instance_of'?'individual':'class',object:'class'});
 // Classify only what the same local resolver can establish. No candidates or
 // user-entered text are carried into this read-only diagnostic.
-function diagnosePackOperands(q,catalog){
+function diagnosePackOperands(q,catalog,{types=false}={}){
  const match=explicitPackClassification(q);
  if(!match)return [];
  const items=[];
  for(const [role,term] of [['subject',match[1].trim()],['object',match[4].trim()]]){
   try{if(!packAlias(term))continue;}catch{continue;}
-  const {status}=catalog.resolve(term);
+  const {status,entry}=catalog.resolve(term);
+  if(types){
+   const expected=packOperandKinds(match[3])[role];
+   if(status==='resolved'&&entry.kind!==expected)items.push({role,status:'expected-'+expected});
+   continue;
+  }
   if(status==='inactive'||status==='ambiguous'||status==='unknown')items.push({role,status});
  }
  return items;
@@ -8697,7 +8703,7 @@ function diagnosePackOperands(q,catalog){
 function analyzePack(q,resources){
  // Explicit pack queries are bound to the selected historical UTC catalog.
  const explicit=explicitPackClassification(q);
- requireResearch(explicit,'unsupported-classification-grammar');const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind==='class'&&(explicit[3]==='instance_of'?a.kind==='individual':a.kind==='class'),'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};
+ requireResearch(explicit,'unsupported-classification-grammar');const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind===packOperandKinds(explicit[3]).object&&a.kind===packOperandKinds(explicit[3]).subject,'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};
 }
 function analyze(q,resources){
  const f=analyzeLanguage(q),p=f.canonical;
@@ -9261,7 +9267,8 @@ function projectSide(request,view){
  const r=view.report;
  if(!r||view.audit?.ok!==true||view.audit.reportId!==r.id){
   const reason=researchFailureCode(view.status,view.reason)??'execution-withheld';
-  const operands=reason==='unresolved-scope'?diagnosePackOperands(request.question,catalog):[];
+  const operands=reason==='unresolved-scope'?diagnosePackOperands(request.question,catalog):
+   view.reason==='concept-type'?diagnosePackOperands(request.question,catalog,{types:true}):[];
   return {side:{...scope,status:'unavailable',reason,operands,reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
  }
  const c=r.claims[0],step=r.steps.find(s=>s.outputType==='VerifiedProof');
@@ -9360,7 +9367,9 @@ const resultLabels={
 const operandLabels={
  unknown:'등록된 이름이나 별칭을 찾지 못했습니다.',
  inactive:'등록된 이름이지만 이 기준일과 팩 선택에서는 조회할 수 없습니다.',
- ambiguous:'여러 등록 개념과 일치합니다. 정확한 개념 ID를 입력해 주세요.'
+ ambiguous:'여러 등록 개념과 일치합니다. 정확한 개념 ID를 입력해 주세요.',
+ 'expected-class':'이 관계에는 분류 개념이 필요합니다.',
+ 'expected-individual':'이 관계에는 개별 대상이 필요합니다.'
 };
 const verdictLabels={supported:'지지',refuted:'반박',unknown:'근거 부족',conflict:'상충'};
 
@@ -9810,7 +9819,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 multilingualUi=initMultilingualLab($('multilingual'));
 interactionUi=initInteractionPanel($('interaction'),()=>engine.interaction.view());interactionUi.render();
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":449};
+const buildMetrics={"testCount":451};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));

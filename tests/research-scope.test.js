@@ -197,3 +197,32 @@ test('summary keeps typed evidence separate and cannot export stale results duri
  assert.equal((await session.run(scopes({asOf:start},{asOf:start}))).ok,false);
  assert.equal(session.exportSummary(),null);
 });
+
+test('resolved operands report relation-specific kinds without a judgment or proof',async()=>{
+ const session=new ScopeComparisonSession();
+ const earthIsA=earth.replace('instance_of','is_a');
+ const a=await compare(scopes(undefined,undefined,earthIsA),session);
+ assert.equal(a.status,'unavailable');
+ assert.equal(a.left.reason,'unsupported-input');
+ assert.equal(a.left.judgment,null);
+ assert.equal(a.left.proofId,null);
+ assert.deepEqual(a.left.operands,[{role:'subject',status:'expected-class'}]);
+ const swapped='지식 논리: astronomy.planet | not instance_of | astronomy.earth';
+ const b=await compare(scopes(undefined,undefined,swapped),session);
+ const expected=[{role:'subject',status:'expected-individual'},{role:'object',status:'expected-class'}];
+ assert.deepEqual(b.right.operands,expected);
+ assert.deepEqual(session.exportSummary().right.operands,expected);
+ assert.equal(session.exportSummary().right.proofId,null);
+ assert.equal(b.evidenceDelta.status,'not-comparable');
+});
+
+test('missing concepts and other grammars do not produce a kind diagnosis',async()=>{
+ const bad=earth.replace('astronomy.planet','astronomy.unknown-class').replace('instance_of','is_a');
+ const r=await compare(scopes(undefined,undefined,bad));
+ assert.deepEqual(r.left.operands,[{role:'object',status:'unknown'}]);
+ const publicInput='논리 질의: whale | is_a | animal';
+ const c=createKnowledgeCatalog(undefined,{enabled:['astronomy'],asOf:start});
+ assert.deepEqual(diagnosePackOperands(publicInput,c,{types:true}),[]);
+ const ready=await compare(scopes());
+ assert.deepEqual(ready.left.operands,[]);
+});

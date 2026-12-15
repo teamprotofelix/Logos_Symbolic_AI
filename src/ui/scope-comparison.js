@@ -11,7 +11,9 @@ const resultLabels={
 const operandLabels={
  unknown:'등록된 이름이나 별칭을 찾지 못했습니다.',
  inactive:'등록된 이름이지만 이 기준일과 팩 선택에서는 조회할 수 없습니다.',
- ambiguous:'여러 등록 개념과 일치합니다. 정확한 개념 ID를 입력해 주세요.'
+ ambiguous:'여러 등록 개념과 일치합니다. 정확한 개념 ID를 입력해 주세요.',
+ 'expected-class':'이 관계에는 분류 개념이 필요합니다.',
+ 'expected-individual':'이 관계에는 개별 대상이 필요합니다.'
 };
 const verdictLabels={supported:'지지',refuted:'반박',unknown:'근거 부족',conflict:'상충'};
 

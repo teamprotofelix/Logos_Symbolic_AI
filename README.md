@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.4.6 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.4.7 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -182,3 +182,7 @@ For unresolved explicit knowledge-pack classifications in the scope comparison, 
 ### Scope comparison summary (v0.4.6 candidate)
 
 Save the current comparison as a separate local JSON summary for later review, without storing the original question or changing the ordinary research export. A summary is not a replayable or independently verified proof.
+
+### Typed operand guidance (v0.4.7 candidate)
+
+The explicit knowledge-pack scope comparison explains when a resolved subject or object has the wrong kind for its relation, without turning a type error into a judgment.
