@@ -1,4 +1,5 @@
 import {compareRegisteredEvidence} from './evidence-delta.js';
+import {researchResources} from './adapters.js';
 import {ResearchSession} from './session.js';
 import {normalizeResearch,canonicalResearch,researchDigest,requireResearch,researchError} from './schema.js';
 import {researchFailureCode} from './explanation.js';
@@ -18,7 +19,15 @@ function comparisonRequests(raw){
 }
 
 function projectSide(request,view){
- const scope={asOf:request.asOf,enabled:request.enabled};
+ // Reuse the same validated, date/selection-filtered catalog as research.
+ // This is eligibility, not a list of records cited by the proof.
+ const {packInfo}=researchResources(request).catalog();
+ const packScope={active:[],excluded:[],inactive:[]};
+ for(const pack of packInfo){
+  packScope[!pack.enabled?'excluded':pack.active>0?'active':'inactive'].push(pack.id);
+ }
+ for(const group of Object.values(packScope))group.sort();
+ const scope={asOf:request.asOf,enabled:request.enabled,packScope};
  const r=view.report;
  if(!r||view.audit?.ok!==true||view.audit.reportId!==r.id){
   return {side:{...scope,status:'unavailable',reason:researchFailureCode(view.status,view.reason)??'execution-withheld',reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
@@ -71,7 +80,9 @@ export class ScopeComparisonSession {
    const status=compareSides(left,right);
    const comparable=status==='same-judgment'||status==='different-judgment';
    const evidenceDelta=comparable?compareRegisteredEvidence(a.records,b.records):compareRegisteredEvidence(null,null);
-   this.#result=deepFreezeReasoning({question:requests[0].question,status,left,right,evidenceDelta,externalValidation:false});
+   const sameDateActivePacks=left.asOf===right.asOf&&
+    canonicalResearch(left.packScope.active)===canonicalResearch(right.packScope.active);
+   this.#result=deepFreezeReasoning({sameDateActivePacks,question:requests[0].question,status,left,right,evidenceDelta,externalValidation:false});
    return {ok:true};
   }catch(e){
    if(!current())return {ok:false,reason:'cancelled'};

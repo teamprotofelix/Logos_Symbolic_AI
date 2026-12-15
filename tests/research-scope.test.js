@@ -97,3 +97,29 @@ test('detached comparison views cannot modify either side or a separate research
  assert.ok(s.view().left.sources.length>0);assert.equal(s.view().right.proposition.polarity,'positive');
  const ticket=single.prepareExport(record.id);assert.deepEqual(single.exportSelected(ticket.ticket,true),record);
 });
+
+test('catalog summary separates activation date, selected, and intentionally excluded packs',async()=>{
+ const r=await compare(scopes({asOf:'2028-12-08',enabled:['astronomy']},{asOf:'2028-12-09',enabled:['astronomy']}));
+ assert.deepEqual(r.left.packScope,{active:['astronomy'],excluded:['computing','measurement'],inactive:[]});
+ assert.deepEqual(r.right.packScope,{active:[],excluded:['computing','measurement'],inactive:['astronomy']});
+ assert.equal(r.status,'unavailable');
+ assert.equal(r.right.proofId,null);
+ assert.equal(r.evidenceDelta.status,'not-comparable');
+ const before=await compare(scopes({asOf:'2026-12-08',enabled:['astronomy']},{asOf:start,enabled:[]}));
+ assert.deepEqual(before.left.packScope.inactive,['astronomy']);
+ assert.deepEqual(before.right.packScope,{active:[],excluded:['astronomy','computing','measurement'],inactive:[]});
+});
+
+test('same-date automatic and explicit selections may have the same active packs',async()=>{
+ const ids=['astronomy','computing','measurement'];
+ const equivalent=await compare(scopes({asOf:start},{asOf:start,enabled:[...ids].reverse()}));
+ assert.deepEqual(equivalent.left.packScope.active,ids);
+ assert.equal(equivalent.left.enabled,null);
+ assert.deepEqual(equivalent.right.enabled,ids);
+ assert.equal(equivalent.sameDateActivePacks,true);
+ assert.equal(equivalent.left.proofId,equivalent.right.proofId);
+ assert.equal((await compare(scopes())).sameDateActivePacks,false);
+ const different=await compare(scopes({asOf:start},{asOf:start,enabled:['astronomy']}));
+ assert.equal(different.sameDateActivePacks,false);
+ assert.equal(different.evidenceDelta.status,'same');
+});

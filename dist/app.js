@@ -6178,7 +6178,7 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.4.3';
+const release='0.4.4';
 const modules=[
  {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
@@ -8228,7 +8228,7 @@ function learningPayload(p){
  // Strict allowlisted PR16/17 export. Never trust its approval or frequency as
  // authenticated review, and never ingest raw chat or personal evidence fields.
  reasoningFields(p,['schemaVersion','release','kind','diagnostic','example','expectation','observation','affectedModules','evidence','acceptanceTests','risk','priority','source','review']);
- requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2','0.4.3'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
+ requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2','0.4.3','0.4.4'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
  requireOK(['manual-review','explicit-request','lexical-gap','morphology-gap','semantic-ambiguity','knowledge-gap','proof-conflict','proof-invalid','claim-mismatch','source-invalid','generation-conflict','generation-limit','budget-exhausted','partial-plan','verification-error'].includes(p.diagnostic),'learning-diagnostic');text(p.example,180);reasoningFields(p.expectation,['status','behavior','judgment']);requireOK(p.expectation.status==='hypothesis-unverified'&&['review','supported','refuted'].includes(p.expectation.judgment)&&(p.kind==='proposition'||p.expectation.judgment==='review'),'learning-hypothesis');text(p.expectation.behavior,240);
  reasoningFields(p.observation,['kind','behavior','count','frequencyScope']);requireOK(['session-category-count','manual-no-observation'].includes(p.observation.kind)&&Number.isSafeInteger(p.observation.count)&&p.observation.count>=0&&p.observation.count<=10000&&(p.observation.kind==='manual-no-observation'?p.observation.count===0:p.observation.count>0)&&p.observation.frequencyScope==='session-only; category count, not example frequency','learning-frequency');requireOK(p.observation.behavior===(p.observation.kind==='manual-no-observation'?'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.':'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.'),'learning-observation');
  reasoningList(p.affectedModules,8,1);for(const x of p.affectedModules)requireOK(['core','vocabulary','morphology','semantics','nlg','knowledge','knowledge-packs','logic','composition','meta'].includes(x),'learning-module');requireOK(new Set(p.affectedModules).size===p.affectedModules.length,'learning-module');reasoningFields(p.evidence,['kind','registeredCoverage','registeredJudgment','independentFactCheck']);requireOK(p.evidence.kind==='diagnostic-category-only'&&p.evidence.independentFactCheck===false&&(p.evidence.registeredJudgment===null||verdicts.includes(p.evidence.registeredJudgment)),'learning-evidence');requireOK(['not-checked','registered-lexeme','not-found','registered-concept','ambiguous-alias','inactive-source','registered-proof-supported','registered-proof-refuted','registered-proof-unknown','registered-proof-conflict','no-verified-proof'].includes(p.evidence.registeredCoverage),'learning-coverage');
@@ -8652,65 +8652,6 @@ function normalizeResearch(raw){
 return {researchVersion, researchLimits, canonicalResearch, researchDigest, requireResearch, researchError, normalizeResearch};
 })();
 
-// research/planner.js
-__modules["research/planner.js"] = (() => {
-const {normalizeResearch, canonicalResearch, researchDigest, researchVersion, researchLimits, requireResearch, researchError} = __modules["research/schema.js"];
-const {safeReasoningData, reasoningFields, deepFreezeReasoning} = __modules["reasoning/schema.js"];
-// Closed operation registry. User input never supplies executable modules or paths.
-const researchOperations=deepFreezeReasoning({
- analyze:{module:'multilingual',in:[],out:'TypedProposition'},
- analyzePublic:{module:'logic',in:[],out:'TypedProposition'},
- analyzePack:{module:'knowledge-packs',in:[],out:'TypedProposition'},
- prove:{module:'logic',in:['TypedProposition'],out:'VerifiedProof'},
- resolve:{module:'knowledge-packs',in:[],out:'ConceptPair'},
- compare:{module:'logic',in:['ConceptPair'],out:'VerifiedComparison'},
- hypothesize:{module:'creativity',in:['VerifiedComparison'],out:'HypothesisReview'},
- counterexample:{module:'creativity',in:['HypothesisReview'],out:'CounterexampleReview'},
- calculate:{module:'experiment',in:[],out:'ExactQuantity'},
- simulate:{module:'experiment',in:['ExactQuantity'],out:'SimulationReview'},
- verifyModel:{module:'meta',in:['ExactQuantity','SimulationReview'],out:'ConditionalResult'},
- compose:{module:'composition',in:['VerifiedProof','VerifiedProof'],out:'ComposedJudgment'}
-});
-function makeResearchPlan(raw){
- const request=normalizeResearch(raw),nodes=[];
- function add(id,op,depends=[],slot=null){const a=researchOperations[op];nodes.push({id,op,module:a.module,inputTypes:a.in,outputType:a.out,depends,slot});}
- function analyzer(q){return /^논리\s*질의\s*[:：]/u.test(q)?'analyzePublic':/^지식\s*논리\s*[:：]/u.test(q)?'analyzePack':'analyze';}
- if(request.type==='claim'||request.type==='compound'){
-  add('meaning',analyzer(request.question),[],'question');add('proof','prove',['meaning']);
-  if(request.type==='compound'){add('meaning2',analyzer(request.secondQuestion),[],'secondQuestion');add('proof2','prove',['meaning2']);add('combined','compose',['proof','proof2']);}
- }else if(request.type==='comparison'||request.type==='hypothesis'){
-  add('concepts','resolve');add('comparison','compare',['concepts']);
-  if(request.type==='hypothesis'){add('hypotheses','hypothesize',['comparison']);add('opposition','counterexample',['hypotheses']);}
- }else{add('exact','calculate');add('simulation','simulate',['exact']);add('model-check','verifyModel',['exact','simulation']);}
- const body={schemaVersion:researchVersion,requestDigest:researchDigest(request),nodes,budget:{nodes:researchLimits.nodes,edges:researchLimits.edges,depth:researchLimits.depth,maxMillis:researchLimits.maxMillis}};
- return deepFreezeReasoning({...body,digest:researchDigest(body)});
-}
-function validateResearchPlan(raw,request){
- try{
-  const p=safeReasoningData(raw,{bytes:30000,items:1000,depth:8});
-  reasoningFields(p,['schemaVersion','requestDigest','nodes','budget','digest']);
-  requireResearch(Array.isArray(p.nodes)&&p.nodes.length>0&&p.nodes.length<=researchLimits.nodes,'node-limit');
-  const seen=new Map();let edges=0;
-  for(const n of p.nodes){
-   reasoningFields(n,['id','op','module','inputTypes','outputType','depends','slot']);
-   requireResearch(typeof n.id==='string'&&/^[a-z0-9-]{1,40}$/.test(n.id)&&!seen.has(n.id),'node-id');
-   const a=Object.hasOwn(researchOperations,n.op)?researchOperations[n.op]:null;
-   requireResearch(a&&n.module===a.module&&n.outputType===a.out&&canonicalResearch(n.inputTypes)===canonicalResearch(a.in),'operation-type');
-   requireResearch(Array.isArray(n.depends)&&n.depends.length===a.in.length&&new Set(n.depends).size===n.depends.length,'dependency-count');
-   const parents=n.depends.map(id=>seen.get(id));
-   requireResearch(parents.every((x,i)=>x&&x.type===a.in[i]),'dependency-order-or-type');
-   edges+=parents.length;const depth=1+Math.max(0,...parents.map(x=>x.depth));
-   requireResearch(edges<=researchLimits.edges&&depth<=researchLimits.depth,'dag-budget');
-   seen.set(n.id,{type:a.out,depth});
-  }
-  const expected=makeResearchPlan(request);
-  requireResearch(canonicalResearch(p)===canonicalResearch(expected),'plan-request-mismatch');
-  return {ok:true,plan:expected};
- }catch(e){return {ok:false,reason:researchError(e)};}
-}
-return {researchOperations, makeResearchPlan, validateResearchPlan};
-})();
-
 // research/adapters.js
 __modules["research/adapters.js"] = (() => {
 const {analyzeLanguage} = __modules["multilingual/semantic-interface.js"];
@@ -8838,6 +8779,65 @@ function executeResearchOperation(node,inputs,r,res){
  }
 }
 return {researchResources, executeResearchOperation};
+})();
+
+// research/planner.js
+__modules["research/planner.js"] = (() => {
+const {normalizeResearch, canonicalResearch, researchDigest, researchVersion, researchLimits, requireResearch, researchError} = __modules["research/schema.js"];
+const {safeReasoningData, reasoningFields, deepFreezeReasoning} = __modules["reasoning/schema.js"];
+// Closed operation registry. User input never supplies executable modules or paths.
+const researchOperations=deepFreezeReasoning({
+ analyze:{module:'multilingual',in:[],out:'TypedProposition'},
+ analyzePublic:{module:'logic',in:[],out:'TypedProposition'},
+ analyzePack:{module:'knowledge-packs',in:[],out:'TypedProposition'},
+ prove:{module:'logic',in:['TypedProposition'],out:'VerifiedProof'},
+ resolve:{module:'knowledge-packs',in:[],out:'ConceptPair'},
+ compare:{module:'logic',in:['ConceptPair'],out:'VerifiedComparison'},
+ hypothesize:{module:'creativity',in:['VerifiedComparison'],out:'HypothesisReview'},
+ counterexample:{module:'creativity',in:['HypothesisReview'],out:'CounterexampleReview'},
+ calculate:{module:'experiment',in:[],out:'ExactQuantity'},
+ simulate:{module:'experiment',in:['ExactQuantity'],out:'SimulationReview'},
+ verifyModel:{module:'meta',in:['ExactQuantity','SimulationReview'],out:'ConditionalResult'},
+ compose:{module:'composition',in:['VerifiedProof','VerifiedProof'],out:'ComposedJudgment'}
+});
+function makeResearchPlan(raw){
+ const request=normalizeResearch(raw),nodes=[];
+ function add(id,op,depends=[],slot=null){const a=researchOperations[op];nodes.push({id,op,module:a.module,inputTypes:a.in,outputType:a.out,depends,slot});}
+ function analyzer(q){return /^논리\s*질의\s*[:：]/u.test(q)?'analyzePublic':/^지식\s*논리\s*[:：]/u.test(q)?'analyzePack':'analyze';}
+ if(request.type==='claim'||request.type==='compound'){
+  add('meaning',analyzer(request.question),[],'question');add('proof','prove',['meaning']);
+  if(request.type==='compound'){add('meaning2',analyzer(request.secondQuestion),[],'secondQuestion');add('proof2','prove',['meaning2']);add('combined','compose',['proof','proof2']);}
+ }else if(request.type==='comparison'||request.type==='hypothesis'){
+  add('concepts','resolve');add('comparison','compare',['concepts']);
+  if(request.type==='hypothesis'){add('hypotheses','hypothesize',['comparison']);add('opposition','counterexample',['hypotheses']);}
+ }else{add('exact','calculate');add('simulation','simulate',['exact']);add('model-check','verifyModel',['exact','simulation']);}
+ const body={schemaVersion:researchVersion,requestDigest:researchDigest(request),nodes,budget:{nodes:researchLimits.nodes,edges:researchLimits.edges,depth:researchLimits.depth,maxMillis:researchLimits.maxMillis}};
+ return deepFreezeReasoning({...body,digest:researchDigest(body)});
+}
+function validateResearchPlan(raw,request){
+ try{
+  const p=safeReasoningData(raw,{bytes:30000,items:1000,depth:8});
+  reasoningFields(p,['schemaVersion','requestDigest','nodes','budget','digest']);
+  requireResearch(Array.isArray(p.nodes)&&p.nodes.length>0&&p.nodes.length<=researchLimits.nodes,'node-limit');
+  const seen=new Map();let edges=0;
+  for(const n of p.nodes){
+   reasoningFields(n,['id','op','module','inputTypes','outputType','depends','slot']);
+   requireResearch(typeof n.id==='string'&&/^[a-z0-9-]{1,40}$/.test(n.id)&&!seen.has(n.id),'node-id');
+   const a=Object.hasOwn(researchOperations,n.op)?researchOperations[n.op]:null;
+   requireResearch(a&&n.module===a.module&&n.outputType===a.out&&canonicalResearch(n.inputTypes)===canonicalResearch(a.in),'operation-type');
+   requireResearch(Array.isArray(n.depends)&&n.depends.length===a.in.length&&new Set(n.depends).size===n.depends.length,'dependency-count');
+   const parents=n.depends.map(id=>seen.get(id));
+   requireResearch(parents.every((x,i)=>x&&x.type===a.in[i]),'dependency-order-or-type');
+   edges+=parents.length;const depth=1+Math.max(0,...parents.map(x=>x.depth));
+   requireResearch(edges<=researchLimits.edges&&depth<=researchLimits.depth,'dag-budget');
+   seen.set(n.id,{type:a.out,depth});
+  }
+  const expected=makeResearchPlan(request);
+  requireResearch(canonicalResearch(p)===canonicalResearch(expected),'plan-request-mismatch');
+  return {ok:true,plan:expected};
+ }catch(e){return {ok:false,reason:researchError(e)};}
+}
+return {researchOperations, makeResearchPlan, validateResearchPlan};
 })();
 
 // research/report.js
@@ -9216,6 +9216,7 @@ return {ResearchSession};
 // research/scope-comparison.js
 __modules["research/scope-comparison.js"] = (() => {
 const {compareRegisteredEvidence} = __modules["research/evidence-delta.js"];
+const {researchResources} = __modules["research/adapters.js"];
 const {ResearchSession} = __modules["research/session.js"];
 const {normalizeResearch, canonicalResearch, researchDigest, requireResearch, researchError} = __modules["research/schema.js"];
 const {researchFailureCode} = __modules["research/explanation.js"];
@@ -9234,7 +9235,15 @@ function comparisonRequests(raw){
 }
 
 function projectSide(request,view){
- const scope={asOf:request.asOf,enabled:request.enabled};
+ // Reuse the same validated, date/selection-filtered catalog as research.
+ // This is eligibility, not a list of records cited by the proof.
+ const {packInfo}=researchResources(request).catalog();
+ const packScope={active:[],excluded:[],inactive:[]};
+ for(const pack of packInfo){
+  packScope[!pack.enabled?'excluded':pack.active>0?'active':'inactive'].push(pack.id);
+ }
+ for(const group of Object.values(packScope))group.sort();
+ const scope={asOf:request.asOf,enabled:request.enabled,packScope};
  const r=view.report;
  if(!r||view.audit?.ok!==true||view.audit.reportId!==r.id){
   return {side:{...scope,status:'unavailable',reason:researchFailureCode(view.status,view.reason)??'execution-withheld',reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
@@ -9287,7 +9296,9 @@ class ScopeComparisonSession {
    const status=compareSides(left,right);
    const comparable=status==='same-judgment'||status==='different-judgment';
    const evidenceDelta=comparable?compareRegisteredEvidence(a.records,b.records):compareRegisteredEvidence(null,null);
-   this.#result=deepFreezeReasoning({question:requests[0].question,status,left,right,evidenceDelta,externalValidation:false});
+   const sameDateActivePacks=left.asOf===right.asOf&&
+    canonicalResearch(left.packScope.active)===canonicalResearch(right.packScope.active);
+   this.#result=deepFreezeReasoning({sameDateActivePacks,question:requests[0].question,status,left,right,evidenceDelta,externalValidation:false});
    return {ok:true};
   }catch(e){
    if(!current())return {ok:false,reason:'cancelled'};
@@ -9342,12 +9353,18 @@ function initScopeComparison(root){
   add(evidence,'p','앱의 등록 기록을 비교한 결과입니다. 외부 자료 자체의 변경이나 사실의 변화를 확인한 것은 아닙니다.');
  }
  function render(result){
-  status.textContent=resultLabels[result.status];renderDelta(result.evidenceDelta);
+  status.textContent=resultLabels[result.status]+(result.sameDateActivePacks?' 같은 기준일에 활성인 지식팩 목록도 같습니다.':'');
+  renderDelta(result.evidenceDelta);
   [result.left,result.right].forEach((side,i)=>{
    const col=columns[i];col.hidden=false;
    add(col,'h5',i===0?'범위 A':'범위 B');
-   const packs=side.enabled===null?'전체 중 기준일에 활성인 팩':side.enabled.join(', ')||'선택한 팩 없음';
+   const packs=side.enabled===null?'전체 (자동)':side.enabled.join(', ')||'선택한 팩 없음';
    add(col,'p','UTC '+side.asOf+' · 팩 선택: '+packs);
+   const packList=add(col,'ul','');
+   for(const [label,ids] of [['기준일에 활성',side.packScope.active],['선택에서 제외',side.packScope.excluded],['선택했으나 기준일에 비활성',side.packScope.inactive]]){
+    add(packList,'li',label+': '+(ids.join(', ')||'없음'));
+   }
+   add(col,'p','활성 팩은 조회 가능한 등록 개념이 있는 팩이며, 판정에 사용한 근거 목록과는 다릅니다.');
    if(!side.proposition){add(col,'p',researchExplanationLabel(side.reason));return;}
    const q=side.proposition;
    add(col,'p',q.typedArguments.join(' / ')+' · '+q.polarity+' '+q.predicateId+' · '+q.contextId+'/'+q.scope);
@@ -9743,7 +9760,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 multilingualUi=initMultilingualLab($('multilingual'));
 interactionUi=initInteractionPanel($('interaction'),()=>engine.interaction.view());interactionUi.render();
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":439};
+const buildMetrics={"testCount":441};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));
