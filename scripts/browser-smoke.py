@@ -1459,14 +1459,20 @@ def research_gate(page, passed):
     page.wait_for_function("() => document.querySelector('#researchScopeStatus').textContent.includes('판정이 같습니다')")
     assert '증명 판정: 지지' in page.locator('#researchScopeResultA').inner_text()
     assert '증명 판정: 지지' in page.locator('#researchScopeResultB').inner_text()
+    assert '사용한 등록 근거가 같습니다' in page.locator('#researchScopeEvidence').inner_text()
+    assert '동일 2건' in page.locator('#researchScopeEvidence').inner_text()
     assert json.loads(page.locator('#researchReport').input_value()) == claim
     page.locator('#researchScopePacksB').fill('computing')
     assert page.locator('#researchScopeResultA').is_hidden()
     assert page.locator('#researchScopeResultA').inner_text() == ''
+    assert page.locator('#researchScopeEvidence').is_hidden()
+    assert page.locator('#researchScopeEvidence').inner_text() == ''
     page.locator('#researchScopeRun').click()
     page.wait_for_function("() => document.querySelector('#researchScopeStatus').textContent.includes('비교할 수 없습니다')")
     assert '증명 판정: 지지' in page.locator('#researchScopeResultA').inner_text()
     assert '증명 ID' not in page.locator('#researchScopeResultB').inner_text()
+    assert '등록 근거를 비교할 수 없습니다' in page.locator('#researchScopeEvidence').inner_text()
+    assert 'A에서만 사용' not in page.locator('#researchScopeEvidence').inner_text()
     page.locator('#researchScopeClear').click()
     assert page.locator('#researchScopeResultB').is_hidden()
     assert json.loads(page.locator('#researchReport').input_value()) == claim
