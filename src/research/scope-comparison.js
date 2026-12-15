@@ -1,5 +1,5 @@
 import {compareRegisteredEvidence} from './evidence-delta.js';
-import {researchResources} from './adapters.js';
+import {diagnosePackOperands,researchResources} from './adapters.js';
 import {ResearchSession} from './session.js';
 import {normalizeResearch,canonicalResearch,researchDigest,requireResearch,researchError} from './schema.js';
 import {researchFailureCode} from './explanation.js';
@@ -21,7 +21,7 @@ function comparisonRequests(raw){
 function projectSide(request,view){
  // Reuse the same validated, date/selection-filtered catalog as research.
  // This is eligibility, not a list of records cited by the proof.
- const {packInfo}=researchResources(request).catalog();
+ const catalog=researchResources(request).catalog(),{packInfo}=catalog;
  const packScope={active:[],excluded:[],inactive:[]};
  for(const pack of packInfo){
   packScope[!pack.enabled?'excluded':pack.active>0?'active':'inactive'].push(pack.id);
@@ -30,7 +30,9 @@ function projectSide(request,view){
  const scope={asOf:request.asOf,enabled:request.enabled,packScope};
  const r=view.report;
  if(!r||view.audit?.ok!==true||view.audit.reportId!==r.id){
-  return {side:{...scope,status:'unavailable',reason:researchFailureCode(view.status,view.reason)??'execution-withheld',reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
+  const reason=researchFailureCode(view.status,view.reason)??'execution-withheld';
+  const operands=reason==='unresolved-scope'?diagnosePackOperands(request.question,catalog):[];
+  return {side:{...scope,status:'unavailable',reason,operands,reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
  }
  const c=r.claims[0],step=r.steps.find(s=>s.outputType==='VerifiedProof');
  requireResearch(r.claims.length===1&&c.kind==='classification'&&step?.value.proofId,'comparison-proof-missing');
@@ -43,7 +45,7 @@ function projectSide(request,view){
  // Pack records are pinned by the catalog; legacy records use their
  // canonical public record, excluding the enclosing snapshot and ledger ID.
  const records=entries.map(({value:{id,card,record}})=>({id,digest:card?card.contentDigest:record?.kind==='legacy_curated'?researchDigest(record):null}));
- const side={...scope,status:c.disposition==='locally-supported'?'determinate':'inconclusive',reason:null,reportId:r.id,proofId:step.value.proofId,proposition:{typedArguments,predicateId,polarity,contextId,scope:proofScope},judgment:c.judgment,sources};
+ const side={...scope,status:c.disposition==='locally-supported'?'determinate':'inconclusive',reason:null,operands:[],reportId:r.id,proofId:step.value.proofId,proposition:{typedArguments,predicateId,polarity,contextId,scope:proofScope},judgment:c.judgment,sources};
  return {side,records};
 }
 
