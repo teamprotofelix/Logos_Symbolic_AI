@@ -1451,6 +1451,26 @@ def research_gate(page, passed):
     assert 'supports' in page.locator('#researchExplanationItems [data-explanation-code="supported"]').inner_text()
     assert json.loads(page.locator('#researchReport').input_value()) == claim
     page.locator('#researchExplanationLang').select_option('ko')
+    scope = page.locator('#researchScopePanel')
+    scope.locator('summary').click()
+    page.locator('#researchScopeDateA').fill('2026-12-09')
+    page.locator('#researchScopeDateB').fill('2026-12-10')
+    page.locator('#researchScopeRun').click()
+    page.wait_for_function("() => document.querySelector('#researchScopeStatus').textContent.includes('판정이 같습니다')")
+    assert '증명 판정: 지지' in page.locator('#researchScopeResultA').inner_text()
+    assert '증명 판정: 지지' in page.locator('#researchScopeResultB').inner_text()
+    assert json.loads(page.locator('#researchReport').input_value()) == claim
+    page.locator('#researchScopePacksB').fill('computing')
+    assert page.locator('#researchScopeResultA').is_hidden()
+    assert page.locator('#researchScopeResultA').inner_text() == ''
+    page.locator('#researchScopeRun').click()
+    page.wait_for_function("() => document.querySelector('#researchScopeStatus').textContent.includes('비교할 수 없습니다')")
+    assert '증명 판정: 지지' in page.locator('#researchScopeResultA').inner_text()
+    assert '증명 ID' not in page.locator('#researchScopeResultB').inner_text()
+    page.locator('#researchScopeClear').click()
+    assert page.locator('#researchScopeResultB').is_hidden()
+    assert json.loads(page.locator('#researchReport').input_value()) == claim
+    scope.locator('summary').click()
     page.locator('#researchFollowup').click()
     assert claim['id'] in page.locator('#researchStatus').inner_text()
     page.locator('#researchReplay').click()
