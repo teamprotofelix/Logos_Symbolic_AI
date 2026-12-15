@@ -26,15 +26,21 @@ function analyzePublic(q){
  return {language:'ko',lexiconDigest:null,query:proposition(a.entity.id,p.predicateId,b.entity.id,p.polarity,'public',null)};
 }
 const explicitPackClassification=q=>/^지식\s*논리\s*[:：]\s*([^|]+)\|\s*(not )?(is_a|instance_of)\s*\|\s*([^|]+)$/u.exec(q);
+const packOperandKinds=predicate=>({subject:predicate==='instance_of'?'individual':'class',object:'class'});
 // Classify only what the same local resolver can establish. No candidates or
 // user-entered text are carried into this read-only diagnostic.
-export function diagnosePackOperands(q,catalog){
+export function diagnosePackOperands(q,catalog,{types=false}={}){
  const match=explicitPackClassification(q);
  if(!match)return [];
  const items=[];
  for(const [role,term] of [['subject',match[1].trim()],['object',match[4].trim()]]){
   try{if(!packAlias(term))continue;}catch{continue;}
-  const {status}=catalog.resolve(term);
+  const {status,entry}=catalog.resolve(term);
+  if(types){
+   const expected=packOperandKinds(match[3])[role];
+   if(status==='resolved'&&entry.kind!==expected)items.push({role,status:'expected-'+expected});
+   continue;
+  }
   if(status==='inactive'||status==='ambiguous'||status==='unknown')items.push({role,status});
  }
  return items;
@@ -42,7 +48,7 @@ export function diagnosePackOperands(q,catalog){
 function analyzePack(q,resources){
  // Explicit pack queries are bound to the selected historical UTC catalog.
  const explicit=explicitPackClassification(q);
- requireResearch(explicit,'unsupported-classification-grammar');const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind==='class'&&(explicit[3]==='instance_of'?a.kind==='individual':a.kind==='class'),'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};
+ requireResearch(explicit,'unsupported-classification-grammar');const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind===packOperandKinds(explicit[3]).object&&a.kind===packOperandKinds(explicit[3]).subject,'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};
 }
 function analyze(q,resources){
  const f=analyzeLanguage(q),p=f.canonical;

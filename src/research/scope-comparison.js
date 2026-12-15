@@ -31,7 +31,8 @@ function projectSide(request,view){
  const r=view.report;
  if(!r||view.audit?.ok!==true||view.audit.reportId!==r.id){
   const reason=researchFailureCode(view.status,view.reason)??'execution-withheld';
-  const operands=reason==='unresolved-scope'?diagnosePackOperands(request.question,catalog):[];
+  const operands=reason==='unresolved-scope'?diagnosePackOperands(request.question,catalog):
+   view.reason==='concept-type'?diagnosePackOperands(request.question,catalog,{types:true}):[];
   return {side:{...scope,status:'unavailable',reason,operands,reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
  }
  const c=r.claims[0],step=r.steps.find(s=>s.outputType==='VerifiedProof');
