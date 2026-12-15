@@ -1445,6 +1445,12 @@ def research_gate(page, passed):
         return json.loads(page.locator('#researchReport').input_value())
     claim = run('claim', {'question':'Is a whale an animal?'})
     assert claim['claims'][0]['judgment'] == 'supported'
+    assert page.locator('#researchExplanationPanel').is_visible()
+    assert '지지' in page.locator('#researchExplanationItems [data-explanation-code="supported"]').inner_text()
+    page.locator('#researchExplanationLang').select_option('en')
+    assert 'supports' in page.locator('#researchExplanationItems [data-explanation-code="supported"]').inner_text()
+    assert json.loads(page.locator('#researchReport').input_value()) == claim
+    page.locator('#researchExplanationLang').select_option('ko')
     page.locator('#researchFollowup').click()
     assert claim['id'] in page.locator('#researchStatus').inner_text()
     page.locator('#researchReplay').click()
@@ -1452,6 +1458,11 @@ def research_gate(page, passed):
     with page.expect_download() as dl:
         page.locator('#researchExport').click()
     assert dl.value.suggested_filename == 'logos-research.json'
+    mixed = run('compound', {'question':'Is a whale an animal?',
+                             'secondQuestion':'지식 논리: astronomy.ceres | instance_of | astronomy.planet'})
+    assert mixed['claims'][-1]['disposition'] == 'withheld'
+    assert page.locator('#researchExplanationItems [data-explanation-code="insufficient-evidence"]').count() == 1
+    assert 'proof, proof2' in page.locator('#researchExplanationItems [data-explanation-code="partial-conjunction"]').inner_text()
     comparison = run('hypothesis', {'source':'astronomy.earth','target':'astronomy.jupiter'})
     assert any(c['kind']=='hypothesis' and c['disposition']=='hypothesis-only' for c in comparison['claims'])
     page.locator('#researchHypothesisChoice').locator('xpath=ancestor::details').locator('summary').click()
@@ -1478,6 +1489,14 @@ def research_gate(page, passed):
     assert page.locator('#researchObservationRecord').input_value() == ''
     assert page.locator('#researchReport').input_value() == ''
     assert page.locator('#researchExport').is_disabled()
+    assert page.locator('#researchExplanationPanel').is_hidden()
+    assert page.locator('#researchExplanationItems li').count() == 0
+    page.locator('#researchFields').fill('{not-json}')
+    page.locator('#researchPrepare').click()
+    assert page.locator('#researchExplanationPanel').is_visible()
+    assert '입력 형식' in page.locator('#researchExplanationNotice').inner_text()
+    assert page.locator('#researchExplanationItems li').count() == 0
+    assert page.locator('#researchReport').input_value() == ''
     page.locator('#researchType').select_option('claim')
     page.locator('#researchFields').fill('{"question":"고래는 동물인가?"}')
     page.locator('#researchPrepare').click()
