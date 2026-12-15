@@ -69,10 +69,10 @@ function hypothesis(comparison,r){
  const p=comparison.pair,session=new HypothesisSession({asOf:r.asOf,enabled:r.enabled,limits:{maxCandidates:researchLimits.candidates}});
  const result=session.generate({source:p.left.id,target:p.right.id,predicate:p.predicate,purpose:'comparison'},{asOf:r.asOf});
  requireResearch(result.ok&&result.audit?.ok&&result.snapshot===p.snapshotId,'hypothesis-replay-failed');
- return {kind:'hypothesis-only',confirmed:false,report:result};
+ return {kind:'hypothesis-only',confirmed:false,report:result,shared:comparison.shared};
 }
 function opposition(h){
- return {kind:'planning-only',confirmed:false,complete:h.report.complete,items:h.report.candidates.map(x=>({id:x.id,status:x.status,relation:x.relation,missingPremises:x.missingPremises,counterexamples:x.counterexamples.map(y=>({kind:y.kind,relation:y.relation,sources:y.sources})),falsificationCondition:x.falsificationCondition,verificationMethod:x.verificationMethod})),limitation:'Independent documentary review required; no external search, experiment or quantitative bridge.'};
+ return {kind:'planning-only',confirmed:false,complete:h.report.complete,items:h.report.candidates.map(x=>({id:x.id,status:x.status,relation:x.relation,missingPremises:x.missingPremises,counterexamples:x.counterexamples.map(y=>({kind:y.kind,relation:y.relation,sources:y.sources,proof:y.proof,sharedClassProof:y.sharedClassProof??null})),falsificationCondition:x.falsificationCondition,verificationMethod:x.verificationMethod})),limitation:'Independent documentary review required; no external search, experiment or quantitative bridge.'};
 }
 function calculate(r){
  const m=r.model,v=m.values;

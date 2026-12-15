@@ -23,7 +23,7 @@ export function initResearchLab(root,download,openLearning){
  date.value=new Date().toISOString().slice(0,10);type.addEventListener('change',example);
  for(const field of [date,fields,$('researchPacks')])for(const ev of ['input','change'])field.addEventListener(ev,invalidate);
  $('researchPrepare').addEventListener('click',()=>{
-  try{const raw=JSON.parse(fields.value),p=$('researchPacks').value.trim();session.prepare({...raw,type:type.value,asOf:date.value,enabled:p?p.split(',').map(x=>x.trim()):null});render();}
+  try{const raw=JSON.parse(fields.value),p=$('researchPacks').value.trim();if(!raw||typeof raw!=='object'||Array.isArray(raw)||['type','asOf','enabled','__proto__','constructor','prototype'].some(k=>Object.hasOwn(raw,k)))throw Error('invalid-research-fields');session.prepare({...raw,type:type.value,asOf:date.value,enabled:p?p.split(',').map(x=>x.trim()):null});render();}
   catch{invalidate();status.textContent='clarification-required / invalid-json';}
  });
  $('researchRun').addEventListener('click',async()=>{const ticket=session.view().approval;if(!ticket)return;const work=session.run(ticket,true,{yieldTask:()=>new Promise(resolve=>setTimeout(resolve,0)),onProgress:render});render();await work;render();});

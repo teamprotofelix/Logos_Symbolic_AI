@@ -42,7 +42,7 @@ export class ResearchSession{
   if(!this.replay(reportId).ok)return null;
   return {language:reportRequest?'ko':intent.language,report:clone(this.#report)};
  }
- prepareExport(reportId){this.#export=null;if(!this.#report||reportId!==this.#report.id||!this.#audit?.ok)return null;return this.#export={ticket:this.#ticket('export'),reportId};}
+ prepareExport(reportId){this.#export=null;if(!this.#report||reportId!==this.#report.id||!this.#audit?.ok||!['completed','limited','withheld'].includes(this.#status))return null;return this.#export={ticket:this.#ticket('export'),reportId};}
  exportSelected(ticket,consent,format='json'){
   const x=this.#export;this.#export=null;
   if(consent!==true||!x||x.ticket!==ticket||this.#report?.id!==x.reportId||!['json','markdown'].includes(format)||!this.replay(x.reportId).ok)return null;

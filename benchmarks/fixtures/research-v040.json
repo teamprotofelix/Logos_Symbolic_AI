@@ -1,0 +1,866 @@
+{
+  "schemaVersion": "1.0",
+  "cases": [
+    {
+      "id": "claim-1",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "고래는 동물인가?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-2",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "돌고래는 척추동물인가?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-3",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "참새는 생물인가?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-4",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "상어는 포유류인가?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "unknown"
+      }
+    },
+    {
+      "id": "claim-5",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "정사각형은 다각형인가?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-6",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "장미는 생물인가?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-7",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "고양이는 조류인가?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "unknown"
+      }
+    },
+    {
+      "id": "claim-8",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "Is a whale an animal?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-9",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "Is a penguin a bird?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-10",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "Is a shark a mammal?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "unknown"
+      }
+    },
+    {
+      "id": "claim-11",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "논리 질의: class.whale | not is_a | class.animal"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "refuted"
+      }
+    },
+    {
+      "id": "claim-12",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "논리 질의: class.square | is_a | class.rectangle"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-13",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-14",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: astronomy.pluto | instance_of | astronomy.planet"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "refuted"
+      }
+    },
+    {
+      "id": "claim-15",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: astronomy.pluto | not instance_of | astronomy.planet"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-16",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: astronomy.sun | instance_of | astronomy.planet"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "unknown"
+      }
+    },
+    {
+      "id": "claim-17",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: computing.binarysearch | is_a | computing.algorithm"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-18",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: computing.stack | is_a | computing.tree"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "unknown"
+      }
+    },
+    {
+      "id": "claim-19",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: measurement.meter | instance_of | measurement.si"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-20",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: measurement.newton | not instance_of | measurement.si"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "refuted"
+      }
+    },
+    {
+      "id": "comparison-1",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.earth",
+        "target": "astronomy.jupiter"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "astronomy.planet"
+        ]
+      }
+    },
+    {
+      "id": "comparison-2",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.earth",
+        "target": "astronomy.mars"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "astronomy.planet",
+          "astronomy.terrestrial"
+        ]
+      }
+    },
+    {
+      "id": "comparison-3",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.uranus",
+        "target": "astronomy.neptune"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "astronomy.icegiant",
+          "astronomy.planet"
+        ]
+      }
+    },
+    {
+      "id": "comparison-4",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.pluto",
+        "target": "astronomy.earth"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": []
+      }
+    },
+    {
+      "id": "comparison-5",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.sun",
+        "target": "astronomy.earth"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": []
+      }
+    },
+    {
+      "id": "comparison-6",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "computing.stack",
+        "target": "computing.queue"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "computing.adt"
+        ]
+      }
+    },
+    {
+      "id": "comparison-7",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "computing.bst",
+        "target": "computing.list"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "computing.structure"
+        ]
+      }
+    },
+    {
+      "id": "comparison-8",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "computing.binarysearch",
+        "target": "computing.linear"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "computing.algorithm",
+          "computing.search"
+        ]
+      }
+    },
+    {
+      "id": "comparison-9",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "measurement.meter",
+        "target": "measurement.newton"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "measurement.si"
+        ]
+      }
+    },
+    {
+      "id": "comparison-10",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "measurement.meter",
+        "target": "measurement.second"
+      },
+      "expected": {
+        "kind": "comparison",
+        "shared": [
+          "measurement.base",
+          "measurement.si"
+        ]
+      }
+    },
+    {
+      "id": "hypothesis-1",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "hypothesis",
+        "source": "astronomy.earth",
+        "target": "astronomy.jupiter"
+      },
+      "expected": {
+        "kind": "hypothesis",
+        "hasCandidates": true
+      }
+    },
+    {
+      "id": "hypothesis-2",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "hypothesis",
+        "source": "astronomy.jupiter",
+        "target": "astronomy.earth"
+      },
+      "expected": {
+        "kind": "hypothesis",
+        "hasCandidates": true
+      }
+    },
+    {
+      "id": "hypothesis-3",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "hypothesis",
+        "source": "astronomy.earth",
+        "target": "astronomy.mars"
+      },
+      "expected": {
+        "kind": "hypothesis",
+        "hasCandidates": false
+      }
+    },
+    {
+      "id": "hypothesis-4",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "hypothesis",
+        "source": "astronomy.pluto",
+        "target": "astronomy.earth"
+      },
+      "expected": {
+        "kind": "hypothesis",
+        "hasCandidates": false
+      }
+    },
+    {
+      "id": "hypothesis-5",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "hypothesis",
+        "source": "measurement.meter",
+        "target": "measurement.newton"
+      },
+      "expected": {
+        "kind": "hypothesis",
+        "hasCandidates": true
+      }
+    },
+    {
+      "id": "hypothesis-6",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "hypothesis",
+        "source": "computing.bst",
+        "target": "computing.list"
+      },
+      "expected": {
+        "kind": "hypothesis",
+        "hasCandidates": true
+      }
+    },
+    {
+      "id": "motion-1",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "motion",
+          "values": {
+            "speed": "2",
+            "duration": "30"
+          },
+          "goalOp": "ge",
+          "threshold": "60",
+          "seed": 1
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "60",
+        "goalMet": true
+      }
+    },
+    {
+      "id": "motion-2",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "motion",
+          "values": {
+            "speed": "0",
+            "duration": "1"
+          },
+          "goalOp": "gt",
+          "threshold": "0",
+          "seed": 2
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "0",
+        "goalMet": false
+      }
+    },
+    {
+      "id": "motion-3",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "motion",
+          "values": {
+            "speed": "0.5",
+            "duration": "3"
+          },
+          "goalOp": "eq",
+          "threshold": "1.5",
+          "seed": 3
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "1.5",
+        "goalMet": true
+      }
+    },
+    {
+      "id": "motion-4",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "motion",
+          "values": {
+            "speed": "12",
+            "duration": "5"
+          },
+          "goalOp": "lt",
+          "threshold": "59",
+          "seed": 4
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "60",
+        "goalMet": false
+      }
+    },
+    {
+      "id": "motion-5",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "motion",
+          "values": {
+            "speed": "3.5",
+            "duration": "2"
+          },
+          "goalOp": "ne",
+          "threshold": "7",
+          "seed": 5
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "7",
+        "goalMet": false
+      }
+    },
+    {
+      "id": "motion-6",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "motion",
+          "values": {
+            "speed": "8",
+            "duration": "4"
+          },
+          "goalOp": "le",
+          "threshold": "32",
+          "seed": 6
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "32",
+        "goalMet": true
+      }
+    },
+    {
+      "id": "heat-1",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "conduction",
+          "values": {
+            "thickness": "4",
+            "conductivity": "0.04",
+            "area": "0.1",
+            "delta_t": "10"
+          },
+          "goalOp": "le",
+          "threshold": "1",
+          "seed": 10
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "1",
+        "goalMet": true
+      }
+    },
+    {
+      "id": "heat-2",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "conduction",
+          "values": {
+            "thickness": "2",
+            "conductivity": "0.04",
+            "area": "0.1",
+            "delta_t": "10"
+          },
+          "goalOp": "gt",
+          "threshold": "1",
+          "seed": 11
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "2",
+        "goalMet": true
+      }
+    },
+    {
+      "id": "heat-3",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "conduction",
+          "values": {
+            "thickness": "10",
+            "conductivity": "0.5",
+            "area": "2",
+            "delta_t": "5"
+          },
+          "goalOp": "lt",
+          "threshold": "49",
+          "seed": 12
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "50",
+        "goalMet": false
+      }
+    },
+    {
+      "id": "heat-4",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "conduction",
+          "values": {
+            "thickness": "5",
+            "conductivity": "0",
+            "area": "1",
+            "delta_t": "5"
+          },
+          "goalOp": "eq",
+          "threshold": "0",
+          "seed": 13
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "0",
+        "goalMet": true
+      }
+    },
+    {
+      "id": "compound-1",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "compound",
+        "question": "Is a whale an animal?",
+        "secondQuestion": "참새는 동물인가?"
+      },
+      "expected": {
+        "kind": "conjunction",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "compound-2",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "compound",
+        "question": "고래는 동물인가?",
+        "secondQuestion": "상어는 포유류인가?"
+      },
+      "expected": {
+        "kind": "conjunction",
+        "judgment": "unknown"
+      }
+    },
+    {
+      "id": "compound-3",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "compound",
+        "question": "지식 논리: astronomy.pluto | instance_of | astronomy.planet",
+        "secondQuestion": "고래는 동물인가?"
+      },
+      "expected": {
+        "kind": "conjunction",
+        "judgment": "refuted"
+      }
+    },
+    {
+      "id": "unsupported",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "무엇이 미래에 일어날까?"
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "unsupported-en",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "Will whales evolve wings?"
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "expired",
+      "request": {
+        "asOf": "2026-12-08",
+        "type": "claim",
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet"
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "disabled",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.earth",
+        "target": "astronomy.jupiter",
+        "enabled": [
+          "computing"
+        ]
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "unknown-concept",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.unknown",
+        "target": "astronomy.jupiter"
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "same-concept",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "comparison",
+        "source": "astronomy.earth",
+        "target": "earth"
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "cross-kind",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "hypothesis",
+        "source": "astronomy.earth",
+        "target": "astronomy.planet"
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "negative-speed",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "motion",
+          "values": {
+            "speed": "-2",
+            "duration": "1"
+          },
+          "goalOp": "ge",
+          "threshold": "0",
+          "seed": 1
+        }
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "zero-thickness",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "conduction",
+          "values": {
+            "thickness": "0",
+            "conductivity": "1",
+            "area": "1",
+            "delta_t": "1"
+          },
+          "goalOp": "ge",
+          "threshold": "0",
+          "seed": 1
+        }
+      },
+      "expected": {
+        "withheld": true
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ export function researchIterator(raw,rawPlan){
     yield {id:n.id,module:n.module,outputType:n.outputType,outputDigest:step.outputDigest};
    }
    requireResearch(Date.now()-start<=researchLimits.maxMillis,'research-time-limit');
-   return {ok:true,report:buildResearchReport(request,plan,steps)};
+   const report=buildResearchReport(request,plan,steps);canonicalResearch(report);return {ok:true,report};
   }catch(e){return {ok:false,status:'withheld',reason:researchError(e),report:null};}
  })();
 }
