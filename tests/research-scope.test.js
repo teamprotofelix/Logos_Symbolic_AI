@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {ScopeComparisonSession} from '../src/research/scope-comparison.js';
 import {ResearchSession} from '../src/research/session.js';
 import {runResearch} from '../src/research/orchestrator.js';
+import {diagnosePackOperands} from '../src/research/adapters.js';
+import {createKnowledgeCatalog,bundledKnowledgePacks} from '../src/knowledge/catalog.js';
 
 const earth='지식 논리: astronomy.earth | instance_of | astronomy.planet';
 const pluto='지식 논리: astronomy.pluto | instance_of | astronomy.planet';
@@ -122,4 +124,29 @@ test('same-date automatic and explicit selections may have the same active packs
  const different=await compare(scopes({asOf:start},{asOf:start,enabled:['astronomy']}));
  assert.equal(different.sameDateActivePacks,false);
  assert.equal(different.evidenceDelta.status,'same');
+});
+
+test('unregistered and registered-but-unavailable operands remain separate',async()=>{
+ const r=await compare(scopes({asOf:start,enabled:['computing']},{asOf:later,enabled:['astronomy']},
+  earth.replace('astronomy.earth','astronomy.unregistered-test')));
+ assert.equal(r.status,'unavailable');
+ assert.deepEqual(r.left.operands,[{role:'subject',status:'unknown'},{role:'object',status:'inactive'}]);
+ assert.deepEqual(r.right.operands,[{role:'subject',status:'unknown'}]);
+ assert.equal(r.left.judgment,null);
+ assert.equal(r.evidenceDelta.status,'not-comparable');
+ const unavailable=await compare(scopes({asOf:'2028-12-09',enabled:['astronomy']},{asOf:later,enabled:['astronomy']}));
+ assert.deepEqual(unavailable.left.operands,[{role:'subject',status:'inactive'},{role:'object',status:'inactive'}]);
+ assert.deepEqual(unavailable.right.operands,[]);
+ assert.deepEqual((await compare(scopes(undefined,undefined,ceres))).left.operands,[]);
+});
+
+test('diagnostic reports ambiguity from a synthetic real catalog, without echoing input or guessing',()=>{
+ const packs=structuredClone(bundledKnowledgePacks),astronomy=packs.find(p=>p.id==='astronomy');
+ for(const id of ['astronomy.earth','astronomy.ceres'])astronomy.entries.find(e=>e.id===id).aliases.push('synthetic shared alias');
+ const catalog=createKnowledgeCatalog(packs,{enabled:['astronomy'],asOf:start});
+ assert.deepEqual(diagnosePackOperands(earth.replace('astronomy.earth','synthetic shared alias'),catalog),
+  [{role:'subject',status:'ambiguous'}]);
+ assert.deepEqual(diagnosePackOperands(earth.replace('astronomy.earth','x'.repeat(121)),catalog),[]);
+ assert.deepEqual(diagnosePackOperands('Is a whale an animal?',catalog),[]);
+ assert.deepEqual(diagnosePackOperands(earth.replace('instance_of','unsupported'),catalog),[]);
 });

@@ -1,6 +1,6 @@
 import {analyzeLanguage} from '../multilingual/semantic-interface.js';
 import {publicReasoningSnapshot} from '../data/reasoning-knowledge.js';
-import {createKnowledgeCatalog,bundledKnowledgePacks} from '../knowledge/catalog.js';
+import {createKnowledgeCatalog,bundledKnowledgePacks,packAlias} from '../knowledge/catalog.js';
 import {reasoningByAliases,parseReasoningCommand} from '../reasoning/query.js';
 import {resolveEntity} from '../reasoning/graph.js';
 import {auditExperiment} from '../meta/experiment-audit.js';
@@ -25,9 +25,23 @@ function analyzePublic(q){
  requireResearch(a.status==='resolved'&&b.status==='resolved'&&b.entity.kind==='class'&&a.entity.kind===(p.predicateId==='is_a'?'class':'individual'),'concept-type');
  return {language:'ko',lexiconDigest:null,query:proposition(a.entity.id,p.predicateId,b.entity.id,p.polarity,'public',null)};
 }
+const explicitPackClassification=q=>/^지식\s*논리\s*[:：]\s*([^|]+)\|\s*(not )?(is_a|instance_of)\s*\|\s*([^|]+)$/u.exec(q);
+// Classify only what the same local resolver can establish. No candidates or
+// user-entered text are carried into this read-only diagnostic.
+export function diagnosePackOperands(q,catalog){
+ const match=explicitPackClassification(q);
+ if(!match)return [];
+ const items=[];
+ for(const [role,term] of [['subject',match[1].trim()],['object',match[4].trim()]]){
+  try{if(!packAlias(term))continue;}catch{continue;}
+  const {status}=catalog.resolve(term);
+  if(status==='inactive'||status==='ambiguous'||status==='unknown')items.push({role,status});
+ }
+ return items;
+}
 function analyzePack(q,resources){
  // Explicit pack queries are bound to the selected historical UTC catalog.
- const explicit=/^지식\s*논리\s*[:：]\s*([^|]+)\|\s*(not )?(is_a|instance_of)\s*\|\s*([^|]+)$/u.exec(q);
+ const explicit=explicitPackClassification(q);
  requireResearch(explicit,'unsupported-classification-grammar');const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind==='class'&&(explicit[3]==='instance_of'?a.kind==='individual':a.kind==='class'),'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};
 }
 function analyze(q,resources){

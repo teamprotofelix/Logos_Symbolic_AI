@@ -8,6 +8,11 @@ const resultLabels={
  inconclusive:'한쪽 이상에서 근거가 부족하거나 상충해 확정 판정을 비교할 수 없습니다.',
  'different-proposition':'두 범위에서 해석된 명제가 달라 판정을 비교할 수 없습니다.'
 };
+const operandLabels={
+ unknown:'등록된 이름이나 별칭을 찾지 못했습니다.',
+ inactive:'등록된 이름이지만 이 기준일과 팩 선택에서는 조회할 수 없습니다.',
+ ambiguous:'여러 등록 개념과 일치합니다. 정확한 개념 ID를 입력해 주세요.'
+};
 const verdictLabels={supported:'지지',refuted:'반박',unknown:'근거 부족',conflict:'상충'};
 
 export function initScopeComparison(root){
@@ -52,7 +57,11 @@ export function initScopeComparison(root){
     add(packList,'li',label+': '+(ids.join(', ')||'없음'));
    }
    add(col,'p','활성 팩은 조회 가능한 등록 개념이 있는 팩이며, 판정에 사용한 근거 목록과는 다릅니다.');
-   if(!side.proposition){add(col,'p',researchExplanationLabel(side.reason));return;}
+   if(!side.proposition){
+    add(col,'p',researchExplanationLabel(side.reason));
+    for(const {role,status} of side.operands)add(col,'p',(role==='subject'?'주어: ':'목적어: ')+operandLabels[status]);
+    return;
+   }
    const q=side.proposition;
    add(col,'p',q.typedArguments.join(' / ')+' · '+q.polarity+' '+q.predicateId+' · '+q.contextId+'/'+q.scope);
    add(col,'p','증명 판정: '+(verdictLabels[side.judgment]??'판정 없음')+(side.status==='inconclusive'?' · 최종 판단 유보':''));
