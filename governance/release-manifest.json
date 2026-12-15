@@ -492,7 +492,7 @@
     {
       "path": "scripts/benchmark-research.mjs",
       "bytes": 959,
-      "sha256": "0f909a068b83dd6f586488f65ecb424ad4428dd17e25748319b7361186"
+      "sha256": "0f909a068b83dd6f586488f65ecb424ad4428db5482dd17e25748319b7361186"
     },
     {
       "path": "scripts/benchmark-scale.mjs",
@@ -1175,5 +1175,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "5f896ea7a208740a8e5160c19eda6c459610b1c55c9bb1b9263df44de95e7f40"
+  "manifestSha256": "e7fb19a731f21aa78fa989b5e71e17d70d8d86043eb7c1e9036c20f221aad80c"
 }
