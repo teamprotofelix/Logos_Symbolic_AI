@@ -2,7 +2,7 @@
 
 > Intelligence as inspectable, versioned source code. / 가중치가 아닌 공개 코드로 성장하는 AI.
 
-**Genesis v0.4.1 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
+**Genesis v0.4.2 candidate** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
 ## Quick start / 실행
 
@@ -162,3 +162,7 @@ The Research Lab orchestrates bounded public classification proofs, comparisons,
 ### Research explanation (v0.4.1 candidate)
 
 In **연구**, the read-only **판단 근거 설명** panel separates local evidence, withheld conclusions, input/scope limitations and conditional models. It changes neither report contents nor export authority. See [the development plan and acceptance contract](docs/RESEARCH_EXPLANATION.md).
+
+### Research scope comparison (v0.4.2 candidate)
+
+The Research Lab can compare one registered classification question at two UTC dates or pack selections. The two locally audited proofs stay separate. Missing data is not refutation and a change in local judgment is not proof of a real-world change. See [the scope comparison contract](docs/RESEARCH_SCOPE_COMPARISON.md).

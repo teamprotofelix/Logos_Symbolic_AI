@@ -1,3 +1,4 @@
+import {initScopeComparison} from './scope-comparison.js';
 import {ResearchSession} from '../research/session.js';
 import {researchSummaryLines} from '../research/report.js';
 import {researchExplanationLabel,researchFailureCode} from '../research/explanation.js';
@@ -10,6 +11,7 @@ const examples={
 };
 export function initResearchLab(root,download,openLearning){
  const $=id=>root.querySelector('#'+id),session=new ResearchSession(),type=$('researchType'),date=$('researchDate'),fields=$('researchFields'),status=$('researchStatus'),plan=$('researchPlan'),progress=$('researchProgress'),output=$('researchReport'),summary=$('researchSummary');
+ const scopeComparison=initScopeComparison($('researchScopePanel'));
  const candidate=$('researchHypothesisChoice'),observationValue=$('researchObservationValue'),observationUnit=$('researchObservationUnit');
  let shownReport=null,explanationError=null;
  function renderExplanation(v){
@@ -65,7 +67,7 @@ export function initResearchLab(root,download,openLearning){
  });
  $('researchRun').addEventListener('click',async()=>{const ticket=session.view().approval;if(!ticket)return;const work=session.run(ticket,true,{yieldTask:()=>new Promise(resolve=>setTimeout(resolve,0)),onProgress:render});render();await work;render();});
  $('researchCancel').addEventListener('click',()=>{explanationError=null;session.cancel();render();});
- $('researchReset').addEventListener('click',()=>{session.reset();example();});
+ $('researchReset').addEventListener('click',()=>{scopeComparison.reset();session.reset();example();});
  $('researchReplay').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const a=session.replay(r.id);render();status.textContent+=' / '+(a.ok?'verified-local-replay':a.reason);});
  $('researchFollowup').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const v=session.followup(r.id,'그 근거를 연구 보고서 형태로 보여줘');render();if(v){status.textContent+=' / 동일 근거의 한국어 연구 보고서 · '+v.report.id;summary.textContent=v.summary.join('\n');}});
  function exportReport(format){
@@ -88,5 +90,5 @@ export function initResearchLab(root,download,openLearning){
  $('researchObservationExport').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const t=session.prepareObservationExport(r.id),v=session.exportObservations(t,true);if(v)download('logos-research-observation.json',JSON.stringify(v,null,2),'application/json');render();});
  candidate.addEventListener('change',()=>{$('researchHypothesisConsent').checked=false;});
  for(const input of [observationValue,observationUnit])input.addEventListener('input',()=>{$('researchSameConditions').checked=false;});
- example();return {reset(){invalidate();},render};
+ example();return {reset(){scopeComparison.reset();invalidate();},render};
 }

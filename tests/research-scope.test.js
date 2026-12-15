@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ScopeComparisonSession} from '../src/research/scope-comparison.js';
+import {ResearchSession} from '../src/research/session.js';
+import {runResearch} from '../src/research/orchestrator.js';
+
+const earth='지식 논리: astronomy.earth | instance_of | astronomy.planet';
+const pluto='지식 논리: astronomy.pluto | instance_of | astronomy.planet';
+const ceres='지식 논리: astronomy.ceres | instance_of | astronomy.planet';
+const later='2026-12-10',start='2026-12-09';
+const scopes=(left={asOf:start},right={asOf:later},question=earth)=>({question,left,right});
+async function compare(req,s=new ScopeComparisonSession()){
+ const x=await s.run(req);assert.equal(x.ok,true,x.reason);return s.view();
+}
+
+test('same audited classification at two UTC dates compares verdicts, not proof IDs',async()=>{
+ const r=await compare(scopes());
+ assert.equal(r.status,'same-judgment');
+ assert.equal(r.externalValidation,false);
+ assert.equal(r.left.judgment,'supported');
+ assert.equal(r.right.judgment,'supported');
+ assert.notEqual(r.left.proofId,r.right.proofId);
+ assert.notEqual(r.left.reportId,r.right.reportId);
+ assert.deepEqual(r.left.proposition,r.right.proposition);
+ for(const side of [r.left,r.right]){
+  const expected=runResearch({type:'claim',asOf:side.asOf,question:earth});
+  assert.equal(side.reportId,expected.report.id);
+  assert.equal(side.proofId,expected.report.steps.find(x=>x.outputType==='VerifiedProof').value.proofId);
+  assert.deepEqual(side.sources.map(x=>x.ledgerId),expected.report.ledger.filter(x=>x.kind==='public-source').map(x=>x.id));
+ }
+});
+
+test('day before activation and expired registration are unavailable, not negative',async()=>{
+ const r=await compare(scopes({asOf:'2026-12-08'},{asOf:start}));
+ assert.equal(r.status,'unavailable');
+ assert.equal(r.left.reason,'unresolved-scope');
+ assert.equal(r.left.judgment,null);
+ assert.equal(r.left.reportId,null);
+ assert.deepEqual(r.left.sources,[]);
+ assert.equal(r.right.judgment,'supported');
+ const expired=await compare(scopes({asOf:start},{asOf:'2028-12-10'}));
+ assert.equal(expired.status,'unavailable');
+ assert.equal(expired.right.reportId,null);
+});
+
+test('one deselected knowledge pack cannot turn local support into refutation',async()=>{
+ const r=await compare(scopes({asOf:start,enabled:['astronomy']},{asOf:start,enabled:['computing']}));
+ assert.equal(r.status,'unavailable');
+ assert.equal(r.left.judgment,'supported');
+ assert.equal(r.right.judgment,null);
+ assert.equal(r.right.proposition,null);
+ assert.deepEqual(r.right.sources,[]);
+});
+
+test('local refutation, reverse polarity, and unknown stay distinct',async()=>{
+ const no=await compare(scopes(undefined,undefined,pluto));
+ const yes=await compare(scopes(undefined,undefined,pluto.replace('| instance_of','| not instance_of')));
+ const unknown=await compare(scopes(undefined,undefined,ceres));
+ assert.equal(no.status,'same-judgment');assert.equal(no.left.judgment,'refuted');
+ assert.equal(yes.left.judgment,'supported');assert.equal(yes.left.proposition.polarity,'negative');
+ assert.equal(unknown.status,'inconclusive');
+ assert.equal(unknown.left.judgment,'unknown');assert.equal(unknown.right.judgment,'unknown');
+});
+
+test('input provides one shared question only and rejects identical normalized scopes',async()=>{
+ const s=new ScopeComparisonSession();
+ assert.equal((await s.run(scopes({asOf:start,enabled:['astronomy','computing']},{asOf:start,enabled:['computing','astronomy']}))).reason,'comparison-same-scope');
+ for(const invalid of [
+  scopes({asOf:start},{asOf:later,question:pluto}),
+  scopes({asOf:'2026-02-30'},{asOf:later}),
+  scopes({asOf:start,enabled:['missing']},{asOf:later}),
+  {...scopes(),secondQuestion:pluto}
+ ]){
+  assert.equal((await s.run(invalid)).ok,false);assert.equal(s.view(),null);
+ }
+});
+
+test('clearing an in-flight comparison or replacing it blocks late results',async()=>{
+ const s=new ScopeComparisonSession();let resume;
+ const old=s.run(scopes(),{yieldTask:()=>new Promise(r=>{resume=r;})});
+ const latest=await compare(scopes(undefined,undefined,pluto),s);
+ resume();assert.equal((await old).reason,'cancelled');
+ assert.deepEqual(s.view(),latest);
+ let pause;
+ const pending=s.run(scopes(),{yieldTask:()=>new Promise(r=>{pause=r;})});
+ s.clear();pause();assert.equal((await pending).reason,'cancelled');
+ assert.equal(s.view(),null);
+});
+
+test('detached comparison views cannot modify either side or a separate research export',async()=>{
+ const s=new ScopeComparisonSession(),single=new ResearchSession();
+ const q={type:'claim',question:earth,asOf:start};
+ assert.ok((await single.run(single.prepare(q).approval,true)).ok);
+ const record=single.view().report;
+ const data=await compare(scopes(),s);
+ data.left.sources.length=0;data.right.proposition.polarity='forged';
+ assert.ok(s.view().left.sources.length>0);assert.equal(s.view().right.proposition.polarity,'positive');
+ const ticket=single.prepareExport(record.id);assert.deepEqual(single.exportSelected(ticket.ticket,true),record);
+});
