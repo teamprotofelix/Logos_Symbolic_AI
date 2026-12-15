@@ -1454,10 +1454,28 @@ def research_gate(page, passed):
     assert dl.value.suggested_filename == 'logos-research.json'
     comparison = run('hypothesis', {'source':'astronomy.earth','target':'astronomy.jupiter'})
     assert any(c['kind']=='hypothesis' and c['disposition']=='hypothesis-only' for c in comparison['claims'])
+    page.locator('#researchHypothesisChoice').locator('xpath=ancestor::details').locator('summary').click()
+    page.locator('#researchHypothesisConsent').check()
+    page.locator('#researchHypothesisReview').click()
+    documentary = json.loads(page.locator('#researchDocumentary').input_value())
+    assert documentary['record']['report']['missingQuantitativeBridge'] is True
+    assert documentary['confirmed'] is False
+    assert json.loads(page.locator('#researchReport').input_value())['id'] == comparison['id']
     model = run('quantitative', {'model':{'preset':'motion','values':{'speed':'2','duration':'30'},'goalOp':'ge','threshold':'60','seed':42}})
     assert model['claims'][0]['value']['quantity']['value'] == '60'
     assert model['claims'][0]['disposition'] == 'conditional'
+    page.locator('#researchObservationPanel summary').click()
+    page.locator('#researchObservationValue').fill('59')
+    page.locator('#researchSameConditions').check()
+    page.locator('#researchObservationAdd').click()
+    observed = json.loads(page.locator('#researchObservationRecord').input_value())
+    assert observed[0]['verified'] is False and observed[0]['residual']['value'] == '-1'
+    assert json.loads(page.locator('#researchReport').input_value()) == model
+    with page.expect_download() as side:
+        page.locator('#researchObservationExport').click()
+    assert side.value.suggested_filename == 'logos-research-observation.json'
     page.locator('#researchFields').fill('{}')
+    assert page.locator('#researchObservationRecord').input_value() == ''
     assert page.locator('#researchReport').input_value() == ''
     assert page.locator('#researchExport').is_disabled()
     page.locator('#researchType').select_option('claim')
