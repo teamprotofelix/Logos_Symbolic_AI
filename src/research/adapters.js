@@ -1,7 +1,9 @@
 import {analyzeLanguage} from '../multilingual/semantic-interface.js';
 import {publicReasoningSnapshot} from '../data/reasoning-knowledge.js';
 import {createKnowledgeCatalog,bundledKnowledgePacks} from '../knowledge/catalog.js';
-import {reasoningByAliases} from '../reasoning/query.js';
+import {reasoningByAliases,parseReasoningCommand} from '../reasoning/query.js';
+import {resolveEntity} from '../reasoning/graph.js';
+import {auditExperiment} from '../meta/experiment-audit.js';
 import {replayProof} from '../reasoning/proof.js';
 import {combineEvidence} from '../reasoning/composition.js';
 import {HypothesisSession} from '../creativity/session.js';
@@ -17,10 +19,18 @@ export function researchResources(request){
 }
 function resolve(c,alias){const m=c.resolve(alias);requireResearch(m.status==='resolved','inactive-ambiguous-or-unknown-concept');return m.entry;}
 function proposition(subject,predicateId,object,polarity,contextId,at){return {typedArguments:[subject,object],predicateId,polarity,contextId,scope:'default',at};}
-function analyze(q,resources){
+function analyzePublic(q){
+ const p=parseReasoningCommand(q);requireResearch(p&&!p.error&&['is_a','instance_of'].includes(p.predicateId),'unsupported-classification-grammar');
+ const a=resolveEntity(p.subject,publicReasoningSnapshot),b=resolveEntity(p.object,publicReasoningSnapshot);
+ requireResearch(a.status==='resolved'&&b.status==='resolved'&&b.entity.kind==='class'&&a.entity.kind===(p.predicateId==='is_a'?'class':'individual'),'concept-type');
+ return {language:'ko',lexiconDigest:null,query:proposition(a.entity.id,p.predicateId,b.entity.id,p.polarity,'public',null)};
+}
+function analyzePack(q,resources){
  // Explicit pack queries are bound to the selected historical UTC catalog.
  const explicit=/^지식\s*논리\s*[:：]\s*([^|]+)\|\s*(not )?(is_a|instance_of)\s*\|\s*([^|]+)$/u.exec(q);
- if(explicit){const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind==='class'&&(explicit[3]==='instance_of'?a.kind==='individual':a.kind==='class'),'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};}
+ requireResearch(explicit,'unsupported-classification-grammar');const c=resources.catalog(),a=resolve(c,explicit[1].trim()),b=resolve(c,explicit[4].trim());requireResearch(b.kind==='class'&&(explicit[3]==='instance_of'?a.kind==='individual':a.kind==='class'),'concept-type');return {language:'ko',lexiconDigest:null,query:proposition(a.id,explicit[3],b.id,explicit[2]?'negative':'positive','pack',c.queryTime)};
+}
+function analyze(q,resources){
  const f=analyzeLanguage(q),p=f.canonical;
  requireResearch(f.status==='resolved'&&['classification','supertype'].includes(p?.intent)&&['is_a','instance_of'].includes(p.predicateId)&&['public','pack'].includes(p.contextId),'unsupported-classification-grammar');
  let at=null;
@@ -48,8 +58,8 @@ function candidates(c,id,predicate){
  const found=new Set(),queue=[{id,predicate,depth:0}],seen=new Set([id]);
  for(let i=0;i<queue.length;i++){
   const q=queue[i];
-  for(const p of c.snapshot.propositions){if(p.polarity!=='positive'||p.contextId!=='pack'||p.scope!=='default'||p.predicateId!==q.predicate||p.typedArguments[0]!==q.id)continue;
-   const target=p.typedArguments[1];if(seen.has(target))continue;
+  for(const p of c.snapshot.propositions){if(p.contextId!=='pack'||p.scope!=='default'||p.predicateId!==q.predicate||p.typedArguments[0]!==q.id)continue;
+   const target=p.typedArguments[1];if(p.polarity==='negative'){if(q.depth===0){found.add(target);requireResearch(found.size<=researchLimits.classes,'comparison-budget');}continue;}if(seen.has(target))continue;
    requireResearch(q.depth<8&&found.size<researchLimits.classes,'comparison-budget');seen.add(target);found.add(target);queue.push({id:target,predicate:'is_a',depth:q.depth+1});}
  }
  return [...found].sort();
@@ -69,6 +79,7 @@ function hypothesis(comparison,r){
  const p=comparison.pair,session=new HypothesisSession({asOf:r.asOf,enabled:r.enabled,limits:{maxCandidates:researchLimits.candidates}});
  const result=session.generate({source:p.left.id,target:p.right.id,predicate:p.predicate,purpose:'comparison'},{asOf:r.asOf});
  requireResearch(result.ok&&result.audit?.ok&&result.snapshot===p.snapshotId,'hypothesis-replay-failed');
+ for(const h of result.candidates){requireResearch(h.relation.subject===p.right.id&&h.relation.predicate===p.predicate&&h.relation.polarity==='positive'&&comparison.shared.includes(h.combination.sharedClass.id),'hypothesis-comparison-binding');}
  return {kind:'hypothesis-only',confirmed:false,report:result,shared:comparison.shared};
 }
 function opposition(h){
@@ -92,12 +103,14 @@ function simulate(exact,r){
 }
 function verifyModel(exact,sim){
  const report=sim.record.report,row=report.rows[0],v=row.values[sim.model.goal.output];
- requireResearch(canonicalResearch(v)===canonicalResearch(exact.quantity)&&row.goalMet===exact.goalMet,'calculation-simulation-mismatch');
+ requireResearch(auditExperiment(report,sim.model).ok&&canonicalResearch(v)===canonicalResearch(exact.quantity)&&row.goalMet===exact.goalMet,'calculation-simulation-mismatch');
  return {kind:'conditional',quantity:exact.quantity,goalMet:exact.goalMet,simulationId:report.id,modelDigest:report.modelDigest,empiricalValidation:false};
 }
 export function executeResearchOperation(node,inputs,r,res){
  switch(node.op){
   case 'analyze':return analyze(r[node.slot],res);
+  case 'analyzePublic':return analyzePublic(r[node.slot]);
+  case 'analyzePack':return analyzePack(r[node.slot],res);
   case 'prove':return checkedProof(inputs[0].query,res);
   case 'resolve':return conceptPair(r,res);
   case 'compare':return comparePair(inputs[0],res);

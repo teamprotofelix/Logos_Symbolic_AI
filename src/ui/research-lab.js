@@ -1,4 +1,5 @@
 import {ResearchSession} from '../research/session.js';
+import {researchSummaryLines} from '../research/report.js';
 const examples={
  claim:{question:'고래는 동물인가?'},
  comparison:{source:'astronomy.earth',target:'astronomy.jupiter'},
@@ -14,7 +15,7 @@ export function initResearchLab(root,download,openLearning){
   plan.textContent=v.plan?v.plan.nodes.map(n=>n.id+' ['+n.module+'] '+n.inputTypes.join(' + ')+' → '+n.outputType+' ← '+(n.depends.join(', ')||'request')).join('\n'):'';
   progress.textContent=v.progress.map(n=>n.id+' · '+n.outputType+' · '+n.outputDigest.slice(0,12)).join('\n');
   const r=v.report;
-  summary.textContent=r?r.claims.map(c=>c.id+' · '+c.disposition+' · '+(c.judgment??'not-applicable')).join('\n')+'\n로컬 근거 '+r.ledger.length+'개 · 외부 검증 아님':'';
+  summary.textContent=r?researchSummaryLines(r).join('\n')+'\n로컬 근거 '+r.ledger.length+'개 · 외부 검증 아님':'';
   output.value=r?JSON.stringify(r,null,2):'';
   for(const id of buttons)$(id).disabled=id==='researchRun'?!v.approval:id==='researchCancel'?!v.plan:!r;
  }
@@ -30,7 +31,7 @@ export function initResearchLab(root,download,openLearning){
  $('researchCancel').addEventListener('click',()=>{session.cancel();render();});
  $('researchReset').addEventListener('click',()=>{session.reset();example();});
  $('researchReplay').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const a=session.replay(r.id);render();status.textContent+=' / '+(a.ok?'verified-local-replay':a.reason);});
- $('researchFollowup').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const v=session.followup(r.id,'그 근거를 연구 보고서 형태로 보여줘');render();if(v)status.textContent+=' / 동일 근거의 한국어 연구 보고서 · '+v.report.id;});
+ $('researchFollowup').addEventListener('click',()=>{const r=session.view().report;if(!r)return;const v=session.followup(r.id,'그 근거를 연구 보고서 형태로 보여줘');render();if(v){status.textContent+=' / 동일 근거의 한국어 연구 보고서 · '+v.report.id;summary.textContent=v.summary.join('\n');}});
  function exportReport(format){
   const r=session.view().report;if(!r)return;const x=session.prepareExport(r.id);if(!x)return;
   const value=session.exportSelected(x.ticket,true,format);render();if(value)download(format==='json'?'logos-research.json':'logos-research.md',format==='json'?JSON.stringify(value,null,2):value,format==='json'?'application/json':'text/markdown');

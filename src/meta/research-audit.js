@@ -6,9 +6,10 @@ import {runResearch} from '../research/orchestrator.js';
 export function auditResearch(rawRequest,report){
  try{
   const request=normalizeResearch(rawRequest),plan=makeResearchPlan(request);
-  if(!report||!validateResearchPlan(report.plan,request).ok)return {ok:false,status:'withheld',reason:'plan-mismatch'};
+  const candidate=JSON.parse(canonicalResearch(report));
+  if(!candidate||!validateResearchPlan(candidate.plan,request).ok)return {ok:false,status:'withheld',reason:'plan-mismatch'};
   const fresh=runResearch(request,plan);
-  if(!fresh.ok||canonicalResearch(report)!==canonicalResearch(fresh.report))return {ok:false,status:'withheld',reason:'research-replay-mismatch'};
+  if(!fresh.ok||canonicalResearch(candidate)!==canonicalResearch(fresh.report))return {ok:false,status:'withheld',reason:'research-replay-mismatch'};
   return {ok:true,status:'verified-local-replay',reportId:fresh.report.id,externalValidation:false};
  }catch(e){return {ok:false,status:'withheld',reason:researchError(e)};}
 }

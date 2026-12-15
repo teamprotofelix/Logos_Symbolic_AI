@@ -3,9 +3,11 @@ import {safeReasoningData,reasoningFields,deepFreezeReasoning} from '../reasonin
 // Closed operation registry. User input never supplies executable modules or paths.
 export const researchOperations=deepFreezeReasoning({
  analyze:{module:'multilingual',in:[],out:'TypedProposition'},
+ analyzePublic:{module:'logic',in:[],out:'TypedProposition'},
+ analyzePack:{module:'knowledge-packs',in:[],out:'TypedProposition'},
  prove:{module:'logic',in:['TypedProposition'],out:'VerifiedProof'},
  resolve:{module:'knowledge-packs',in:[],out:'ConceptPair'},
- compare:{module:'knowledge-packs',in:['ConceptPair'],out:'VerifiedComparison'},
+ compare:{module:'logic',in:['ConceptPair'],out:'VerifiedComparison'},
  hypothesize:{module:'creativity',in:['VerifiedComparison'],out:'HypothesisReview'},
  counterexample:{module:'creativity',in:['HypothesisReview'],out:'CounterexampleReview'},
  calculate:{module:'experiment',in:[],out:'ExactQuantity'},
@@ -16,9 +18,10 @@ export const researchOperations=deepFreezeReasoning({
 export function makeResearchPlan(raw){
  const request=normalizeResearch(raw),nodes=[];
  function add(id,op,depends=[],slot=null){const a=researchOperations[op];nodes.push({id,op,module:a.module,inputTypes:a.in,outputType:a.out,depends,slot});}
+ function analyzer(q){return /^논리\s*질의\s*[:：]/u.test(q)?'analyzePublic':/^지식\s*논리\s*[:：]/u.test(q)?'analyzePack':'analyze';}
  if(request.type==='claim'||request.type==='compound'){
-  add('meaning','analyze',[],'question');add('proof','prove',['meaning']);
-  if(request.type==='compound'){add('meaning2','analyze',[],'secondQuestion');add('proof2','prove',['meaning2']);add('combined','compose',['proof','proof2']);}
+  add('meaning',analyzer(request.question),[],'question');add('proof','prove',['meaning']);
+  if(request.type==='compound'){add('meaning2',analyzer(request.secondQuestion),[],'secondQuestion');add('proof2','prove',['meaning2']);add('combined','compose',['proof','proof2']);}
  }else if(request.type==='comparison'||request.type==='hypothesis'){
   add('concepts','resolve');add('comparison','compare',['concepts']);
   if(request.type==='hypothesis'){add('hypotheses','hypothesize',['comparison']);add('opposition','counterexample',['hypotheses']);}

@@ -130,7 +130,8 @@
       },
       "expected": {
         "kind": "classification",
-        "judgment": "refuted"
+        "judgment": "refuted",
+        "integrated": false
       }
     },
     {
@@ -142,7 +143,8 @@
       },
       "expected": {
         "kind": "classification",
-        "judgment": "supported"
+        "judgment": "supported",
+        "integrated": false
       }
     },
     {
@@ -860,6 +862,125 @@
       },
       "expected": {
         "withheld": true
+      }
+    },
+    {
+      "id": "claim-21",
+      "request": {
+        "asOf": "2026-12-09",
+        "type": "claim",
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "enabled": [
+          "astronomy"
+        ]
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-22",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: astronomy.pluto | not instance_of | astronomy.dwarf",
+        "enabled": [
+          "astronomy"
+        ]
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "refuted"
+      }
+    },
+    {
+      "id": "claim-23",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: measurement.newton | instance_of | measurement.base",
+        "enabled": [
+          "measurement"
+        ]
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "unknown"
+      }
+    },
+    {
+      "id": "claim-24",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: computing.linear | is_a | computing.algorithm",
+        "enabled": [
+          "computing"
+        ]
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "claim-25",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "Is a square a polygon?"
+      },
+      "expected": {
+        "kind": "classification",
+        "judgment": "supported"
+      }
+    },
+    {
+      "id": "disabled-proof",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "지식 논리: astronomy.earth | instance_of | astronomy.planet",
+        "enabled": []
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "unknown-public",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "claim",
+        "question": "논리 질의: class.whale | causes | class.animal"
+      },
+      "expected": {
+        "withheld": true
+      }
+    },
+    {
+      "id": "model-fraction",
+      "request": {
+        "asOf": "2026-12-15",
+        "type": "quantitative",
+        "model": {
+          "preset": "conduction",
+          "values": {
+            "thickness": "3",
+            "conductivity": "0.01",
+            "area": "1",
+            "delta_t": "1"
+          },
+          "goalOp": "lt",
+          "threshold": "1",
+          "seed": 57
+        }
+      },
+      "expected": {
+        "kind": "model",
+        "value": "1/3",
+        "goalMet": true
       }
     }
   ]

@@ -11,3 +11,5 @@ Limits: no general scientific questions, external literature, empirical observat
 The initial draft needs full CI/browser evaluation, resource measurements and independent review before merging.
 
 Evaluation: `npm run benchmark:research` uses a fixed developer fixture; scenarios, assertions and actual multi-module cases are reported separately. Unit tests cover tampering with recomputed hashes, stale/cross-session tickets, cancellation and bilingual canonical proof identity. Browser regression includes the actual Research Lab (desktop/mobile/file and existing focused repeats); no CSP bypass or test-only implementation.
+
+The explicit public and pack parsers are distinct plan operations; single-module public commands are not counted as integration. Comparison invokes the proof engine as a separate stage. Source and proof identity is deduplicated across comparison, hypothesis premises and opposing witnesses. Approval and export tickets expire after five minutes, and the Korean report summary retains the original proof and evidence IDs.
