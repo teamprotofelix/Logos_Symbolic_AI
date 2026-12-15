@@ -1,5 +1,6 @@
+import {compareRegisteredEvidence} from './evidence-delta.js';
 import {ResearchSession} from './session.js';
-import {normalizeResearch,canonicalResearch,requireResearch,researchError} from './schema.js';
+import {normalizeResearch,canonicalResearch,researchDigest,requireResearch,researchError} from './schema.js';
 import {researchFailureCode} from './explanation.js';
 import {reasoningFields,safeReasoningData,deepFreezeReasoning} from '../reasoning/schema.js';
 
@@ -20,16 +21,21 @@ function projectSide(request,view){
  const scope={asOf:request.asOf,enabled:request.enabled};
  const r=view.report;
  if(!r||view.audit?.ok!==true||view.audit.reportId!==r.id){
-  return {...scope,status:'unavailable',reason:researchFailureCode(view.status,view.reason)??'execution-withheld',reportId:null,proofId:null,proposition:null,judgment:null,sources:[]};
+  return {side:{...scope,status:'unavailable',reason:researchFailureCode(view.status,view.reason)??'execution-withheld',reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
  }
  const c=r.claims[0],step=r.steps.find(s=>s.outputType==='VerifiedProof');
  requireResearch(r.claims.length===1&&c.kind==='classification'&&step?.value.proofId,'comparison-proof-missing');
  const {typedArguments,predicateId,polarity,contextId,scope:proofScope}=c.value;
- const sources=r.ledger.filter(e=>e.kind==='public-source'&&c.evidenceIds.includes(e.id)).map(e=>{
+ const entries=r.ledger.filter(e=>e.kind==='public-source'&&c.evidenceIds.includes(e.id));
+ const sources=entries.map(e=>{
   const data=e.value.card??e.value.record;
   return {ledgerId:e.id,id:e.value.id,title:data?.title??null,locator:data?.locator??null};
  });
- return {...scope,status:c.disposition==='locally-supported'?'determinate':'inconclusive',reason:null,reportId:r.id,proofId:step.value.proofId,proposition:{typedArguments,predicateId,polarity,contextId,scope:proofScope},judgment:c.judgment,sources};
+ // Pack records are pinned by the catalog; legacy records use their
+ // canonical public record, excluding the enclosing snapshot and ledger ID.
+ const records=entries.map(({value:{id,card,record}})=>({id,digest:card?card.contentDigest:record?.kind==='legacy_curated'?researchDigest(record):null}));
+ const side={...scope,status:c.disposition==='locally-supported'?'determinate':'inconclusive',reason:null,reportId:r.id,proofId:step.value.proofId,proposition:{typedArguments,predicateId,polarity,contextId,scope:proofScope},judgment:c.judgment,sources};
+ return {side,records};
 }
 
 function compareSides(left,right){
@@ -61,8 +67,11 @@ export class ScopeComparisonSession {
     sides.push(projectSide(request,session.view()));
     this.#active=null;
    }
-   const [left,right]=sides;
-   this.#result=deepFreezeReasoning({question:requests[0].question,status:compareSides(left,right),left,right,externalValidation:false});
+   const [a,b]=sides,{side:left}=a,{side:right}=b;
+   const status=compareSides(left,right);
+   const comparable=status==='same-judgment'||status==='different-judgment';
+   const evidenceDelta=comparable?compareRegisteredEvidence(a.records,b.records):compareRegisteredEvidence(null,null);
+   this.#result=deepFreezeReasoning({question:requests[0].question,status,left,right,evidenceDelta,externalValidation:false});
    return {ok:true};
   }catch(e){
    if(!current())return {ok:false,reason:'cancelled'};

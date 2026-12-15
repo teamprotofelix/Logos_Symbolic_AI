@@ -15,16 +15,32 @@ export function initScopeComparison(root){
  const question=$('researchScopeQuestion'),aDate=$('researchScopeDateA'),bDate=$('researchScopeDateB');
  const aPacks=$('researchScopePacksA'),bPacks=$('researchScopePacksB');
  const status=$('researchScopeStatus'),run=$('researchScopeRun'),clear=$('researchScopeClear');
- const columns=[$('researchScopeResultA'),$('researchScopeResultB')];
+ const columns=[$('researchScopeResultA'),$('researchScopeResultB')],evidence=$('researchScopeEvidence');
  let epoch=0;
  const readPacks=field=>field.value.trim()?field.value.split(',').map(v=>v.trim()):null;
  function reset(){
-  epoch++;engine.clear();run.disabled=false;status.textContent='';
+  epoch++;engine.clear();run.disabled=false;status.textContent='';evidence.replaceChildren();evidence.hidden=true;
   for(const col of columns){col.replaceChildren();col.hidden=true;}
  }
  function add(parent,tag,content){const e=document.createElement(tag);e.textContent=content;parent.append(e);return e;}
+ function renderDelta(delta){
+  evidence.hidden=false;
+  add(evidence,'h5','판정에 사용한 등록 근거 비교');
+  if(delta.status==='not-comparable'){
+   add(evidence,'p','두 범위의 등록 근거를 비교할 수 없습니다. 한쪽에 자료가 없는 경우 근거가 제외됐다고 판단하지 않습니다.');
+   return;
+  }
+  add(evidence,'p',delta.status==='same'?'사용한 등록 근거가 같습니다.':'사용한 등록 근거의 목록 또는 등록 내용이 다릅니다.');
+  add(evidence,'p','양쪽 동일 '+delta.unchanged.length+'건 · A에서만 사용 '+delta.leftOnly.length+'건 · B에서만 사용 '+delta.rightOnly.length+'건 · 같은 ID의 등록 내용 변경 '+delta.revised.length+'건');
+  const changes=add(evidence,'ul','');
+  for(const [label,ids] of [['A에서만 사용',delta.leftOnly],['B에서만 사용',delta.rightOnly],['같은 ID의 등록 내용 변경',delta.revised]]){
+   for(const id of ids)add(changes,'li',label+': '+id);
+  }
+  if(!changes.children.length)changes.remove();
+  add(evidence,'p','앱의 등록 기록을 비교한 결과입니다. 외부 자료 자체의 변경이나 사실의 변화를 확인한 것은 아닙니다.');
+ }
  function render(result){
-  status.textContent=resultLabels[result.status];
+  status.textContent=resultLabels[result.status];renderDelta(result.evidenceDelta);
   [result.left,result.right].forEach((side,i)=>{
    const col=columns[i];col.hidden=false;
    add(col,'h5',i===0?'범위 A':'범위 B');

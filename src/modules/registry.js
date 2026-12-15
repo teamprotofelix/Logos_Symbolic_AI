@@ -6,7 +6,7 @@ import {smalltalkRule} from './smalltalk.js';
 import {koreanConversationRule} from './korean-conversation.js';
 import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-export const release='0.4.2';
+export const release='0.4.3';
 export const modules=[
  {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},

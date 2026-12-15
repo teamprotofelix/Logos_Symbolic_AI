@@ -6178,7 +6178,7 @@ const {smalltalkRule} = __modules["modules/smalltalk.js"];
 const {koreanConversationRule} = __modules["modules/korean-conversation.js"];
 const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-const release='0.4.2';
+const release='0.4.3';
 const modules=[
  {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
@@ -8228,7 +8228,7 @@ function learningPayload(p){
  // Strict allowlisted PR16/17 export. Never trust its approval or frequency as
  // authenticated review, and never ingest raw chat or personal evidence fields.
  reasoningFields(p,['schemaVersion','release','kind','diagnostic','example','expectation','observation','affectedModules','evidence','acceptanceTests','risk','priority','source','review']);
- requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
+ requireOK(p.schemaVersion==='1.0'&&['0.2.5','0.2.6','0.3.0','0.3.1','0.3.2','0.3.3','0.3.4','0.4.0','0.4.1','0.4.2','0.4.3'].includes(p.release)&&['lexical','knowledge','proposition','language','verification','performance','manual'].includes(p.kind),'learning-schema');
  requireOK(['manual-review','explicit-request','lexical-gap','morphology-gap','semantic-ambiguity','knowledge-gap','proof-conflict','proof-invalid','claim-mismatch','source-invalid','generation-conflict','generation-limit','budget-exhausted','partial-plan','verification-error'].includes(p.diagnostic),'learning-diagnostic');text(p.example,180);reasoningFields(p.expectation,['status','behavior','judgment']);requireOK(p.expectation.status==='hypothesis-unverified'&&['review','supported','refuted'].includes(p.expectation.judgment)&&(p.kind==='proposition'||p.expectation.judgment==='review'),'learning-hypothesis');text(p.expectation.behavior,240);
  reasoningFields(p.observation,['kind','behavior','count','frequencyScope']);requireOK(['session-category-count','manual-no-observation'].includes(p.observation.kind)&&Number.isSafeInteger(p.observation.count)&&p.observation.count>=0&&p.observation.count<=10000&&(p.observation.kind==='manual-no-observation'?p.observation.count===0:p.observation.count>0)&&p.observation.frequencyScope==='session-only; category count, not example frequency','learning-frequency');requireOK(p.observation.behavior===(p.observation.kind==='manual-no-observation'?'사용자가 작성한 가설. 실제 실패가 확인된 것은 아님.':'등록 규칙의 제한 또는 메타인지 진단. 개별 예시 재현은 개발자 확인 필요.'),'learning-observation');
  reasoningList(p.affectedModules,8,1);for(const x of p.affectedModules)requireOK(['core','vocabulary','morphology','semantics','nlg','knowledge','knowledge-packs','logic','composition','meta'].includes(x),'learning-module');requireOK(new Set(p.affectedModules).size===p.affectedModules.length,'learning-module');reasoningFields(p.evidence,['kind','registeredCoverage','registeredJudgment','independentFactCheck']);requireOK(p.evidence.kind==='diagnostic-category-only'&&p.evidence.independentFactCheck===false&&(p.evidence.registeredJudgment===null||verdicts.includes(p.evidence.registeredJudgment)),'learning-evidence');requireOK(['not-checked','registered-lexeme','not-found','registered-concept','ambiguous-alias','inactive-source','registered-proof-supported','registered-proof-refuted','registered-proof-unknown','registered-proof-conflict','no-verified-proof'].includes(p.evidence.registeredCoverage),'learning-coverage');
@@ -8571,6 +8571,38 @@ function initMultilingualLab(root){
  return {render(frame){recent.value=frame?JSON.stringify(frame,null,2):'';},reset(){out.value='';recent.value='';a.value='고래는 동물인가?';b.value='Is a whale an animal?';mode.value='auto';}};
 }
 return {initMultilingualLab};
+})();
+
+// research/evidence-delta.js
+__modules["research/evidence-delta.js"] = (() => {
+
+// Inputs are projections of the two audited ledger views, not proof IDs or
+// user-supplied references. This comparison does not authenticate sources.
+function indexRecords(records){
+ if(!Array.isArray(records)||records.length===0)return null;
+ const indexed=new Map();
+ for(const record of records){
+  const id=record?.id,digest=record?.digest;
+  if(typeof id!=='string'||!id||typeof digest!=='string'||!(/^[a-f0-9]{64}$/u.test(digest))||indexed.has(id))return null;
+  indexed.set(id,digest);
+ }
+ return indexed;
+}
+
+function compareRegisteredEvidence(a,b){
+ const left=indexRecords(a),right=indexRecords(b);
+ const delta={status:'not-comparable',unchanged:[],revised:[],leftOnly:[],rightOnly:[]};
+ if(!left||!right)return delta;
+ for(const id of [...left.keys()].sort()){
+  if(!right.has(id))delta.leftOnly.push(id);
+  else if(left.get(id)===right.get(id))delta.unchanged.push(id);
+  else delta.revised.push(id);
+ }
+ for(const id of [...right.keys()].sort())if(!left.has(id))delta.rightOnly.push(id);
+ delta.status=delta.revised.length||delta.leftOnly.length||delta.rightOnly.length?'changed':'same';
+ return delta;
+}
+return {compareRegisteredEvidence};
 })();
 
 // research/schema.js
@@ -9183,8 +9215,9 @@ return {ResearchSession};
 
 // research/scope-comparison.js
 __modules["research/scope-comparison.js"] = (() => {
+const {compareRegisteredEvidence} = __modules["research/evidence-delta.js"];
 const {ResearchSession} = __modules["research/session.js"];
-const {normalizeResearch, canonicalResearch, requireResearch, researchError} = __modules["research/schema.js"];
+const {normalizeResearch, canonicalResearch, researchDigest, requireResearch, researchError} = __modules["research/schema.js"];
 const {researchFailureCode} = __modules["research/explanation.js"];
 const {reasoningFields, safeReasoningData, deepFreezeReasoning} = __modules["reasoning/schema.js"];
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -9204,16 +9237,21 @@ function projectSide(request,view){
  const scope={asOf:request.asOf,enabled:request.enabled};
  const r=view.report;
  if(!r||view.audit?.ok!==true||view.audit.reportId!==r.id){
-  return {...scope,status:'unavailable',reason:researchFailureCode(view.status,view.reason)??'execution-withheld',reportId:null,proofId:null,proposition:null,judgment:null,sources:[]};
+  return {side:{...scope,status:'unavailable',reason:researchFailureCode(view.status,view.reason)??'execution-withheld',reportId:null,proofId:null,proposition:null,judgment:null,sources:[]},records:[]};
  }
  const c=r.claims[0],step=r.steps.find(s=>s.outputType==='VerifiedProof');
  requireResearch(r.claims.length===1&&c.kind==='classification'&&step?.value.proofId,'comparison-proof-missing');
  const {typedArguments,predicateId,polarity,contextId,scope:proofScope}=c.value;
- const sources=r.ledger.filter(e=>e.kind==='public-source'&&c.evidenceIds.includes(e.id)).map(e=>{
+ const entries=r.ledger.filter(e=>e.kind==='public-source'&&c.evidenceIds.includes(e.id));
+ const sources=entries.map(e=>{
   const data=e.value.card??e.value.record;
   return {ledgerId:e.id,id:e.value.id,title:data?.title??null,locator:data?.locator??null};
  });
- return {...scope,status:c.disposition==='locally-supported'?'determinate':'inconclusive',reason:null,reportId:r.id,proofId:step.value.proofId,proposition:{typedArguments,predicateId,polarity,contextId,scope:proofScope},judgment:c.judgment,sources};
+ // Pack records are pinned by the catalog; legacy records use their
+ // canonical public record, excluding the enclosing snapshot and ledger ID.
+ const records=entries.map(({value:{id,card,record}})=>({id,digest:card?card.contentDigest:record?.kind==='legacy_curated'?researchDigest(record):null}));
+ const side={...scope,status:c.disposition==='locally-supported'?'determinate':'inconclusive',reason:null,reportId:r.id,proofId:step.value.proofId,proposition:{typedArguments,predicateId,polarity,contextId,scope:proofScope},judgment:c.judgment,sources};
+ return {side,records};
 }
 
 function compareSides(left,right){
@@ -9245,8 +9283,11 @@ class ScopeComparisonSession {
     sides.push(projectSide(request,session.view()));
     this.#active=null;
    }
-   const [left,right]=sides;
-   this.#result=deepFreezeReasoning({question:requests[0].question,status:compareSides(left,right),left,right,externalValidation:false});
+   const [a,b]=sides,{side:left}=a,{side:right}=b;
+   const status=compareSides(left,right);
+   const comparable=status==='same-judgment'||status==='different-judgment';
+   const evidenceDelta=comparable?compareRegisteredEvidence(a.records,b.records):compareRegisteredEvidence(null,null);
+   this.#result=deepFreezeReasoning({question:requests[0].question,status,left,right,evidenceDelta,externalValidation:false});
    return {ok:true};
   }catch(e){
    if(!current())return {ok:false,reason:'cancelled'};
@@ -9276,16 +9317,32 @@ function initScopeComparison(root){
  const question=$('researchScopeQuestion'),aDate=$('researchScopeDateA'),bDate=$('researchScopeDateB');
  const aPacks=$('researchScopePacksA'),bPacks=$('researchScopePacksB');
  const status=$('researchScopeStatus'),run=$('researchScopeRun'),clear=$('researchScopeClear');
- const columns=[$('researchScopeResultA'),$('researchScopeResultB')];
+ const columns=[$('researchScopeResultA'),$('researchScopeResultB')],evidence=$('researchScopeEvidence');
  let epoch=0;
  const readPacks=field=>field.value.trim()?field.value.split(',').map(v=>v.trim()):null;
  function reset(){
-  epoch++;engine.clear();run.disabled=false;status.textContent='';
+  epoch++;engine.clear();run.disabled=false;status.textContent='';evidence.replaceChildren();evidence.hidden=true;
   for(const col of columns){col.replaceChildren();col.hidden=true;}
  }
  function add(parent,tag,content){const e=document.createElement(tag);e.textContent=content;parent.append(e);return e;}
+ function renderDelta(delta){
+  evidence.hidden=false;
+  add(evidence,'h5','판정에 사용한 등록 근거 비교');
+  if(delta.status==='not-comparable'){
+   add(evidence,'p','두 범위의 등록 근거를 비교할 수 없습니다. 한쪽에 자료가 없는 경우 근거가 제외됐다고 판단하지 않습니다.');
+   return;
+  }
+  add(evidence,'p',delta.status==='same'?'사용한 등록 근거가 같습니다.':'사용한 등록 근거의 목록 또는 등록 내용이 다릅니다.');
+  add(evidence,'p','양쪽 동일 '+delta.unchanged.length+'건 · A에서만 사용 '+delta.leftOnly.length+'건 · B에서만 사용 '+delta.rightOnly.length+'건 · 같은 ID의 등록 내용 변경 '+delta.revised.length+'건');
+  const changes=add(evidence,'ul','');
+  for(const [label,ids] of [['A에서만 사용',delta.leftOnly],['B에서만 사용',delta.rightOnly],['같은 ID의 등록 내용 변경',delta.revised]]){
+   for(const id of ids)add(changes,'li',label+': '+id);
+  }
+  if(!changes.children.length)changes.remove();
+  add(evidence,'p','앱의 등록 기록을 비교한 결과입니다. 외부 자료 자체의 변경이나 사실의 변화를 확인한 것은 아닙니다.');
+ }
  function render(result){
-  status.textContent=resultLabels[result.status];
+  status.textContent=resultLabels[result.status];renderDelta(result.evidenceDelta);
   [result.left,result.right].forEach((side,i)=>{
    const col=columns[i];col.hidden=false;
    add(col,'h5',i===0?'범위 A':'범위 B');
@@ -9686,7 +9743,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 multilingualUi=initMultilingualLab($('multilingual'));
 interactionUi=initInteractionPanel($('interaction'),()=>engine.interaction.view());interactionUi.render();
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":433};
+const buildMetrics={"testCount":439};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));
