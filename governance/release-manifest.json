@@ -196,8 +196,8 @@
     },
     {
       "path": "benchmarks/tests/growth-smoke.py",
-      "bytes": 9262,
-      "sha256": "b1f3875ed6456ace8e752a1ee2228797c1e583317c117f953d39da49b2d7669b"
+      "bytes": 10090,
+      "sha256": "29da9a9be9eee2f94951b585a6f1fb8e71030567442fb9af2fae7ebdc27998b9"
     },
     {
       "path": "benchmarks/tests/report.test.mjs",
@@ -1480,5 +1480,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "0be9defea2fe34b1c1cabd9bba27d2e6bd6e34ecfbd3678ea70d64ad62d99f6d"
+  "manifestSha256": "2623cb89adac095c4b990125b4b1f758439eeca34c0c0758ba4cb12979dd6e51"
 }

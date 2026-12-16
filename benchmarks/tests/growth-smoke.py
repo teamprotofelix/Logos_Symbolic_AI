@@ -55,7 +55,13 @@ def exercise(browser, name, url, width, height):
     try:
         page = ctx.new_page(); errors=[]; requests=[]
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.on('request', lambda request: requests.append(request.url))
+        assets = [origin+'/language/manifest.json', origin+'/language/ko.json'] if url.startswith(origin+'/') else []
+        asset_requests = []
+        def record(request):
+            requests.append(request.url)
+            if request.url in assets:
+                asset_requests.append((request.url, request.method, request.post_data, request.headers.get('referer') or None))
+        page.on('request', record)
         page.on('console', lambda message: errors.append(message.text) if message.type == 'error' and 'favicon.ico' not in message.text else None)
         page.goto(url, wait_until='load', timeout=20000)
         expect(page.locator('#engineStatus')).to_have_text('LOCAL ENGINE ONLINE')
@@ -64,6 +70,10 @@ def exercise(browser, name, url, width, height):
         expect(page.locator('#evaluationResults')).to_be_hidden()
         expect(page.locator('#evaluationStatus')).to_contain_text('아직 불러온 보고서가 없습니다')
         page.wait_for_load_state('networkidle')
+        # Only the fixed, anonymous bootstrap GETs may precede report selection.
+        if assets:
+            expect(page.locator('#tier')).to_contain_text('캐시 저장 완료')
+        assert asset_requests == [(path, 'GET', None, None) for path in assets], asset_requests
         before=storage(page); requests_before=len(requests)
         page.locator('#evaluationFile').set_input_files(str(report))
         expect(page.locator('#evaluationResults')).to_be_visible()
@@ -119,7 +129,10 @@ def exercise(browser, name, url, width, height):
         expect(page.locator('.msg.ai .bubble').last).to_contain_text('14')
         assert not errors, errors
         allowed={url,origin+'/favicon.svg',origin+'/favicon.ico',(ROOT/'favicon.svg').as_uri()}
-        assert all(x in allowed for x in requests), requests
+        if assets:
+            expect(page.locator('#tier')).to_contain_text('캐시 복원')
+        assert all(x in allowed or x in assets for x in requests[:requests_before]), requests
+        assert all(x in allowed for x in requests[requests_before:]), requests
         print(json.dumps({'name':name,'passed':True,'viewport':[width,height],'actualRows':len(actual['candidate']['rows']),'syntheticFailure':True,'storageUnchanged':True,'pageErrors':errors},ensure_ascii=False),flush=True)
     finally:
         ctx.close()
