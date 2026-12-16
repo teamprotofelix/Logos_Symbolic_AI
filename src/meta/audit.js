@@ -121,7 +121,7 @@ export function auditResponse(raw,candidate,{episodes=null,previous=null,priorTo
    else {status='partial';limited('generation-coverage','generation-limit');}
   }else if(r.module==='semantics'||r.module==='morphology'){
    scope='analysis-only';const target=semanticTarget(input)??morphologyTarget(input),m=analyzeMorphology(target??input),f=analyzeSemantics(target??input,m);
-   const expected=r.rule==='semantics.analyze'?semanticRule(f):r.module==='semantics'?semanticDialogue(input,f):morphologyRule(input)??morphologyDialogue(input,m);
+   const expected=r.rule==='semantics.analyze'?semanticRule(f):r.module==='semantics'?semanticDialogue(input,f):morphologyRule(input,lexicon)??morphologyDialogue(input,m);
    if(expected)match('analysis-recompute',stableResponse(r,expected));else if(!isUnknown(r))limited('analysis-coverage','morphology-gap');
    if(r.module==='semantics'&&r.semantics)match('semantic-frame',same(r.semantics,f));
    if(r.module==='morphology'&&expected?.morphology)match('morphology-frame',same(r.morphology,expected.morphology));

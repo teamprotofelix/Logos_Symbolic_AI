@@ -19,3 +19,81 @@ test('unfamiliar report uses literal; unsupported quote, command and questions d
 test('real Engine multi-turn reference, correction, no-followup, expiration and audit',()=>{let now=Date.UTC(2026,0,1);const e=new Engine({}, {clock:()=>new Date(now)});const first=e.respond('나는 누리봉을 읽었어');assert.equal(first.rule,'extended-dialogue.report');assert.equal(first.languageConversation.frame.theme,'누리봉');assert.notEqual(first.metaAudit.action,'withhold');const second=e.respond('그거 뭐였지?');assert.equal(second.rule,'extended-dialogue.recall');assert.ok(second.languageConversation.sourceTurnId);assert.match(second.text,/누리봉/);const correct=e.respond('정정: 대상 | 라모벤');assert.equal(correct.rule,'extended-dialogue.correct');assert.equal(correct.languageConversation.frame.theme,'라모벤');e.respond('질문하지 마');const q=e.respond('나는 누리봉을 읽었어');assert.equal(q.languageConversation.responsePlan.question,null);now+=120001;assert.notEqual(e.respond('그거 뭐였지?').rule,'extended-dialogue.recall');assert.notEqual(new Engine().respond('그거 뭐였지?').rule,'extended-dialogue.recall');});
 test('audit rejects altered source-bound candidate',()=>{const r=extendedDialogue('나는 누리봉을 읽었어',lexicon);const bad={...r,text:r.text+' 확정된 사실입니다.'};assert.equal(auditResponse('나는 누리봉을 읽었어',bad,{lexicon}).action,'withhold');});
 test('legacy engine commands keep original owners with core and full pack',async()=>{for(const x of [new ExtendedLexicon(),await (async()=>{const z=new ExtendedLexicon();await z.install(buffer());return z;})()]){const e=new Engine({}, {lexicon:x});assert.equal(e.respond('2+3').module,'math');assert.equal(e.respond('형태소 분석: 걸었어요').module,'morphology');assert.equal(e.respond('기억: 색=파랑').module,'memory');assert.equal(e.respond('기억 조회: 색').module,'memory');}});
+
+test('expansion pack restores attested verb POS and rejects unsupported lookalikes',async()=>{
+ const full=new ExtendedLexicon();
+ await full.install(buffer());
+ const probe='형태소 분석: 정돈했어요';
+ const candidates=e=>e.respond(probe).morphology.tokens[0].candidates;
+ assert.ok(!candidates(new Engine()).some(c=>c.lemma==='정돈하다'));
+ assert.ok(candidates(new Engine({}, {lexicon:full})).some(c=>c.lemma==='정돈하다'&&c.features.tense==='past'));
+ assert.equal(new Engine({}, {lexicon:full}).respond('형태소 분석: 다뷰쟌했어요').morphology.tokens[0].candidates.length,0);
+ const f=new Engine({}, {lexicon:full}).respond('누리봉을 정돈했어요').languageConversation?.frame;
+ assert.equal(f?.predicate,'정돈하다');
+ assert.equal(f?.theme,'누리봉');
+});
+
+test('three clauses keep separate actors, scoped polarity and connective evidence',()=>{
+ const r=new Engine().respond('누리봉을 읽지 않았지만 친구가 노래를 불렀고 동생이 라모벤을 만들었어');
+ const f=r.languageConversation?.frame;
+ assert.equal(r.metaAudit.action,'preserve');
+ assert.deepEqual(f?.clauses.map(c=>[c.predicate,c.actor,c.polarity]),[
+  ['읽다','unspecified-speaker','negative'],['부르다','친구','positive'],['만들다','동생','positive']
+ ]);
+ assert.deepEqual(f.relations,[{from:0,to:1,relation:'지만'},{from:1,to:2,relation:'고'}]);
+});
+
+test('inability, negative desire and prospective condition remain scoped',()=>{
+ const run=q=>new Engine().respond(q).languageConversation;
+ const ability=run('누리봉을 읽을 수 없어')?.frame;
+ assert.deepEqual([ability?.predicate,ability?.polarity,ability?.modality],['읽다','negative','inability']);
+ const desire=run('누리봉을 읽고 싶지 않아')?.frame;
+ assert.deepEqual([desire?.predicate,desire?.polarity,desire?.modality],['읽다','negative','desire']);
+ const engine=new Engine();
+ const condition=engine.respond('누리봉을 읽으면 친구가 라모벤을 만들 거야').languageConversation;
+ assert.equal(condition?.act,'conditional');
+ assert.deepEqual(condition.frame.clauses.map(c=>c.epistemicStatus),['conditional','conditional']);
+ assert.equal(condition.frame.clauses[1].modality,'prospective');
+ assert.equal(engine.contextView().extendedFrame,undefined);
+ assert.notEqual(engine.respond('그거 뭐였지?').rule,'extended-dialogue.recall');
+});
+
+test('recipient and origin roles, explicit natural amendment and session reset',()=>{
+ const e=new Engine();
+ const initial=e.respond('동생이 친구에게 조각상을 보냈어').languageConversation;
+ assert.equal(initial?.frame.recipient,'친구');
+ assert.equal(initial.frame.companion,null);
+ const corrected=e.respond('조각상이 아니라 꽃병이었어').languageConversation;
+ assert.equal(corrected?.act,'correct');
+ assert.deepEqual(corrected.frame.correction,{role:'theme',from:'조각상',to:'꽃병'});
+ assert.match(corrected.frame.sourceSpan,/조각상/);
+ const recall=e.respond('그거 뭐였지?');
+ assert.match(recall.text,/꽃병/);
+ assert.doesNotMatch(recall.text,/조각상/);
+ e.respond('문맥 초기화');
+ assert.notEqual(e.respond('그거 뭐였지?').rule,'extended-dialogue.recall');
+ const movement=extendedDialogue('친구가 공원에서 도서관으로 왔어',lexicon)?.languageConversation.frame;
+ assert.equal(movement?.sourceLocation,'공원');
+ assert.equal(movement?.destination,'도서관');
+});
+
+test('predicate cues suggest distinct attested senses with provenance',()=>{
+ const read=q=>extendedDialogue(q,lexicon)?.languageConversation.frame;
+ const frames=[read('배를 먹었어'),read('배를 타고 바다에 갔어')?.clauses[0],read('배가 아파요')];
+ const evidence=frames.map(f=>f?.lexicalSense);
+ assert.deepEqual(evidence.map(s=>s?.senseId),['167958','167957','11038']);
+ for(const s of evidence){
+  assert.equal(s.status,'suggested');
+  assert.ok(s.evidence.sourcePath);
+  assert.ok(s.totalCandidates>1);
+ }
+});
+
+test('ambiguous references retain valid content and do not authorize arbitrary correction',()=>{
+ const e=new Engine();
+ const first=e.respond('누리봉을 읽고 라모벤을 만들었어');
+ assert.equal(first.languageConversation?.frame.clauses.length,2);
+ assert.equal(e.respond('그거 뭐였지?').rule,'extended-dialogue.clarify');
+ assert.equal(e.respond('그거 뭐였지?').rule,'extended-dialogue.clarify');
+ assert.notEqual(e.respond('정정: 대상 | 라모벤').rule,'extended-dialogue.correct');
+});

@@ -2,6 +2,7 @@
 import contextlib
 import functools
 import http.server
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -32,7 +33,7 @@ def exercise(browser,url,offline=False):
             expect(page.locator('#chatForm')).to_have_attribute('aria-busy','false',timeout=20000)
             expect(page.locator('#ruleId')).to_have_text(rule,timeout=20000)
         ask('사전: 배','extended-lexicon.lookup')
-        expect(page.locator('#languageTrace')).to_contain_text('167958' if False else 'total')
+        expect(page.locator('#languageTrace')).to_contain_text('total')
         ask('의미 선택: 167958','extended-lexicon.select')
         expect(page.locator('#languageTrace')).to_contain_text('배나무의 열매.')
         page.locator('#tab-modules').click()
@@ -46,12 +47,21 @@ def exercise(browser,url,offline=False):
         ask('나는 누리봉을 읽었어','extended-dialogue.report')
         ask('그거 뭐였지?','extended-dialogue.recall')
         expect(page.locator('#languageTrace')).to_contain_text('누리봉')
+        ask('누리봉이 아니라 연습장이었어', 'extended-dialogue.correct')
+        ask('그거 뭐였지?', 'extended-dialogue.recall')
+        expect(page.locator('#languageTrace')).to_contain_text('연습장')
+        ask('누리봉을 읽지 않았지만 친구가 노래를 불렀고 동생이 라모벤을 만들었어',
+            'extended-dialogue.report')
+        expect(page.locator('#languageTrace')).to_contain_text('"negative"')
+        expect(page.locator('#languageTrace')).to_contain_text('"relations"')
+        ask('문맥 초기화', 'context.reset')
+        ask('그거 뭐였지?', 'core.unknown')
     assert not errors,errors
     assert not remote,remote
     context.close()
     print('PASS',url,'offline=',offline,'mobile viewport=390px')
 with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True)
+    browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH'))
     exercise(browser,(root/'index.html').as_uri(),True)
     handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root))
     with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:

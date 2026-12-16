@@ -64,7 +64,7 @@ export class Engine{
  respondLegacy(raw,metadata={}){const input=String(raw??'').trim();if(!input||input.length>1200)return result('1~1200자 이내의 질문을 입력해 주세요.','input.invalid',[],{module:'core',confidence:'unknown'});
  metadata.mark?.('analysis-start');
  const target=semanticTarget(input);
- let r=nlgRule(input)||morphologyRule(input);
+ let r=nlgRule(input)||morphologyRule(input,this.lexicon);
  // A question in a memory command is data. Keep the legacy parser responsible
  // for validating the command and handling its payload.
  metadata.mark?.('analysis-end');
@@ -104,11 +104,13 @@ export class Engine{
  const legacyReport=this.ctx.dialogueState.conversation.ownsLegacyReport(input,semantics);
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
- if(!r&&target===null&&!legacyReport){const candidate=extendedDialogue(input,this.lexicon,languageContext);if(candidate?.languageConversation?.frame?.lexicalStatus==='literal')r=candidate;}
+ const extended=(!r&&target===null&&!legacyReport)?extendedDialogue(input,this.lexicon,languageContext):null;
+ const extendedFrame=extended?.languageConversation?.frame;
+ if(extendedFrame&&(extendedFrame.lexicalStatus==='literal'||extendedFrame.clauses.length>1))r=extended;
  if(!r&&semantics){
   metadata.mark?.('nlg-start');r=nlgDialogue(input,semantics,this.ctx);metadata.mark?.('nlg-end');
  }
- if(!r&&target===null&&!legacyReport)r=extendedDialogue(input,this.lexicon,languageContext);
+ if(!r)r=extended;
  if(!r)r=unknownResponse(input);
  r.morphology=morphology;
  r.semantics=semantics;

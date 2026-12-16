@@ -77,7 +77,7 @@ export class ConversationContext{
  observe(input,r,turnId,metadata={},zone='UTC'){
   this.prune();
   if(r.module==='extended-lexicon'&&r.lexicalEvidence){const x=r.lexicalEvidence;this.clearThread('dictionary');if(!r.unknown&&!x.selectedSenseId)this.lexicalFocus={lemma:x.lemma,tier:x.tier,turnId,expiresAt:+this.clock()+ttl};return r;}
-  if(r.module==='extended-dialogue'){const x=r.languageConversation;if(x?.act==='stop'||x?.act==='resume'){this.quiet=x.act==='stop';this.lexicalFocus=null;return r;}if(x?.act==='recall'){return r;}if(x?.frame){this.clearThread('extended-report');this.extendedFrame={frame:x.frame,turnId,expiresAt:+this.clock()+ttl};return r;}this.clearThread('extended-withheld');return r;}
+  if(r.module==='extended-dialogue'){const x=r.languageConversation;if(x?.act==='stop'||x?.act==='resume'){this.quiet=x.act==='stop';this.lexicalFocus=null;return r;}if(x?.act==='recall'||x?.act==='clarify'){return r;}if(x?.frame?.epistemicStatus==='utterance-report'){this.clearThread('extended-report');this.extendedFrame={frame:x.frame,turnId,expiresAt:+this.clock()+ttl};return r;}this.clearThread('extended-withheld');return r;}
   const f=reportFrame(input,r);
   if(!f){this.clearThread();return r;}
   // Preserve exact source turns, even if the surface name is identical.

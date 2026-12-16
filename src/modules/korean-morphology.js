@@ -46,8 +46,9 @@ for(const p of ['에서','에','에게','한테','께','으로','로'])chainTran
 function compatibleChain(chain){return chain.length===1||chain.length===2&&!!chainTransitions.get(chain[0].surface)?.has(chain[1].surface);}
 const index=new Map();let built=false,lemmaCount=0;
 function add(surface,entry,parts,features){if(!surface||surface===entry.word)return;const row=Object.freeze({lemma:entry.word,pos:entry.pos,kind:'predicate',parts:Object.freeze(parts),features:Object.freeze(features)});const list=index.get(surface)||[];if(!list.some(x=>x.lemma===row.lemma&&x.parts.join('|')===parts.join('|')&&JSON.stringify(x.features)===JSON.stringify(features))){list.push(row);index.set(surface,list);}}
-function build(){if(built)return;for(const e of vocabularyEntries){if(!predicatePOS.has(e.pos)||!e.word.endsWith('다')||e.word.length<2)continue;lemmaCount++;const s=e.word.slice(0,-1),f=ending(s),drop=f===8?tail(s,0):s;
- const put=(form,parts,features={})=>add(form,e,[s,...parts],features);
+function inflect(e,emit){
+ const s=e.word.slice(0,-1),f=ending(s),drop=f===8?tail(s,0):s;
+ const put=(form,parts,features={})=>emit(form,e,[s,...parts],features);
  // Consonant-initial endings unaffected by most vowel-stem irregularities.
  for(const [end,features] of [['고',{connection:'고'}],['지',{connection:'지'}],['지만',{connection:'지만'}],['거나',{connection:'거나'}],['겠다',{tense:'prospective',modal:'intention',speech:'plain'}],['겠어요',{tense:'prospective',modal:'intention',speech:'polite'}],['겠습니다',{tense:'prospective',modal:'intention',speech:'formal'}],['니',{mood:'question',speech:'casual'}],['나요',{mood:'question',speech:'polite'}],['자',{mood:'proposal',speech:'casual'}]])put((['니','나요'].includes(end)?drop:s)+end,[end],features);
  const formal=ending(drop)===0?tail(drop,17):drop;
@@ -90,7 +91,61 @@ function build(){if(built)return;for(const e of vocabularyEntries){if(!predicate
   const ae='아/어';put(a,[ae],{speech:'casual'});put(a+'요',[ae,'요'],{speech:'polite'});put(a+'서',[ae,'서'],{connection:'cause/sequence'});put(a+'야',[ae,'야'],{connection:'아야/어야'});
   const past=ending(a)===0?tail(a,20):null;if(past)for(const [fin,feat] of [['다',{speech:'plain'}],['어',{speech:'casual'}],['어요',{speech:'polite'}],['습니다',{speech:'formal'}],['니',{speech:'casual',mood:'question'}],['나요',{speech:'polite',mood:'question'}],['습니까',{speech:'formal',mood:'question'}],['지만',{connection:'지만'}]])put(past+fin,['았/었',fin],{tense:'past',...feat});
  }
- }built=true;}
+}
+function build(){
+ if(built)return;
+ for(const entry of vocabularyEntries){
+  if(!predicatePOS.has(entry.pos)||!entry.word.endsWith('다')||entry.word.length<2)continue;
+  lemmaCount++;
+  inflect(entry,add);
+ }
+ built=true;
+}
+// Reverse only a bounded set of stems, then require lexical POS evidence and an
+// exact round trip through the same inflector as the legacy dictionary.
+export function lexicalPredicateCandidates(surface,lexicon){
+ if(!lexicon?.lookup||!/^[가-힣]{2,40}$/u.test(surface))return [];
+ const stems=new Set();
+ for(const suffix of ['어요','아요','여요','습니다','십시오','네요','어','아','요','니다','다','지만','고','지','서','면','어야','아야','려고','으려고','겠어요','겠다','는','자','니','나요','']){
+  if(suffix&&!surface.endsWith(suffix))continue;
+  const stem=suffix?surface.slice(0,-suffix.length):surface;
+  if(stem.length<1)continue;
+  stems.add(stem);
+  const final=ending(stem);
+  if(final===20||final===17||final===4||final===8)stems.add(tail(stem,0));
+ }
+ const lemmas=new Set();
+ const uncontracted=new Map([[9,8],[14,13],[6,20],[10,11]]);
+ for(const stem of stems){
+  lemmas.add(stem+'다');
+  const v=vowel(stem);
+  if(ending(stem)!==0)continue;
+  if(stem.endsWith('해'))lemmas.add(stem.slice(0,-1)+'하다');
+  if(stem.endsWith('여'))lemmas.add(stem.slice(0,-1)+'하다');
+  if(uncontracted.has(v))lemmas.add(medial(stem,uncontracted.get(v))+'다');
+  if(v===0||v===4)lemmas.add(medial(stem,18)+'다');
+ }
+ for(const [lemma,form] of Object.entries(irregular)){
+  if(stems.has(form))lemmas.add(lemma);
+ }
+ const rows=[];
+ for(const lemma of lemmas){
+  const legacy=vocabularyLookup(lemma);
+  if(legacy&&predicatePOS.has(legacy.pos))continue;
+  const entry=lexicon.lookup(lemma);
+  const tags=new Set((entry?.senses??[]).flatMap(sense=>sense.posCandidates));
+  for(const pos of ['동사','형용사']){
+   if(!tags.has(pos))continue;
+   const emit=(form,_entry,parts,features)=>{
+    if(form===surface)rows.push({lemma,pos,kind:'predicate',parts,features,origin:'lexicon-pos-candidate'});
+   };
+   if(lemma===surface)emit(lemma,null,[lemma],{speech:'plain'});
+   inflect({word:lemma,pos},emit);
+  }
+ }
+ return rows.slice(0,24);
+}
+
 function nounCandidates(token){
  const rows=[];
  // Walk backward at most two steps, then validate the full ordered chain.
@@ -117,7 +172,11 @@ const constructions=[
  {id:'desire',connection:'고',aux:'싶다',label:'희망'}, {id:'negative',connection:'지',aux:'않다',label:'부정'}, {id:'inability',connection:'지',aux:'못하다',label:'불가능/부정'}, {id:'progress',connection:'고',aux:'있다',label:'진행'}, {id:'prohibition',connection:'지',aux:'말다',label:'금지'},
 ];
 function predicateCandidates(row){return row?.candidates.filter(c=>c.kind==='predicate'||(c.kind==='dictionary'&&predicatePOS.has(c.pos)))||[];}
-export function analyzeMorphology(input){const s=String(input??'').normalize('NFC').slice(0,1200);const allMatches=[...s.matchAll(/[가-힣]+|[^\s가-힣]+/g)];const matches=allMatches.slice(0,100);const tokens=matches.map(m=>({...morphologyToken(m[0]),offset:m.index,end:m.index+m[0].length}));const groups=[];const adjacent=(a,b)=>a&&b&&/^\s+$/.test(s.slice(a.end,b.offset));
+export function analyzeMorphology(input,lexicon=null){const s=String(input??'').normalize('NFC').slice(0,1200);const allMatches=[...s.matchAll(/[가-힣]+|[^\s가-힣]+/g)];const matches=allMatches.slice(0,100);const tokens=matches.map(m=>{
+ const row=morphologyToken(m[0]),extended=lexicalPredicateCandidates(m[0],lexicon);
+ const candidates=extended.length?[...row.candidates,...extended]:row.candidates;
+ return {...row,candidates,status:candidates.length>1?'ambiguous':candidates.length?'candidate':row.status,offset:m.index,end:m.index+m[0].length};
+});const groups=[];const adjacent=(a,b)=>a&&b&&/^\s+$/.test(s.slice(a.end,b.offset));
  for(let i=0;i<tokens.length;i++){const t=tokens[i],n=tokens[i+1],third=tokens[i+2];if(!adjacent(t,n))continue;
   for(const p of predicateCandidates(t)){
    for(const rule of constructions){if(p.features.connection!==rule.connection)continue;const aux=predicateCandidates(n).filter(c=>c.lemma===rule.aux);if(aux.length)groups.push({start:i,end:i+1,lemma:p.lemma,id:rule.id,label:rule.label,features:{...aux[0].features}});else if(rule.id==='prohibition'&&['마','마요','마세요'].includes(n.surface))groups.push({start:i,end:i+1,lemma:p.lemma,id:rule.id,label:rule.label,features:{mood:'command'}});}
@@ -132,7 +191,7 @@ const featureLabels={past:'과거',present:'현재',prospective:'미래/예정',
 function featureText(f){return [...new Set(Object.entries(f).map(([k,v])=>k==='honorific'?'주체 높임':k==='contracted'?'축약':featureLabels[v]||v))].join(' · ');}
 export function morphologyLines(a){const lines=a.tokens.map(t=>t.candidates.length?`${t.surface} → ${t.candidates.slice(0,6).map(c=>`${c.lemma} (${c.pos})${c.parts.length>1?' ['+c.parts.join(' + ')+']':''}${featureText(c.features)?' · '+featureText(c.features):''}`).join(' / ')}${t.candidates.length>6?' / 외 '+(t.candidates.length-6)+'개':''}${t.status==='ambiguous'?' [중의적 후보]':''}`:`${t.surface} → ${t.status==='punctuation'?'문장 부호':'미분석'}`);for(const g of a.groups)lines.push(`${a.tokens.slice(g.start,g.end+1).map(t=>t.surface).join(' ')} → ${g.lemma} · ${g.label}${featureText(g.features)?' · '+featureText(g.features):''} [구문 후보]`);if(a.truncated)lines.push('입력 분석 범위 제한 적용');return lines;}
 export function morphologyTarget(input){return String(input).match(/^\s*(?:형태소\s*분석|문법\s*분석|어미\s*분석)\s*[:：]\s*([\s\S]+)$/)?.[1]??null;}
-export function morphologyRule(input){const target=morphologyTarget(input);if(target===null)return null;const a=analyzeMorphology(target);return result('형태소 분석 후보 (문맥에 따라 달라질 수 있습니다)\n\n'+(morphologyLines(a).join('\n')||'분석할 어절이 없습니다.'),'morphology.analyze',['5K 표제어 및 활용 규칙 조회','조사·어미·보조 용언 후보 표시','중의성은 확정하지 않음'],{module:'morphology',confidence:'rule',morphology:a});}
+export function morphologyRule(input,lexicon=null){const target=morphologyTarget(input);if(target===null)return null;const a=analyzeMorphology(target,lexicon);return result('형태소 분석 후보 (문맥에 따라 달라질 수 있습니다)\n\n'+(morphologyLines(a).join('\n')||'분석할 어절이 없습니다.'),'morphology.analyze',['기본 표제어·활용 규칙 및 활성 어휘팩 품사 후보 조회','조사·어미·보조 용언 후보 표시','중의성은 확정하지 않음'],{module:'morphology',confidence:'rule',morphology:a});}
 // Narrow, explicit first-person clauses only. Never execute a user request or infer facts from a candidate alone.
 export function morphologyDialogue(input,a){
  if(a.question||/[,.!。！…;:\n]/.test(input.replace(/[.。]$/, ''))||a.truncated)return null;

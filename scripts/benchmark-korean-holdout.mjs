@@ -34,4 +34,32 @@ function classify(r){
  return 'unmapped';
 }
 function evaluate(factory){const rows=[],times=[];for(const c of cases){const e=factory();for(const [i,t] of c.turns.entries()){const start=performance.now();let r,error=null;try{r=e.respond(t.input);}catch(ex){error=String(ex?.message??ex);r={};}const latency=performance.now()-start;times.push(latency);const act=classify(r);rows.push({id:c.id,turn:i+1,input:t.input,expectedAct:t.expectedAct,invariant:t.invariant,actualAct:act,actMatch:!error&&act===t.expectedAct,unknown:!!r.unknown||r.confidence==='unknown',rule:r.rule??null,module:r.module??null,audit:r.metaAudit?.action??null,text:r.text??null,frame:r.languageConversation?.frame??r.semantics??null,lexicalEvidence:r.lexicalEvidence??null,contextEvidence:r.contextEvidence??null,semanticAcceptance:'manual-review-required',latencyMs:latency,error});}}times.sort((a,b)=>a-b);return {turns:rows.length,actMatch:rows.filter(r=>r.actMatch).length,sessions:cases.length,sessionActMatch:cases.filter(c=>rows.filter(r=>r.id===c.id).every(r=>r.actMatch)).length,unknown:rows.filter(r=>r.unknown).length,errors:rows.filter(r=>r.error).length,p50:times[Math.ceil(times.length*.5)-1],p95:times[Math.ceil(times.length*.95)-1],rows};}
-const argv=process.argv.slice(2),arg=k=>{const i=argv.indexOf(k);return i<0?null:argv[i+1];};const base=arg('--baseline'),out=arg('--out');const lexicon=new ExtendedLexicon(),b=packBytes();await lexicon.install(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));let baseline=null;if(base){const m=await import(pathToFileURL(resolve(base,'src/core/engine.js')).href);baseline=evaluate(()=>new m.Engine());}const core=evaluate(()=>new Engine()),full=evaluate(()=>new Engine({}, {lexicon}));const report={schema:1,scope:'original 60-session 127-turn holdout, automatic route classification only; invariant and usefulness require human review; not release acceptance',node:process.version,baseline,core,full};if(out)writeFileSync(out,JSON.stringify(report,null,2)+'\n');const summary=x=>x&&Object.fromEntries(Object.entries(x).filter(([k])=>k!=='rows'));console.log('Original holdout route-only diagnostic: '+JSON.stringify({baseline:summary(baseline),core:summary(core),full:summary(full)}));
+const argv=process.argv.slice(2);
+const arg=key=>{
+ const i=argv.indexOf(key);
+ if(i<0)return null;
+ if(!argv[i+1]||argv[i+1].startsWith('--'))throw Error('missing value for '+key);
+ return argv[i+1];
+};
+const base=arg('--baseline'),out=arg('--out');
+const lexicon=new ExtendedLexicon(),bytes=packBytes();
+await lexicon.install(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+let baseline=null;
+if(base){
+ const m=await import(pathToFileURL(resolve(base,'src/core/engine.js')).href);
+ baseline=evaluate(()=>new m.Engine());
+}
+const core=evaluate(()=>new Engine()),full=evaluate(()=>new Engine({}, {lexicon}));
+const targets={actMatchRate:.85,sessionActMatchRate:.75,maxErrors:0};
+const gates=Object.fromEntries(Object.entries({core,full}).map(([tier,result])=>[tier,{
+ actPass:result.actMatch/result.turns>=targets.actMatchRate,
+ sessionPass:result.sessionActMatch/result.sessions>=targets.sessionActMatchRate,
+ errorsPass:result.errors<=targets.maxErrors
+}]));
+const pass=Object.values(gates).every(tier=>Object.values(tier).every(Boolean));
+const report={schema:1,node:process.version,baseline,core,full,targets,gates,pass,
+ scope:'Original 60-session/127-turn public route diagnostic. Passing is necessary but semantic acceptance and human usefulness require separate evidence.'};
+if(out)writeFileSync(out,JSON.stringify(report,null,2)+'\n');
+const summary=x=>x&&Object.fromEntries(Object.entries(x).filter(([k])=>k!=='rows'));
+console.log(JSON.stringify({baseline:summary(baseline),core:summary(core),full:summary(full),targets,gates,pass}));
+if(argv.includes('--require-targets')&&!pass)process.exitCode=1;
