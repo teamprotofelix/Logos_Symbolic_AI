@@ -82,6 +82,10 @@ test('recipient and origin roles, explicit natural amendment and session reset',
  const transfer=extendedDialogue('서울로 선물을 보냈어',lexicon)?.languageConversation.frame;
  assert.equal(transfer?.destination,'서울');
  assert.equal(transfer?.location,null);
+ const received=e.respond('친구에게서 누리봉을 받았어').languageConversation?.frame;
+ assert.equal(received?.sourceEntity,'친구');
+ assert.equal(received?.sourceLocation,null);
+ assert.notEqual(e.respond('거기 어디였지?').rule,'extended-dialogue.recall');
 });
 
 test('predicate cues suggest distinct attested senses with provenance',()=>{

@@ -7036,7 +7036,7 @@ function dialogueLanguage(frame,act,quiet){
   return {text:intro+' '+parts.join(' / '),question:null};
  }
  const topicFamilies=['descriptive','state','evaluation','emotion','knowledge_state','need'];
- const canRealize=!topicFamilies.includes(frame.family)&&!frame.location&&!frame.sourceLocation;
+ const canRealize=!topicFamilies.includes(frame.family)&&!frame.location&&!frame.sourceLocation&&!frame.sourceEntity;
  const text=(canRealize?reportContent(frame):null)??('‘'+frame.sourceSpan+'’라고 하셨군요.');
  let question=null;
  if(!quiet&&frame.lexicalStatus==='literal'&&frame.theme)question='‘'+frame.theme+'’'+
@@ -7223,7 +7223,7 @@ function clause(tokens,lexicon,previous,linked=false){
  const p=predicate(tokens,lexicon,linked);
  if(!p)return null;
  const family=p.family,state=stateFamilies.has(family)||family==='descriptive';
- const roles={actor:null,theme:null,location:null,destination:null,companion:null,sourceLocation:null,recipient:null};
+ const roles={actor:null,theme:null,location:null,destination:null,companion:null,sourceLocation:null,sourceEntity:null,recipient:null};
  const times=[];
  let lexicalStatus=null,explicitActor=false;
  const assign=(key,value)=>{
@@ -7260,11 +7260,12 @@ function clause(tokens,lexicon,previous,linked=false){
   else if(['에','에는','에도','으로','로'].includes(x.particle)){
    if(['으로','로'].includes(x.particle)&&!['movement','transfer'].includes(family))return null;
    role=family==='movement'||p.lemma==='보내다'?'destination':'location';
-  }else if(['에게서','한테서','으로부터'].includes(x.particle))role='sourceLocation';
+  }else if(['에게서','한테서'].includes(x.particle))role='sourceEntity';
+  else if(x.particle==='으로부터')role=family==='movement'?'sourceLocation':'sourceEntity';
   else if(['이랑','랑','하고','와','과'].includes(x.particle))role='companion';
   else if(['에게','한테','께'].includes(x.particle)){
    if(family==='transfer')role='recipient';
-   else if(family==='receipt')role='sourceLocation';
+   else if(family==='receipt')role='sourceEntity';
    else return null;
   }else if(['이','가','께서','은','는'].includes(x.particle)){
    const topic=x.particle==='은'||x.particle==='는';
@@ -7342,7 +7343,7 @@ function analyze(source,lexicon,previous){
  const clauses=chain.map(c=>({...c,epistemicStatus:status}));
  const frame={...clauses.at(-1),source,clauses,epistemicStatus:status,lexicalSense:null,
   relations:clauses.slice(0,-1).map((c,from)=>({from,to:from+1,relation:c.connection}))};
- for(const role of ['theme','location','destination','sourceLocation','recipient','time','companion'])frame[role]=uniqueReference(frame,role);
+ for(const role of ['theme','location','destination','sourceLocation','sourceEntity','recipient','time','companion'])frame[role]=uniqueReference(frame,role);
  return frame;
 }
 function make(text,act,frame,question=null,sourceTurnId=null,unknown=false){

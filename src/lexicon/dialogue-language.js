@@ -48,7 +48,7 @@ export function dialogueLanguage(frame,act,quiet){
   return {text:intro+' '+parts.join(' / '),question:null};
  }
  const topicFamilies=['descriptive','state','evaluation','emotion','knowledge_state','need'];
- const canRealize=!topicFamilies.includes(frame.family)&&!frame.location&&!frame.sourceLocation;
+ const canRealize=!topicFamilies.includes(frame.family)&&!frame.location&&!frame.sourceLocation&&!frame.sourceEntity;
  const text=(canRealize?reportContent(frame):null)??('‘'+frame.sourceSpan+'’라고 하셨군요.');
  let question=null;
  if(!quiet&&frame.lexicalStatus==='literal'&&frame.theme)question='‘'+frame.theme+'’'+

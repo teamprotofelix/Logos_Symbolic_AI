@@ -211,8 +211,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 1652423,
-      "sha256": "d6df47774f74c40d33016cbd98a9ac9557c7e36ee6cde1898607479a522e80a0"
+      "bytes": 1652554,
+      "sha256": "ebba2bb37ad565f0377f42a4e1cbe02c676c02ab0538bc9474043f0df9ffde85"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -446,8 +446,8 @@
     },
     {
       "path": "docs/TEST_REPORT_KOREAN_LANGUAGE.md",
-      "bytes": 6817,
-      "sha256": "6b4cb8a8d3d9929196ee7f7a0f3563edaaa3a68056102bb4c5d80b257f02dd60"
+      "bytes": 6866,
+      "sha256": "96d227cf441ab25339295868b721a8d2bb1a97ba71025d6678fb6e9b80fc7a6c"
     },
     {
       "path": "docs/THIRD_PARTY_NOTICES.md",
@@ -471,8 +471,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 1729262,
-      "sha256": "97528609ac4635496bea5fa3cdd06f53ceaee39793b3ad945e208a2ecb542e34"
+      "bytes": 1729393,
+      "sha256": "f22f1563e7f86b1abb671b2d5488dc81a63d17cba83cf6feafeb53c55c1dac6a"
     },
     {
       "path": "index.template.html",
@@ -846,13 +846,13 @@
     },
     {
       "path": "src/lexicon/conversation.js",
-      "bytes": 21707,
-      "sha256": "1199869fb430c816439ea7ba9e3ab4383e5dddcb5915395386a0b15564032bfa"
+      "bytes": 21817,
+      "sha256": "f076b737f3cbffa5eb14848aab2900f46f2a2caa6ed4d82d00433eda0861a077"
     },
     {
       "path": "src/lexicon/dialogue-language.js",
-      "bytes": 3299,
-      "sha256": "46089dd3bc38951ab9e4843eed520d265dbcdc92d3b04202d1d0e2dbf531ebfa"
+      "bytes": 3320,
+      "sha256": "5398ee2ee0df0f2f248d3dfc50793537c44fc135e454538c546a2541a1407b2a"
     },
     {
       "path": "src/lexicon/extended.js",
@@ -1286,8 +1286,8 @@
     },
     {
       "path": "tests/extended-language.test.js",
-      "bytes": 14123,
-      "sha256": "89bf16b223e62e22f3746dbff813d7139e918e02fd35d28383907bd8d9497494"
+      "bytes": 14399,
+      "sha256": "8b03de8f61b3b14a0349f0e2885419ffe1757f57861ac35a0224c3ea46237d37"
     },
     {
       "path": "tests/foundations.test.js",
@@ -1420,5 +1420,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "6208d49bdbd3768d83c3689922820f4075d80c92347cf15de9993dd3945d0bcc"
+  "manifestSha256": "fa00bc906a4897568b35c6a3e30102f9779e17e4a5868c62b3d999e03975267a"
 }
