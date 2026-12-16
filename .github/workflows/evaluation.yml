@@ -28,6 +28,9 @@ jobs:
           [[ "$baseline_sha" =~ ^[0-9a-f]{40}$ ]]
           git worktree add --detach "$RUNNER_TEMP/logos-baseline" "$baseline_sha"
 
+          mkdir -p "$RUNNER_TEMP/logos-evaluation"
+          node scripts/benchmark-korean-language.mjs --baseline "$RUNNER_TEMP/logos-baseline" --out "$RUNNER_TEMP/logos-evaluation/korean-language.json"
+          node scripts/benchmark-korean-holdout.mjs --baseline "$RUNNER_TEMP/logos-baseline" --out "$RUNNER_TEMP/logos-evaluation/korean-holdout.json"
           report="$RUNNER_TEMP/logos-evaluation/report.json"
           status=0
           npm run benchmark:evaluation -- \
@@ -55,5 +58,27 @@ jobs:
           name: logos-evaluation
           path: |
             ${{ runner.temp }}/logos-evaluation/report.json
+            ${{ runner.temp }}/logos-evaluation/korean-language.json
+            ${{ runner.temp }}/logos-evaluation/korean-holdout.json
             benchmarks/dashboard.html
           if-no-files-found: error
+  korean-dialogue-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Require Korean dialogue quality floors
+        run: |
+          node --test tests/extended-language.test.js
+          node scripts/benchmark-korean-holdout.mjs --require-targets --out "$RUNNER_TEMP/korean-quality.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: logos-korean-quality
+          path: ${{ runner.temp }}/korean-quality.json
+          if-no-files-found: ignore

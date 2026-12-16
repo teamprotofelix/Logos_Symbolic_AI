@@ -21,6 +21,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
+      - name: Verify actual Korean pack in offline and loopback Chromium
+        run: python scripts/lexicon-browser-smoke.py
       - name: Run Chromium regression and focused repeats
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}

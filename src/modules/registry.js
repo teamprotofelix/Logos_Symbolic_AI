@@ -8,6 +8,8 @@ import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
 export const release='0.4.7';
 export const modules=[
+ {id:'extended-lexicon',name:'Local Korean lexical core + full pack',description:'기본팩 · 검증된 전체팩 · 뜻풀이/출처 · 제한적 검색',version:'0.1.0',source:'src/lexicon/extended.js'},
+ {id:'extended-dialogue',name:'Compositional conversation',description:'활용·역할·절·시제·극성·양태·세션 보고',version:'0.1.0',source:'src/lexicon/conversation.js'},
  {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
  {id:'multilingual',name:'Cross-lingual semantic interface',description:'공통 개념 ID · 제한된 영어 문법 · 기존 증명 및 수량 검증',version:'1.0.2',source:'src/multilingual/semantic-interface.js'},

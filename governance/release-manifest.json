@@ -41,18 +41,18 @@
     },
     {
       "path": ".github/workflows/browser-smoke.yml",
-      "bytes": 1583,
-      "sha256": "8c192fc02baa324a9d5e2803736e43614a17eef7c2ebbb16f44f29a004fa2ab7"
+      "bytes": 1709,
+      "sha256": "70f714fa1eb4d7a6120efbf519dda02bd36cce034f1fe08c826b329e9a35a5bc"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 1248,
-      "sha256": "72d0ae8af269b0d0157bdc8d72486880543801ff160198bce865e79fd3de3965"
+      "bytes": 1299,
+      "sha256": "79e564403f17bc2c1beb1f5c6f69bbddc37725b388a32a59682afaad75993624"
     },
     {
       "path": ".github/workflows/evaluation.yml",
-      "bytes": 2389,
-      "sha256": "813dee9029d338e185457401297850f531c133ecab2f1d2e86fe70cbbf81fc52"
+      "bytes": 3684,
+      "sha256": "b8dd8d8fbc7d24693b4e15f8da3733cefaa16b259341a188ae3de408bfa59a60"
     },
     {
       "path": ".gitignore",
@@ -135,6 +135,11 @@
       "sha256": "deeedf15b84510a585c079373a283545d50035f7e0a83c1f6168d680b4a926c0"
     },
     {
+      "path": "benchmarks/fixtures/korean-language-holdout.json.gz",
+      "bytes": 5922,
+      "sha256": "6b2a934b00c9ac34864585dd24d7f9887964ca5f4d0eb6121cf2ddde92534a91"
+    },
+    {
       "path": "benchmarks/fixtures/learning-v025.json",
       "bytes": 17003,
       "sha256": "ebab2321caef735face8f99a9b59de9ae614c8e81da7bf551408e8e183904f95"
@@ -206,8 +211,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 890106,
-      "sha256": "2c3dd68927bfd3998209f1af4b7d46f8a416563cdc0e3d9c7fdf8e68188ee890"
+      "bytes": 1652554,
+      "sha256": "ebba2bb37ad565f0377f42a4e1cbe02c676c02ab0538bc9474043f0df9ffde85"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -263,6 +268,11 @@
       "path": "docs/KOREAN_CONVERSATION.md",
       "bytes": 3115,
       "sha256": "42812f4f6a0c115e7cb4444c6d3d276549de9a0a12873aada95210cfd0804dfe"
+    },
+    {
+      "path": "docs/KOREAN_LANGUAGE_CONVERSATION.md",
+      "bytes": 5231,
+      "sha256": "683964cec6f35a78220c0343a367335da727cb7f03375c33413ae2018603fd4b"
     },
     {
       "path": "docs/KOREAN_MORPHOLOGY.md",
@@ -395,6 +405,11 @@
       "sha256": "097d7f0de3c1be976293b4526c27fbc2a3a5391eea9713f4dae1a77698567778"
     },
     {
+      "path": "docs/RELEASE_READINESS_V050.md",
+      "bytes": 2175,
+      "sha256": "933a38bcd246b7cdc9be5c30deafba213b43d9112cb080ff043ff7ddaaf05db4"
+    },
+    {
       "path": "docs/RESEARCH_EVIDENCE_DELTA.md",
       "bytes": 1757,
       "sha256": "4aced4d74b001db83001603a64a7c5b2c85f76a562ead3dbe80e6d4595eb5de9"
@@ -430,6 +445,16 @@
       "sha256": "375e73d12eac0b7bbe64b2255a9fd3fd8381b26f4a8f465f96afb615db1ca219"
     },
     {
+      "path": "docs/TEST_REPORT_KOREAN_LANGUAGE.md",
+      "bytes": 6866,
+      "sha256": "96d227cf441ab25339295868b721a8d2bb1a97ba71025d6678fb6e9b80fc7a6c"
+    },
+    {
+      "path": "docs/THIRD_PARTY_NOTICES.md",
+      "bytes": 4224,
+      "sha256": "780fec71ab0d9fcf776a6888cd2a53d793ad11b925984806d680d5a9ef1a8c3a"
+    },
+    {
       "path": "docs/VERIFICATION.md",
       "bytes": 1382,
       "sha256": "a59a76b846040fac2ccea35e3bc2dd8800d6a7965dcf0ecc750fbd548cde35b8"
@@ -446,13 +471,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 966128,
-      "sha256": "425e08b966ab7a5fea57c603b36254342100fb58e8c9a63a43fa7a6c067ddf6d"
+      "bytes": 1729393,
+      "sha256": "f22f1563e7f86b1abb671b2d5488dc81a63d17cba83cf6feafeb53c55c1dac6a"
     },
     {
       "path": "index.template.html",
-      "bytes": 50149,
-      "sha256": "b5cdf3b66d22e2b960fb793138470d03b9ed19b828e79b9b9bda5be348e2e92e"
+      "bytes": 50966,
+      "sha256": "00f48ff701deaa386f21ef496062bd68ea0a47eeffd0fcce7b3e73580fe6ea5b"
     },
     {
       "path": "package.json",
@@ -498,6 +523,26 @@
       "path": "scripts/benchmark-knowledge.mjs",
       "bytes": 3979,
       "sha256": "41aca4822b68e6719d4557d5550d0f4a16055cfd08f5fef514e52d551d62a534"
+    },
+    {
+      "path": "scripts/benchmark-korean-holdout.mjs",
+      "bytes": 5677,
+      "sha256": "f5ef173f9d4e2ade538c717e724a77796cc4fe3c0fd56af96963cb327d63436e"
+    },
+    {
+      "path": "scripts/benchmark-korean-language.mjs",
+      "bytes": 3830,
+      "sha256": "9b15dfc258c06d33effc547aef7b2ae016f192a8af6a1498e4966c9ed2e5ced4"
+    },
+    {
+      "path": "scripts/benchmark-korean-runtime.mjs",
+      "bytes": 3424,
+      "sha256": "6c3234ba06e4b05fc368832e473506e5430dd1df7492dc87f181bf51333453f0"
+    },
+    {
+      "path": "scripts/benchmark-korean-scenarios.mjs",
+      "bytes": 4011,
+      "sha256": "999041c2b01d1b2be2712fc6725b559e08e16312ab97a2900a2d3e74af8d460d"
     },
     {
       "path": "scripts/benchmark-learning.mjs",
@@ -555,6 +600,11 @@
       "sha256": "821ef98352cd2888a1260d162e871e28139045aad93d0ab5cffccf9ac90f1b8f"
     },
     {
+      "path": "scripts/compact-language-kit.py",
+      "bytes": 1947,
+      "sha256": "0f555b065655a71610a6acbbb3cf0fd3213c00b815c9be666b6553811e0d15d7"
+    },
+    {
       "path": "scripts/compositional-oracle.mjs",
       "bytes": 6408,
       "sha256": "3d85c1272b5df834d15718d553b2de413f5eea6264ae0b131c788dc497f776a3"
@@ -570,19 +620,34 @@
       "sha256": "a62c1d7b327b09dbfead2cd21b5c692d2f5c7ad957d4d7d06e83984b9e1a6ef6"
     },
     {
+      "path": "scripts/import-krdict-lmf.py",
+      "bytes": 4649,
+      "sha256": "6e2a09d3813f2112f74401718a5b551584697388839a232e584b78c0e5385a73"
+    },
+    {
+      "path": "scripts/lexicon-browser-smoke.py",
+      "bytes": 4095,
+      "sha256": "e960c0569934624aa30a3ef308e233846a2f0e02ba19cf0d353cd68186cdd6c4"
+    },
+    {
+      "path": "scripts/lexicon-pack.mjs",
+      "bytes": 1773,
+      "sha256": "66ccfc0b8002388586be9df2d6c822a6cc87f7bece7bc62d499f7fa4e61382cb"
+    },
+    {
       "path": "src/app.js",
-      "bytes": 23515,
-      "sha256": "7f2079856c238f7145bb796865e507c8d61dd278a07b543b2c6c8b4309d33bac"
+      "bytes": 25643,
+      "sha256": "0b5b7504b683592f4ad3dbe58e76433e55d9698c758e69f2884c57d93a18b0d6"
     },
     {
       "path": "src/context/dialogue.js",
-      "bytes": 15395,
-      "sha256": "4eca7e67924dcd42aac31dfcbb2ef5b6250642eccd7bcc34312a3a2d93fe0671"
+      "bytes": 16820,
+      "sha256": "4286bd545b203c37221ed4f3c86f85ee0ffea3c6294bafd7715c41168f3e0376"
     },
     {
       "path": "src/core/engine.js",
-      "bytes": 11784,
-      "sha256": "58c7a1cfb0b5c92b5bfec3db00fca1ab681a621e0108bf2452d685c1f79b6263"
+      "bytes": 13406,
+      "sha256": "2b5a790dbd51c17705a509cba41c85c21cca52a1098e7286469ddbce7bada6b4"
     },
     {
       "path": "src/core/text.js",
@@ -610,6 +675,11 @@
       "sha256": "43600a0702b7fd7863293362e889d014ab58ad77293de87ef98110ef7acca870"
     },
     {
+      "path": "src/data/korean-lexical-core.js",
+      "bytes": 718809,
+      "sha256": "c0014376562f15dc51d9aaebba358cc464dbf8197cf1e08e111dd62132812448"
+    },
+    {
       "path": "src/data/korean-predicate-frames.js",
       "bytes": 2638,
       "sha256": "1a0f0ddc9f919900cc91b8834e281c7ef869acb513df730c7cf0b12eb916ff66"
@@ -633,6 +703,76 @@
       "path": "src/data/korean-vocab-c.js",
       "bytes": 19644,
       "sha256": "45da63fd94e8b8242232bd39c99408036a548eb729831edbef15aa33d63b0c52"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-01.txt",
+      "bytes": 649484,
+      "sha256": "65df50d1c32fdfb406d860ec013d86689013a063455e1ae31416fa2be486e0cd"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-02.txt",
+      "bytes": 653172,
+      "sha256": "70b2c1bb2af38b635e09beff79d96f618900906dc6bb35803805b7325894d050"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-03.txt",
+      "bytes": 649274,
+      "sha256": "875dddaa35492c342f7c886be0661ca4cdc770ed7b9824f499f53fd42ae3c793"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-04.txt",
+      "bytes": 642758,
+      "sha256": "f5485f48ebc927aa7bb2290b965aabab88f424fe9ab5361639aec43e1c70ed57"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-05.txt",
+      "bytes": 641660,
+      "sha256": "24804fa66a7479cb71ee12174970f349a7d19595bde24d7c00cfce7177adcdb7"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-06.txt",
+      "bytes": 645252,
+      "sha256": "625777286044405868fe7fb44d87aabd20958b4bb3e4b17d545aa021dac4bcb4"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-07.txt",
+      "bytes": 639074,
+      "sha256": "4df305317183258afd6520d7282bfb84a28d42a4bc18b20213b1268c142765b4"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-08.txt",
+      "bytes": 645168,
+      "sha256": "968d8f01033272f3cf46039a0c06a89cf556e1b02f079975c6e84aab982a8085"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-09.txt",
+      "bytes": 757851,
+      "sha256": "5236988b880cd1a1a3caa106610ac7d097fb786c51bb3a4d02db4a728d1a3587"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-10.txt",
+      "bytes": 959970,
+      "sha256": "8e14405f441604d50f6e807c2917dd90434ce405b57d4bbff770da519d2e6ec5"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-11.txt",
+      "bytes": 963866,
+      "sha256": "f690fe12049907b08a8e073ea4407036a089bfe419159396e1ebdbc3665851fb"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-12.txt",
+      "bytes": 949579,
+      "sha256": "052234c7e557f5792cafef23cbb88a4ccbb15a60ba52c270b5cbe17597ca4097"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-13.txt",
+      "bytes": 946489,
+      "sha256": "65fb7a353f202098df8a1bc042f2af27496d20775cf63820f593ccfd3436684a"
+    },
+    {
+      "path": "src/data/lexicon-pack/part-14.txt",
+      "bytes": 641922,
+      "sha256": "467708b0c3cc2e2ac47d1110260818e22947c02596c0caf110a8896bc836028f"
     },
     {
       "path": "src/data/reasoning-knowledge.js",
@@ -705,6 +845,26 @@
       "sha256": "ab4b5ce0b21a26efa143bea7b66e497e6331aef1defca9ed867e682d7f11d922"
     },
     {
+      "path": "src/lexicon/conversation.js",
+      "bytes": 21817,
+      "sha256": "f076b737f3cbffa5eb14848aab2900f46f2a2caa6ed4d82d00433eda0861a077"
+    },
+    {
+      "path": "src/lexicon/dialogue-language.js",
+      "bytes": 3320,
+      "sha256": "5398ee2ee0df0f2f248d3dfc50793537c44fc135e454538c546a2541a1407b2a"
+    },
+    {
+      "path": "src/lexicon/extended.js",
+      "bytes": 7820,
+      "sha256": "6400c4ed8eb8974488ebf8f443afb320cba5e85d383d043443a4888257f951ee"
+    },
+    {
+      "path": "src/lexicon/sense.js",
+      "bytes": 1215,
+      "sha256": "c705e5adf87eb18085d6403c4bb80a2e5dcfbdd698a8b5829ee4a4a939671fee"
+    },
+    {
       "path": "src/memory/adapter.js",
       "bytes": 770,
       "sha256": "9f8e73aced254d7546aa66a3705e41a857fc1f9adde21cb3c8984048ba12a989"
@@ -736,8 +896,8 @@
     },
     {
       "path": "src/meta/audit.js",
-      "bytes": 18924,
-      "sha256": "81778735cd4a08f80756361b54efbdb46fb3a2e2228e1cee8f316a2d1ef59863"
+      "bytes": 19807,
+      "sha256": "8bebb340a7282fc6803df3f42e99ce1a1def981c4ef38f17a10e44cc34bb6351"
     },
     {
       "path": "src/meta/diagnosis.js",
@@ -806,8 +966,8 @@
     },
     {
       "path": "src/modules/korean-morphology.js",
-      "bytes": 20161,
-      "sha256": "3dfcf38fd127a72f8e8df7b79a665b5c0207f39d0b0ad540b429f02080b6aa31"
+      "bytes": 22556,
+      "sha256": "88d51ccac9391c3a090b5be30e8d9c7ccae172a03c806bd86b32e673879ad0ba"
     },
     {
       "path": "src/modules/korean-nlg.js",
@@ -836,8 +996,8 @@
     },
     {
       "path": "src/modules/registry.js",
-      "bytes": 5280,
-      "sha256": "f069b7cb34a2bfd86488b9778633e017720e155f54939f4d1e8689cebff83e69"
+      "bytes": 5674,
+      "sha256": "5523045d578e7aafbcc78873b332bfb447dac9c27b2bda154800fc0ea5b31db4"
     },
     {
       "path": "src/modules/smalltalk.js",
@@ -1125,6 +1285,11 @@
       "sha256": "ada00cd3bc7c97e1ebac0cf2bb93090ed100dc50263ba16b00d72d490d535da9"
     },
     {
+      "path": "tests/extended-language.test.js",
+      "bytes": 14399,
+      "sha256": "8b03de8f61b3b14a0349f0e2885419ffe1757f57861ac35a0224c3ea46237d37"
+    },
+    {
       "path": "tests/foundations.test.js",
       "bytes": 3049,
       "sha256": "43c7ada5a773982c4cb8e88132e3d97dd61f778eefb0e20680ed918d62272a46"
@@ -1255,5 +1420,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "1cbe9238e041821a8c1d2899e814816960af05f152c4c27a07da21e1858c9978"
+  "manifestSha256": "fa00bc906a4897568b35c6a3e30102f9779e17e4a5868c62b3d999e03975267a"
 }
