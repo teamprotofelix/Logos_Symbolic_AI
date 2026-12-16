@@ -30,6 +30,7 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/logos-evaluation"
           node scripts/benchmark-korean-language.mjs --baseline "$RUNNER_TEMP/logos-baseline" --out "$RUNNER_TEMP/logos-evaluation/korean-language.json"
+          node scripts/benchmark-korean-holdout.mjs --baseline "$RUNNER_TEMP/logos-baseline" --out "$RUNNER_TEMP/logos-evaluation/korean-holdout.json"
           report="$RUNNER_TEMP/logos-evaluation/report.json"
           status=0
           npm run benchmark:evaluation -- \
@@ -58,5 +59,6 @@ jobs:
           path: |
             ${{ runner.temp }}/logos-evaluation/report.json
             ${{ runner.temp }}/logos-evaluation/korean-language.json
+            ${{ runner.temp }}/logos-evaluation/korean-holdout.json
             benchmarks/dashboard.html
           if-no-files-found: error

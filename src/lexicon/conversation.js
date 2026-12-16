@@ -42,13 +42,15 @@ function clause(tokens,lexicon,previous,linked=false){
  const p=predicate(tokens,linked);if(!p)return null;const family=families.get(p.lemma),roles={actor:null,theme:null,location:null,destination:null,companion:null,source:null},times=[];let lexicalStatus=null,explicitActor=false;
  const assign=(k,v)=>{if(roles[k]!==null)return false;roles[k]=v;return true;};
  for(const token of p.prefix){
+  // No assertion about the AI's or the addressee's preferences/actions.
+  if(/^(?:넌|네가|너는|너가|너도|당신은|당신이|로고스는|로고스가|그대는|그대가)$/u.test(token))return null;
   if(user.test(token)){if(!assign('actor','user'))return null;explicitActor=true;continue;}
   if(time.test(token)){if(times.length>=2)return null;times.push(token);continue;}
   if(interrogative.test(token)||['안','못','아직','아닌','아니'].includes(token))return null;
   if(token==='거기서'||token==='그곳에서'){const v=previous?.location??previous?.destination;if(!v||!assign('location',v))return null;continue;}
   const x=splitParticle(token);
   if(!x){const v=info(token,lexicon);if(p.prefix.length!==1||!v.nominal||!['event','activity','learning','perception','creation','preference'].includes(family)||!assign('theme',token))return null;lexicalStatus=v.known;continue;}
-  let w=x.word;if(reference.test(w)){if(!previous?.theme||!['을','를','은','는'].includes(x.particle))return null;w=previous.theme;}
+  let w=x.word;if(['너','당신','로고스','그대'].includes(w)&&['이','가','께서','은','는'].includes(x.particle))return null;if(reference.test(w)){if(!previous?.theme||!['을','를','은','는'].includes(x.particle))return null;w=previous.theme;}
   const v=info(w,lexicon);let role;
   if(['을','를'].includes(x.particle))role='theme';
   else if(['에서','에서는','에서도'].includes(x.particle))role=family==='movement'&&p.lemma==='오다'?'source':'location';

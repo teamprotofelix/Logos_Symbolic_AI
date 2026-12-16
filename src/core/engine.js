@@ -100,13 +100,15 @@ export class Engine{
   if(target!==null)r=result('이 문장의 의미 분석을 완료하지 못했습니다.','semantics.unavailable',
    ['의미 분석 결과 유보'],{module:'semantics',confidence:'unknown'});
  }
+ // Preserve the original conversation owner's report path (even if its surface response is unknown).
+ const legacyReport=this.ctx.dialogueState.conversation.ownsLegacyReport(input,semantics);
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
- if(!r&&target===null){const candidate=extendedDialogue(input,this.lexicon,languageContext);if(candidate?.languageConversation?.frame?.lexicalStatus==='literal')r=candidate;}
+ if(!r&&target===null&&!legacyReport){const candidate=extendedDialogue(input,this.lexicon,languageContext);if(candidate?.languageConversation?.frame?.lexicalStatus==='literal')r=candidate;}
  if(!r&&semantics){
   metadata.mark?.('nlg-start');r=nlgDialogue(input,semantics,this.ctx);metadata.mark?.('nlg-end');
  }
- if(!r&&target===null)r=extendedDialogue(input,this.lexicon,languageContext);
+ if(!r&&target===null&&!legacyReport)r=extendedDialogue(input,this.lexicon,languageContext);
  if(!r)r=unknownResponse(input);
  r.morphology=morphology;
  r.semantics=semantics;
