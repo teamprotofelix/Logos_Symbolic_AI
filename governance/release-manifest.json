@@ -406,8 +406,8 @@
     },
     {
       "path": "docs/RELEASE_READINESS_V050.md",
-      "bytes": 1912,
-      "sha256": "6c481ffcb963cd8e32c171c22399197f2032cdbdbbf3e6a8a5015fde6c0be010"
+      "bytes": 2039,
+      "sha256": "cdfc6baab5e2392166ef226eba1262243a355721a35bf224002eeb049afc46e1"
     },
     {
       "path": "docs/RESEARCH_EVIDENCE_DELTA.md",
@@ -446,13 +446,13 @@
     },
     {
       "path": "docs/TEST_REPORT_KOREAN_LANGUAGE.md",
-      "bytes": 5095,
-      "sha256": "3b8ab6a8112c4812e5fc180038deff8840b1f9c67e6fa922dab27dfc94008d0a"
+      "bytes": 6185,
+      "sha256": "d960245f0cfadd5fcf156b450d258d5131a04583671a02b61798ebdd912ce83d"
     },
     {
       "path": "docs/THIRD_PARTY_NOTICES.md",
-      "bytes": 3098,
-      "sha256": "97c3c51e1ef4faad127a014095341222ae75e13e158538b2004ebb306212c5c6"
+      "bytes": 4224,
+      "sha256": "780fec71ab0d9fcf776a6888cd2a53d793ad11b925984806d680d5a9ef1a8c3a"
     },
     {
       "path": "docs/VERIFICATION.md",
@@ -618,6 +618,11 @@
       "path": "scripts/governance.mjs",
       "bytes": 6457,
       "sha256": "a62c1d7b327b09dbfead2cd21b5c692d2f5c7ad957d4d7d06e83984b9e1a6ef6"
+    },
+    {
+      "path": "scripts/import-krdict-lmf.py",
+      "bytes": 4649,
+      "sha256": "6e2a09d3813f2112f74401718a5b551584697388839a232e584b78c0e5385a73"
     },
     {
       "path": "scripts/lexicon-browser-smoke.py",
@@ -1415,5 +1420,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "a08ede04624e37edaeb2963555ce02c583ccfd200cad3c3bf79a4c995bdaa8e5"
+  "manifestSha256": "191735a4da293a38937b320939686abe658495bb1cbd8682553ea09eb3c7256f"
 }
