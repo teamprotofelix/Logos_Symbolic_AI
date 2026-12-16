@@ -55,7 +55,9 @@ export class Engine{
  this.episodes.invalidate();
  // Explicit memory/analysis/knowledge commands retain their original dispatch.
  metadata.mark?.('context-start');
- const contextual=state.conversation.handle(input,turnId);
+ const languageContext=state.conversation.languageView();
+ const extendedOwner=languageContext.report&&extendedDialogue(input,this.lexicon,languageContext,true);
+ const contextual=extendedOwner?null:state.conversation.handle(input,turnId);
  metadata.mark?.('context-end');
  if(contextual){if(contextual.rule==='context.reset'){state.removeReferences();this.ctx.topic=null;this.ctx.lastResult=null;}else{this.ctx.lastResult=contextual;this.ctx.topic=null;state.track('[문맥 명령]',contextual,turnId);}return contextual;}
  let r=this.respondLegacy(raw,metadata);r=state.conversation.observe(input,r,turnId,metadata,this.episodes.zone());state.track(r.module==='composition'?'[복합 질의]':input,r,turnId);if(r.contextEvidence&&r.rule!=='dialogue.explain')this.ctx.lastResult=r;return r;}

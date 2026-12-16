@@ -1,21 +1,14 @@
-# Korean language conversation preview — v0.5.0 development track
+# Korean language conversation — v0.5.0 development track
+Base v0.4.7: 1cecaa330b24a5e436618e9cfb77004c6413dc9e. Same Draft PR #35.
 
-Base: 1cecaa330b24a5e436618e9cfb77004c6413dc9e (v0.4.7). This is a partial Draft, not a release.
-The uploaded kit was compiled locally, with 66/66 manifest hashes and three
-Python data tests passing. The compact pack has 10,385,519 bytes, SHA-256
-21ee17994bddf34af011fdd232fae4a3e633fadbf79c3710760481c775d0c70b.
-It retains 198,263 recognition forms, 20,956 definition headwords, 30,009
-sense records, and 5,541 historical rank headwords (209,899 combined
-with baseline). These are NOT understood concepts or conversation success.
+## Data and build
+The actual supplied 10,385,519-byte pack is now checked in as 14 exact contiguous text fragments, each Git blob cross-checked against the local original. Run node scripts/lexicon-pack.mjs --check to reassemble/hash the whole pack and compare the generated default core. To install the full pack offline: node scripts/lexicon-pack.mjs --output LOGOS_ko_lexicon.json, open index.html, select Modules → Korean lexical pack and select the JSON. No runtime network. Default core is selected solely by historical-rank membership: 5,541 ranked forms (legacy 5K included), 3,338 recognition forms, 472 definition headwords/2,581 sense records. Full pack: 198,263 recognition forms; 20,956 defined forms, 30,009 senses; 5,541 ranked forms; 209,899 union with legacy. These are data coverage, not understood concepts. See THIRD_PARTY_NOTICES.md for distinct data licenses and source pins.
 
-## Local pack
-Run `python scripts/compact-language-kit.py /path/to/logos_language_pr /path/to/LOGOS_ko_lexicon_2026-12-16.json` using the verified extracted kit; review the kit provenance and notices before executing its compiler. Select the resulting file in the Modules panel. The import is explicit, memory-only, SHA-pinned, size-bounded and atomic. Removal clears the active pack. Legacy 5K is unchanged. Prefix search is binary-search bounded; sense retrieval is exact and paged. Definitions remain separate from proof. No API, CDN, model or runtime fetch.
+## Conversation
+The default engine can use bounded source-grounded composition without requiring manual installation. Existing explicit analysis, math, logic, memory, research and knowledge owners remain authoritative. A limited grammar consumes attested predicate inflection, subject/object/location/companion particles, bounded time, negation and desire/intention; up to two independent parseable clauses with explicit polarity and scope. Unregistered nouns remain literals. Quoted, ambiguous, and unsupported constructions are withheld or routed to existing logic. Session recall, explicit object correction and dictionary sense selection use existing ConversationContext with 120s expiry, no automatic persistent memory. A stop/resume follow-up setting applies to the new response path. ResponsePlan and source IDs are exposed in the inspector; the meta auditor recomputes the candidate from original input and pre-turn context. This is bounded generation, not general LLM understanding.
 
-## Data attribution
-Recognition/definitions: 국립국어원 표준국어대사전 https://kdict.korean.go.kr/standard, CC BY-SA 2.0 KR https://creativecommons.org/licenses/by-sa/2.0/kr/; upstream dahlia/gukhanmun at 46f4feb6bb852747d1b077f15e38a4c916d980fa and RickCarlino/kr-dict-json at 80f743e123bfe18dbead2c841c4a0b2927065163. Historical rank: 국립국어원 2003 학습용 어휘, KOGL Type 1, julienshim/combined_korean_vocabulary_list at 4af92f804c827a4cf0102ffb4edcdcff3c8c466e. Data licenses are not MIT. Refer to kit NOTICE and per-source manifests. The full pack is not committed because the current connector cannot transfer local bytes. Final redistribution audit pending.
+## Verification
+See tests/extended-language.test.js for real shipped data roundtrip, engine integration and safety. scripts/lexicon-browser-smoke.py exercises actual full-pack import, rejection, source selection and removal in offline file:// and loopback HTTP, mobile viewport. scripts/benchmark-korean-language.mjs measures a 200-turn/50-session compositional OOV probe against the actual base; it is intentionally narrow and not the original broad holdout. Existing CI and manifest checks remain enabled.
 
-## Conversation preview
-Conservative fallback after existing routes: recognized predicate inflection, explicit object particle, bounded time and speaker candidate, literal/recognized/definition candidate tiers, an optional session-scoped reference. Negative, quoted, complex and interrogative clauses are deliberately not intercepted. No new memory write, proof, or asserted dictionary sense. Meta audit reconstructs the response from the input and the active pack. This is a narrow first step, not the requested broad language engine.
-
-## Merge blockers
-Default pack distribution, broader morphology/semantic lattice, compound/negative/plan context, clarification/definition disambiguation, NLG validation, independent holdout and before/after regression/benchmark/browser measurements remain required. Official KRdict download was attempted but DNS failed in the local environment. Only 434 of legacy 5K overlap with provided definitions. No v0.5.0 release/version bump, main merge or deployment.
+## Limitations and merge blockers
+Official KRdict download failed due DNS; actual kit defines only 434 of the legacy 5K headwords. Full linguistic scope, general multi-clause/reference/short-answer handling, full NLG roundtrip for new templates, broad supplied 127-turn holdout and human-rated usefulness, controlled cold/heap/mobile budget and independent redistribution review remain to be established. No version bump, merge or deployment. Do not infer release readiness from green legacy CI alone.
