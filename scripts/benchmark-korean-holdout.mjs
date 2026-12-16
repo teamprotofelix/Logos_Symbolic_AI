@@ -49,17 +49,20 @@ if(base){
  const m=await import(pathToFileURL(resolve(base,'src/core/engine.js')).href);
  baseline=evaluate(()=>new m.Engine());
 }
+const autoPack=new ExtendedLexicon();
+await autoPack.installNative(Uint8Array.from(readFileSync(new URL('../language/ko.json',import.meta.url))).buffer);
+const native=evaluate(()=>new Engine({}, {lexicon:autoPack}));
 const core=evaluate(()=>new Engine()),full=evaluate(()=>new Engine({}, {lexicon}));
 const targets={actMatchRate:.85,sessionActMatchRate:.75,maxErrors:0};
-const gates=Object.fromEntries(Object.entries({core,full}).map(([tier,result])=>[tier,{
+const gates=Object.fromEntries(Object.entries({core,full,native}).map(([tier,result])=>[tier,{
  actPass:result.actMatch/result.turns>=targets.actMatchRate,
  sessionPass:result.sessionActMatch/result.sessions>=targets.sessionActMatchRate,
  errorsPass:result.errors<=targets.maxErrors
 }]));
 const pass=Object.values(gates).every(tier=>Object.values(tier).every(Boolean));
-const report={schema:1,node:process.version,baseline,core,full,targets,gates,pass,
+const report={schema:1,node:process.version,baseline,core,full,native,targets,gates,pass,
  scope:'Original 60-session/127-turn public route diagnostic. Passing is necessary but semantic acceptance and human usefulness require separate evidence.'};
 if(out)writeFileSync(out,JSON.stringify(report,null,2)+'\n');
 const summary=x=>x&&Object.fromEntries(Object.entries(x).filter(([k])=>k!=='rows'));
-console.log(JSON.stringify({baseline:summary(baseline),core:summary(core),full:summary(full),targets,gates,pass}));
+console.log(JSON.stringify({baseline:summary(baseline),core:summary(core),full:summary(full),native:summary(native),targets,gates,pass}));
 if(argv.includes('--require-targets')&&!pass)process.exitCode=1;

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "datasets": [
+    {
+      "id": "core",
+      "activation": "embedded",
+      "source": "국립국어원",
+      "license": [
+        "CC-BY-SA-2.0-KR",
+        "KOGL-Type-1"
+      ],
+      "forms": 3338,
+      "headwords": 472,
+      "senses": 2581
+    },
+    {
+      "id": "logos-ko",
+      "version": "2026-12-16",
+      "schema": 1,
+      "index": 1,
+      "source": "LOGOS",
+      "license": "MIT",
+      "activation": "automatic",
+      "url": "language/ko.json",
+      "bytes": 10815,
+      "sha256": "d8b63ac4b07fc7f23aa652ea8a60751f4946c258d5f3f531f16dec9aee1b5704",
+      "forms": 116,
+      "senses": 118
+    }
+  ]
+}

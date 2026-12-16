@@ -1,3 +1,4 @@
+import './native-assets.mjs';
 // Dependency-free packer for LOGOS's deliberately limited named ES-module syntax.
 // Keep modules as the source of truth. Never hand-edit dist/app.js.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
@@ -43,7 +44,7 @@ const css=readFileSync(resolve(root,'style.css'),'utf8');
 const inlineJs=bundle.replace(/<\/script/gi,'<\\/script');
 const inlineCss=css.replace(/<\/style/gi,'<\\/style');
 const hash=s=>createHash('sha256').update(s).digest('base64');
-const policy=`default-src 'none'; script-src 'sha256-${hash(inlineJs)}'; style-src 'sha256-${hash(inlineCss)}'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
+const policy=`default-src 'none'; script-src 'sha256-${hash(inlineJs)}'; style-src 'sha256-${hash(inlineCss)}'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`;
 const html=template.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]+("[^>]*>)/,(_,a,b)=>a+policy+b).replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+inlineCss+'</style>').replace('<script defer src="dist/app.js"></script>',()=>'<script>'+inlineJs+'</script>');
 const htmlPath=resolve(root,'index.html');
 if(process.argv.includes('--check')){if(readFileSync(htmlPath,'utf8')!==html){console.error('HTML stale: npm run build');process.exitCode=1;}}else{writeFileSync(htmlPath,html);console.log('Built self-contained index.html.');}

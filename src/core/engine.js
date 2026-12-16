@@ -89,7 +89,10 @@ export class Engine{
  if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic)r=packRelated(this.ctx.topic);
  if(target===null&&!r){const m=matchKnowledge(input);if(m)r=knowledgeResult(m.e,'knowledge.lookup',[`별칭 일치: ${m.alias}`,`지식 ID: ${m.e.id}`,`분야: ${m.e.category}`]);}
  if(target===null&&!r){const q=compact(input);metadata.mark?.('catalog-start');r=packDefinition(input.replace(/[?？.!！。]+$/u,'').trim(),q.replace(defSuffix,''));metadata.mark?.('catalog-end');}
- if(target===null&&!r)r=this.lexicon.active?extendedDefinition(input,this.lexicon,languageContext.lexical)||vocabularyRule(input):vocabularyRule(input)||extendedDefinition(input,this.lexicon,languageContext.lexical);
+ if(target===null&&!r&&this.lexicon.tier==='native'){
+  const candidate=extendedDefinition(input,this.lexicon,languageContext.lexical);
+  r=candidate&&!candidate.unknown?candidate:vocabularyRule(input)||candidate;
+ }else if(target===null&&!r)r=this.lexicon.active?extendedDefinition(input,this.lexicon,languageContext.lexical)||vocabularyRule(input):vocabularyRule(input)||extendedDefinition(input,this.lexicon,languageContext.lexical);
  const analysisInput=target??morphologyTarget(input)??nlgTarget(input)??input;
  const morphology=r?.morphology||analyzeMorphology(analysisInput);
  let semantics=null;
