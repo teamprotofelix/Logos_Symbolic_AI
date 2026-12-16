@@ -4,6 +4,8 @@
 
 **Genesis v0.5.0-preview.1** — A browser-native symbolic AI experiment. The runtime uses no LLM, API key, model weights, CDN or backend; the checked-in browser bundle requires no build step for end users. Humans and external coding LLMs contribute reviewed knowledge and algorithms via GitHub pull requests. This is a bounded symbolic chatbot, not a general-purpose language model or autonomous self-modifying AI.
 
+웹에서는 LOGOS 한국어 보충 어휘가 자동 활성화됩니다. [배포 조건](docs/DEPLOYMENT.md) · [지원 범위와 검증 결과](docs/NATIVE_PREVIEW.md)
+
 ## Quick start / 실행
 
 - GitHub Pages: ZIP 압축을 풀고 **내부 파일과 숨김 폴더(.github)**를 저장소 루트에 올린다. Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save. 실제 배포는 저장소 관리자가 수행한다. 모든 URL은 상대 경로를 사용한다.

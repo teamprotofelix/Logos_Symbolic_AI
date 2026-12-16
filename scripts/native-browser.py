@@ -44,7 +44,7 @@ def open_page():
 
 with sync_playwright() as pw, TemporaryDirectory() as profile:
     for restart in [False,True]:
-        context = pw.chromium.launch_persistent_context(profile,executable_path=os.getenv('CHROMIUM_PATH'),viewport={'width':1366,'height':768})
+        context = pw.chromium.launch_persistent_context(profile,executable_path=os.getenv('CHROMIUM_PATH'),reduced_motion='reduce',viewport={'width':1366,'height':768})
         context.route('**/*',serve)
         context.add_init_script("""window.times={};new PerformanceObserver(list=>{for(const e of list.getEntries()) times.longest=Math.max(times.longest||0,e.duration)}).observe({type:'longtask',buffered:true});
         new MutationObserver(()=>{const s=document.querySelector('#tier')?.textContent||'';
@@ -112,7 +112,7 @@ with sync_playwright() as pw, TemporaryDirectory() as profile:
     ask('누리봉이 아니라 연습장이었어','extended-dialogue.correct')
     page.evaluate("caches.delete('logos-language-v1')")
     mode='normal'
-    page.add_init_script("Cache.prototype.put=()=>Promise.reject(Error('quota'))")
+    page.add_init_script("if(globalThis.Cache) Cache.prototype.put=()=>Promise.reject(Error('quota'))")
     page.reload()
     expect(page.locator('#tier')).to_contain_text('저장 불가')
     page.goto(origin.replace('https:','http:')+'index.html')

@@ -177,7 +177,7 @@
 .languageTools option{color:#132334;background:white}
 @media(min-width:1101px){
  .identity .robot-stage{height:clamp(190px,calc(100vh - 565px),440px)}
- .identity .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .identity .metrics{margin-top:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
  .identity .metrics>div{padding:7px 4px}
  .identity-text{padding:10px 0}
  .identity-text p{margin:6px 0}
