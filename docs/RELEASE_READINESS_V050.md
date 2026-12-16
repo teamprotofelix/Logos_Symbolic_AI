@@ -1,3 +1,7 @@
+## 0.5.0-preview.1 · 개발 통합 후보
+
+정식 출시 보류. 자동 로딩 범위와 검증 결과는 [Preview 보고서](NATIVE_PREVIEW.md) 참조. 아래는 PR #35 시점의 기록이다.
+
 # v0.5.0 검토 상태
 
 **NOT READY FOR MERGE**
