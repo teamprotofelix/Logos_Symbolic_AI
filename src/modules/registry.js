@@ -6,7 +6,7 @@ import {smalltalkRule} from './smalltalk.js';
 import {koreanConversationRule} from './korean-conversation.js';
 import {foundationsRule} from './korean-foundations.js';
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
-export const release='0.4.7';
+export const release='0.5.0-preview.1';
 export const modules=[
  {id:'extended-lexicon',name:'Local Korean lexical core + full pack',description:'기본팩 · 검증된 전체팩 · 뜻풀이/출처 · 제한적 검색',version:'0.1.0',source:'src/lexicon/extended.js'},
  {id:'extended-dialogue',name:'Compositional conversation',description:'활용·역할·절·시제·극성·양태·세션 보고',version:'0.1.0',source:'src/lexicon/conversation.js'},

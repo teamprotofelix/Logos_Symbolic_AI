@@ -54,6 +54,16 @@ export class ConversationContext{
  beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
  prune(){if(this.lexicalFocus&&+this.clock()>=this.lexicalFocus.expiresAt)this.lexicalFocus=null;if(this.extendedFrame&&+this.clock()>=this.extendedFrame.expiresAt)this.extendedFrame=null;if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
  ownsLegacyReport(input,semantics){return !!reportFrame(input,{module:'core',semantics});}
+ invalidateLexicalEvidence(){
+  this.lexicalFocus=null;
+  if(!this.extendedFrame)return;
+  const frame=clone(this.extendedFrame.frame);
+  for(const part of [frame,...(frame.clauses??[])]){
+   part.lexicalSense=null;
+   part.lexicalStatus=null;
+  }
+  this.extendedFrame={...this.extendedFrame,frame};
+ }
  languageView(){this.prune();return clone({report:this.extendedFrame,lexical:this.lexicalFocus,quiet:this.quiet});}
  view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports,...(this.extendedFrame?{extendedFrame:this.extendedFrame}: {}),...(this.lexicalFocus?{lexicalFocus:this.lexicalFocus}: {}),...(this.quiet?{quiet:true}: {})});}
  answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,[contextTrace,...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}

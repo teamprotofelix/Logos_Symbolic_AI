@@ -34,11 +34,18 @@ async function profile(root){
  }
  const {Engine}=await load(cwd,'src/core/engine.js');
  const tiers={};
- for(const tier of ['core','full']){
+ for(const tier of ['core','full','native']){
   global.gc();
   const before=process.memoryUsage();
   const e=new Engine();
   let installMs=null;
+  if(tier==='native'){
+   if(!e.lexicon?.installNative)continue;
+   const data=Uint8Array.from(readFileSync(resolve(cwd,'language/ko.json'))).buffer;
+   const started=performance.now();
+   await e.lexicon.installNative(data);
+   installMs=performance.now()-started;
+  }
   if(tier==='full'){
    if(typeof e.lexicon?.install!=='function')continue;
    const data=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
