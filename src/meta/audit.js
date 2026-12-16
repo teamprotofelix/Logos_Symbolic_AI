@@ -33,7 +33,7 @@ function sameQuery(a,b){return !!a&&!!b&&canonicalSame(a,b);}
 // At most one candidate reconstruction per branch and one additional proof/DAG
 // replay. Existing bounded verifier budgets apply; no recursive engine calls.
 // Never treat a confidence string or a self-reported verification flag as proof.
-export function auditResponse(raw,candidate,{episodes=null,previous=null,priorTopic=null,definitionAlternative=null,catalog=null,metadata={},lexicon=null}={}){
+export function auditResponse(raw,candidate,{episodes=null,previous=null,priorTopic=null,definitionAlternative=null,catalog=null,metadata={},lexicon=null,languageContext=null}={}){
  const checks=[],ids=new Set();let status=isUnknown(candidate)?'unknown':'partial',scope='dialogue-rule',action='preserve',replays=0;
  const check=(code,outcome='pass',diagnosis=null)=>{checks.push({code,outcome,diagnosis});if(outcome==='fail')action='withhold';};
  const fail=(code,diagnosis)=>check(code,'fail',diagnosis);
@@ -59,8 +59,8 @@ export function auditResponse(raw,candidate,{episodes=null,previous=null,priorTo
   const liveClarification=contextClarificationContract(input,episodes?.state.conversation.view());
   if(liveClarification)match('context-clarification-route',r.rule===liveClarification.rule&&r.module===liveClarification.module,'scope-mismatch');
   if(['context','memory','episodes'].includes(r.module)&&(r.reasoning||r.packEvidence||r.queryPlan||r.generation)){fail('personal-provenance','scope-mismatch');}
-  else if(r.module==='extended-lexicon'){scope='dictionary-candidate';const expected=extendedDefinition(input,lexicon);match('dictionary-replay',stableResponse(r,expected)&&same(r.lexicalEvidence,expected?.lexicalEvidence),'source-invalid');status=isUnknown(r)?'unknown':'partial';limited('dictionary-not-proof','analysis-boundary');}
-  else if(r.module==='extended-dialogue'){scope='user-report';const prior=r.languageConversation?.act==='recall'?previous?.languageConversation?.frame??null:null;const expected=extendedDialogue(input,lexicon,prior);match('extended-dialogue-replay',stableResponse(r,expected)&&same(r.languageConversation,expected?.languageConversation),'claim-mismatch');status='partial';limited('utterance-not-fact','context-boundary');}
+  else if(r.module==='extended-lexicon'){scope='dictionary-candidate';const expected=extendedDefinition(input,lexicon,languageContext?.lexical??null);match('dictionary-replay',stableResponse(r,expected)&&same(r.lexicalEvidence,expected?.lexicalEvidence),'source-invalid');status=isUnknown(r)?'unknown':'partial';limited('dictionary-not-proof','analysis-boundary');}
+  else if(r.module==='extended-dialogue'){scope='user-report';const expected=extendedDialogue(input,lexicon,languageContext);match('extended-dialogue-replay',stableResponse(r,expected)&&same(r.languageConversation,expected?.languageConversation),'claim-mismatch');status=isUnknown(r)?'unknown':'partial';limited('utterance-not-fact','context-boundary');}
   else if(r.module==='composition'){
    scope='typed-plan';const p=r.queryPlan;
    if(!p){const expected=r.rule==='dialogue.explain'||r.rule==='composition.stale'||r.rule==='composition.replay-withheld'?null:episodes?compositionalRule(input,episodes,metadata):null;

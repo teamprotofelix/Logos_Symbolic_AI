@@ -49,11 +49,12 @@ export function contextReferenceText(ref){
 }
 export class ConversationContext{
  constructor(id,clock){this.id=id;this.clock=clock;this.clear();}
- clear(){this.extendedFrame=null;this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
- clearThread(action='topic-change'){this.extendedFrame=null;this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
+ clear(){this.lexicalFocus=null;this.quiet=false;this.extendedFrame=null;this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
+ clearThread(action='topic-change'){this.lexicalFocus=null;this.extendedFrame=null;this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
  beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
- prune(){if(this.extendedFrame&&+this.clock()>=this.extendedFrame.expiresAt)this.extendedFrame=null;if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
- view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports,...(this.extendedFrame?{extendedFrame:this.extendedFrame}: {})});}
+ prune(){if(this.lexicalFocus&&+this.clock()>=this.lexicalFocus.expiresAt)this.lexicalFocus=null;if(this.extendedFrame&&+this.clock()>=this.extendedFrame.expiresAt)this.extendedFrame=null;if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
+ languageView(){this.prune();return clone({report:this.extendedFrame,lexical:this.lexicalFocus,quiet:this.quiet});}
+ view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports,...(this.extendedFrame?{extendedFrame:this.extendedFrame}: {}),...(this.lexicalFocus?{lexicalFocus:this.lexicalFocus}: {}),...(this.quiet?{quiet:true}: {})});}
  answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,[contextTrace,...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
  hold(text,action='withheld'){return this.answer(text,action,{unknown:true});}
  candidates(role){return this.reports.slice().reverse().flatMap(r=>r.refs.filter(x=>roleMatches(x,role))).slice(0,12);}
@@ -74,7 +75,8 @@ export class ConversationContext{
  }
  observe(input,r,turnId,metadata={},zone='UTC'){
   this.prune();
-  if(r.module==='extended-dialogue'&&r.languageConversation?.frame){const frame=r.languageConversation.frame;this.clearThread('extended-report');this.extendedFrame={frame,turnId,expiresAt:+this.clock()+ttl};return r;}
+  if(r.module==='extended-lexicon'&&r.lexicalEvidence){const x=r.lexicalEvidence;this.clearThread('dictionary');if(!r.unknown&&!x.selectedSenseId)this.lexicalFocus={lemma:x.lemma,tier:x.tier,turnId,expiresAt:+this.clock()+ttl};return r;}
+  if(r.module==='extended-dialogue'){const x=r.languageConversation;if(x?.act==='stop'||x?.act==='resume'){this.quiet=x.act==='stop';this.lexicalFocus=null;return r;}if(x?.act==='recall'){return r;}if(x?.frame){this.clearThread('extended-report');this.extendedFrame={frame:x.frame,turnId,expiresAt:+this.clock()+ttl};return r;}this.clearThread('extended-withheld');return r;}
   const f=reportFrame(input,r);
   if(!f){this.clearThread();return r;}
   // Preserve exact source turns, even if the surface name is identical.
@@ -85,6 +87,7 @@ export class ConversationContext{
    else if(role==='time'){let anchor=null;try{anchor=resolveTime(input,metadata.referenceInstant??new Date(+this.clock()).toISOString(),metadata.timeZone??zone,f.temporalRelation);}catch{}add('time',v,anchor);}
   }
   if(!refs.length){this.clearThread();return r;}
+  this.extendedFrame=null;this.lexicalFocus=null;
   this.pending=null;this.selected=null;this.phase='answered';this.lastAction='user-report';this.reports.push({turnId,input,actor:f.subject?.referent==='user'?'user':f.subject?.lemma??null,epistemicStatus:'user_report',predicate:f.predicate.lemma,refs});this.reports=this.reports.slice(-maxReports);
   // The existing NLG/semantic reply has actually asked about a generic book.
   // Never interpret a reply to a different question as an implicit confirmation.
@@ -98,7 +101,7 @@ export class ConversationContext{
   this.prune();const s=clean(raw);let m;
   if(s==='문맥 조회')return this.answer(`현재 세션 · ${this.reports.length}개 참조 발언 · ${this.phase}\n${this.reports.map(r=>r.input).join('\n')||'참조 발언 없음'}\n${this.pending?'확인 요청 진행 중: '+this.pending.id:'확인 요청 없음'}\n목표: ${this.goal?.text??'없음'}`,'inspect');
   if(s==='문맥 초기화'){this.clear();return this.answer('세션 문맥을 초기화했습니다. 명시적 기억은 변경하지 않았습니다.','reset');}
-  if(s==='문맥 취소'){this.beginReference();return this.answer('문맥 확인 요청을 취소했습니다.','cancel');}
+  if(s==='문맥 취소'){this.extendedFrame=null;this.lexicalFocus=null;this.beginReference();return this.answer('문맥 확인 요청을 취소했습니다.','cancel');}
   if(s==='대화 목표 조회')return this.answer('현재 세션의 사용자 지정 목표: '+(this.goal?.text??'없음'),'goal-view');
   if(s==='대화 목표 종료'){this.goal=null;this.clearThread('goal-end');this.phase='ended';return this.answer('사용자 지정 대화 목표를 종료했습니다.','goal-end');}
   if((m=raw.match(/^대화\s*목표\s*[:：]\s*([^\r\n]{1,160})$/u))){const value=m[1].trim();if(!value)return this.hold('목표를 입력해 주세요.');this.clearThread('goal-set');this.goal={text:value,turnId};return this.answer('현재 세션의 목표로만 설정했습니다: '+value,'goal-set');}
