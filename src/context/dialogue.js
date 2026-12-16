@@ -49,11 +49,11 @@ export function contextReferenceText(ref){
 }
 export class ConversationContext{
  constructor(id,clock){this.id=id;this.clock=clock;this.clear();}
- clear(){this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
- clearThread(action='topic-change'){this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
+ clear(){this.extendedFrame=null;this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
+ clearThread(action='topic-change'){this.extendedFrame=null;this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
  beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
- prune(){if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
- view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports});}
+ prune(){if(this.extendedFrame&&+this.clock()>=this.extendedFrame.expiresAt)this.extendedFrame=null;if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
+ view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports,...(this.extendedFrame?{extendedFrame:this.extendedFrame}: {})});}
  answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,[contextTrace,...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
  hold(text,action='withheld'){return this.answer(text,action,{unknown:true});}
  candidates(role){return this.reports.slice().reverse().flatMap(r=>r.refs.filter(x=>roleMatches(x,role))).slice(0,12);}
@@ -73,7 +73,9 @@ export class ConversationContext{
   const p=this.request(role,refs,turnId);return this.answer(clarificationText(p,refs),'clarify',{unknown:true});
  }
  observe(input,r,turnId,metadata={},zone='UTC'){
-  this.prune();const f=reportFrame(input,r);
+  this.prune();
+  if(r.module==='extended-dialogue'&&r.languageConversation?.frame){const frame=r.languageConversation.frame;this.clearThread('extended-report');this.extendedFrame={frame,turnId,expiresAt:+this.clock()+ttl};return r;}
+  const f=reportFrame(input,r);
   if(!f){this.clearThread();return r;}
   // Preserve exact source turns, even if the surface name is identical.
   const refs=[];const add=(role,v,anchor=null)=>{if(typeof v?.lemma!=='string'||!safeValue(v.lemma))return;refs.push({id:`${turnId}.${refs.length+1}`,role,value:v.lemma,originalValue:v.lemma,turnId,anchor,amendments:[]});};

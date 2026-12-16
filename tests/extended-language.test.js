@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {ExtendedLexicon,extendedDefinition,lexicalPackPin} from '../src/lexicon/extended.js';
+import {extendedDialogue} from '../src/lexicon/conversation.js';
+import {Engine} from '../src/core/engine.js';
+const mock={active:true,lookup:w=>w==='배'?{lemma:w,recognitionIds:['1'],senses:[{sourceTerm:'배01',posCandidates:['명사'],senseId:'1',definition:'테스트 의미',sourcePath:'test'}],ranks:[]}:null};
+test('extended dictionary inactive by default and malformed bytes rejected atomically',async()=>{const x=new ExtendedLexicon();assert.equal(x.active,false);assert.equal(x.lookup('배'),null);await assert.rejects(x.install(new ArrayBuffer(1)),/pack-size/);await assert.rejects(x.install(new ArrayBuffer(lexicalPackPin.bytes)),/pack-hash/);assert.equal(x.active,false);assert.deepEqual(x.prefix('배'),[]);});
+test('definition is explicitly scoped and evidence retained',()=>{const r=extendedDefinition('배 뜻',mock);assert.equal(r.lexicalEvidence.senses[0].senseId,'1');assert.match(r.text,/증명 명제가 아닙니다/);assert.equal(extendedDefinition('배를 먹었어',mock),null);});
+test('compound, question, quote, negative and command not intercepted by preview',()=>{for(const q of ['친구가 배를 먹었어','배를 먹었어?','배를 안 먹었어','배를 먹고 갔어','“배를 먹었어”','기억: 배를 먹었어','배를 먹어'])assert.equal(extendedDialogue(q,mock),null,q);});
+test('new object remains literal, not invented definition',()=>{const r=extendedDialogue('나는 누리봉을 읽었어',mock);assert.ok(r);assert.equal(r.languageConversation.frame.theme,'누리봉');assert.equal(r.languageConversation.frame.actor,'user');assert.equal(r.languageConversation.frame.lexicalStatus,'literal');assert.equal(r.languageConversation.frame.tense,'past');const recall=extendedDialogue('그거 뭐였지?',mock,r.languageConversation.frame);assert.equal(recall.languageConversation.act,'recall');});
+test('legacy engine defaults to inactive pack',()=>{const e=new Engine();assert.equal(e.lexicon.active,false);assert.equal(e.respond('2+3').module,'math');});
+test('real delivered pack integration (set LOGOS_LEXICON_PACK)',{skip:!process.env.LOGOS_LEXICON_PACK},async()=>{const data=readFileSync(process.env.LOGOS_LEXICON_PACK),x=new ExtendedLexicon();await x.install(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));assert.equal(x.stats().recognition,198263);assert.equal(x.stats().senses,30009);assert.equal(x.lookup('배').senses.length,19);const e=new Engine({}, {lexicon:x});const r=e.respond('사전: 배');assert.equal(r.rule,'extended-lexicon.lookup');assert.equal(r.lexicalEvidence.total,19);x.clear();assert.equal(x.lookup('배'),null);});
