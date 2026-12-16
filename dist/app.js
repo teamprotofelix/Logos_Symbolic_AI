@@ -6180,6 +6180,8 @@ const {foundationsRule} = __modules["modules/korean-foundations.js"];
 // Explicit registration is required. Ordering defines rule priority; reviewed in PRs.
 const release='0.4.7';
 const modules=[
+ {id:'extended-lexicon',name:'Local Korean lexical pack (preview)',description:'고정 SHA-256 · 뜻풀이 후보 · 접두어 검색',version:'0.1.0',source:'src/lexicon/extended.js'},
+ {id:'extended-dialogue',name:'Compositional conversation (preview)',description:'단일 절 역할 · 활용 후보 · 세션 보고',version:'0.1.0',source:'src/lexicon/conversation.js'},
  {id:'research',name:'Integrated Intelligence Research Lab',description:'타입 DAG · 다중 모듈 연구 · 근거 원장 · 전체 재실행',version:'1.0.0',source:'src/research/orchestrator.js'},
  {id:'interaction',name:'Interactive intelligence',description:'세션 정책 · 확인 요청 · 협력 목표 · 공개 결과 재검증',version:'1.0.0',source:'src/interaction/session.js'},
  {id:'multilingual',name:'Cross-lingual semantic interface',description:'공통 개념 ID · 제한된 영어 문법 · 기존 증명 및 수량 검증',version:'1.0.2',source:'src/multilingual/semantic-interface.js'},
@@ -6782,11 +6784,11 @@ function contextReferenceText(ref){
 }
 class ConversationContext{
  constructor(id,clock){this.id=id;this.clock=clock;this.clear();}
- clear(){this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
- clearThread(action='topic-change'){this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
+ clear(){this.extendedFrame=null;this.phase='idle';this.reports=[];this.pending=null;this.selected=null;this.goal=null;this.lastAction='reset';}
+ clearThread(action='topic-change'){this.extendedFrame=null;this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
  beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
- prune(){if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
- view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports});}
+ prune(){if(this.extendedFrame&&+this.clock()>=this.extendedFrame.expiresAt)this.extendedFrame=null;if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
+ view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports,...(this.extendedFrame?{extendedFrame:this.extendedFrame}: {})});}
  answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,[contextTrace,...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
  hold(text,action='withheld'){return this.answer(text,action,{unknown:true});}
  candidates(role){return this.reports.slice().reverse().flatMap(r=>r.refs.filter(x=>roleMatches(x,role))).slice(0,12);}
@@ -6806,7 +6808,9 @@ class ConversationContext{
   const p=this.request(role,refs,turnId);return this.answer(clarificationText(p,refs),'clarify',{unknown:true});
  }
  observe(input,r,turnId,metadata={},zone='UTC'){
-  this.prune();const f=reportFrame(input,r);
+  this.prune();
+  if(r.module==='extended-dialogue'&&r.languageConversation?.frame){const frame=r.languageConversation.frame;this.clearThread('extended-report');this.extendedFrame={frame,turnId,expiresAt:+this.clock()+ttl};return r;}
+  const f=reportFrame(input,r);
   if(!f){this.clearThread();return r;}
   // Preserve exact source turns, even if the surface name is identical.
   const refs=[];const add=(role,v,anchor=null)=>{if(typeof v?.lemma!=='string'||!safeValue(v.lemma))return;refs.push({id:`${turnId}.${refs.length+1}`,role,value:v.lemma,originalValue:v.lemma,turnId,anchor,amendments:[]});};
@@ -6868,6 +6872,71 @@ class ConversationContext{
 return {contextClarificationContract, contextReferenceText, ConversationContext};
 })();
 
+// lexicon/extended.js
+__modules["lexicon/extended.js"] = (() => {
+
+// Pinned, local-only language kit. Data is never executable or a proof premise.
+const lexicalPackPin=Object.freeze({bytes:10385519,sha256:'21ee17994bddf34af011fdd232fae4a3e633fadbf79c3710760481c775d0c70b',version:'2026-12-16'});
+const word=/^[가-힣]+(?: [가-힣]+)*$/u;
+const validWord=w=>typeof w==='string'&&w.length<=40&&word.test(w);
+const lower=(rows,key)=>{let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>>1;if(rows[m][0]<key)lo=m+1;else hi=m;}return lo;};
+const find=(rows,key)=>{const i=lower(rows,key);return rows[i]?.[0]===key?rows[i][1]:null;};
+const empty=()=>({recognition:[],definitions:[],ranks:[],paths:[],meta:null});
+const clone=v=>JSON.parse(JSON.stringify(v));
+function validateRows(rows,count,check){if(!Array.isArray(rows)||rows.length!==count)throw Error('pack-count');let previous='';for(const row of rows){if(!Array.isArray(row)||row.length!==2||!validWord(row[0])||row[0]<=previous||!Array.isArray(row[1])||!row[1].length||!row[1].every(check))throw Error('pack-row');previous=row[0];}}
+class ExtendedLexicon{
+ #data=empty(); #epoch=0;
+ get active(){return this.#data.meta!==null;}
+ clear(){this.#epoch++;this.#data=empty();}
+ async install(bytes){const epoch=++this.#epoch;if(!(bytes instanceof ArrayBuffer)||bytes.byteLength!==lexicalPackPin.bytes)throw Error('pack-size');const copy=bytes.slice(0);const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',copy))].map(x=>x.toString(16).padStart(2,'0')).join('');if(hash!==lexicalPackPin.sha256)throw Error('pack-hash');const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(copy));if(d.schema!==1||d.meta?.recognition?.license!=='CC-BY-SA-2.0-KR'||d.meta?.definition?.license!=='CC-BY-SA-2.0-KR'||d.meta?.frequency?.license!=='KOGL-Type-1'||!Array.isArray(d.paths)||d.paths.length!==53)throw Error('pack-schema');const id=x=>typeof x==='string'&&/^\d{1,20}$/u.test(x);const str=x=>typeof x==='string'&&x.length>0&&x.length<=400;const seen=new Set();validateRows(d.recognition,198263,id);validateRows(d.definitions,20956,r=>Array.isArray(r)&&r.length===5&&str(r[0])&&Array.isArray(r[1])&&r[1].length>0&&r[1].every(str)&&id(r[2])&&!seen.has(r[2])&&!!seen.add(r[2])&&str(r[3])&&Number.isInteger(r[4])&&r[4]>=0&&r[4]<d.paths.length);validateRows(d.ranks,5541,r=>Array.isArray(r)&&r.length===4&&str(r[0])&&str(r[1])&&['A','B','C'].includes(r[2])&&(r[3]===null||Number.isSafeInteger(r[3])));if(seen.size!==30009||epoch!==this.#epoch)throw Error('pack-stale-or-count');this.#data=d;return this.stats();}
+ stats(){const d=this.#data;return {active:this.active,recognition:d.recognition.length,definitionHeadwords:d.definitions.length,senses:this.active?30009:0,rankHeadwords:d.ranks.length,sha256:this.active?lexicalPackPin.sha256:null};}
+ lookup(raw){const w=String(raw??'').normalize('NFC').trim();if(!validWord(w)||!this.active)return null;const d=this.#data,ids=find(d.recognition,w),senses=find(d.definitions,w),ranks=find(d.ranks,w);if(!ids&&!senses&&!ranks)return null;return {lemma:w,recognitionIds:ids?.slice()??[],senses:(senses??[]).map(r=>({sourceTerm:r[0],posCandidates:r[1].slice(),senseId:r[2],definition:r[3],sourcePath:d.paths[r[4]]})),ranks:clone(ranks??[])};}
+ prefix(raw,limit=20){const q=String(raw??'').normalize('NFC').trim();if(!validWord(q)||!this.active)return [];limit=Math.min(30,Math.max(0,Number.isFinite(limit)?Math.floor(limit):0));const out=new Set();for(const rows of [this.#data.definitions,this.#data.recognition,this.#data.ranks]){let i=lower(rows,q),n=0;while(i<rows.length&&rows[i][0].startsWith(q)&&n++<limit)out.add(rows[i++][0]);}return [...out].sort((a,b)=>Number(b===q)-Number(a===q)||(a<b?-1:a>b?1:0)).slice(0,limit);}
+}
+function extendedDefinition(input,lexicon){if(!lexicon?.active)return null;const s=String(input??'').normalize('NFC').trim().replace(/[?？.!！。]+$/u,'').trim();const m=s.match(/^사전\s*[:：]\s*([가-힣]+(?: [가-힣]+)*)(?:\s*\|\s*([1-9]\d?))?$/u)||s.match(/^([가-힣]+(?: [가-힣]+)*?)\s*(?:의\s*뜻|의\s*의미|뜻)(?:\s*(?:이\s*)?(?:뭐야|뭐예요|알려줘|인가요))?$/u);if(!m||!validWord(m[1]))return null;const row=lexicon.lookup(m[1]);if(!row)return null;const page=Number(m[2]??1),offset=(page-1)*8;if(page>Math.max(1,Math.ceil(row.senses.length/8)))return null;const senses=row.senses.slice(offset,offset+8),lines=senses.map((x,i)=>(offset+i+1)+'. '+x.definition+' ['+x.sourceTerm+' · 품사 후보 '+x.posCandidates.join('/')+' · 표준국어대사전 의미 ID '+x.senseId+']');const text='‘'+row.lemma+'’ · 등록된 의미 후보 '+row.senses.length+'개\n'+(lines.length?lines.join('\n'):'등록 표기 또는 학습 순위는 있으나 이 팩에는 뜻풀이가 없습니다.')+(row.senses.length>8?'\n다음 범위는 사전: '+row.lemma+' | 페이지 번호 (1~'+Math.ceil(row.senses.length/8)+')로 조회하세요.':'')+'\n출처: 국립국어원 표준국어대사전 (CC BY-SA 2.0 KR). 뜻풀이는 증명 명제가 아닙니다.';return {text,rule:'extended-lexicon.lookup',module:'extended-lexicon',confidence:senses.length?'rule':'unknown',unknown:!senses.length,trace:['표기: '+row.lemma,'팩 SHA-256: '+lexicalPackPin.sha256,'의미 ID: '+(senses.map(x=>x.senseId).join(', ')||'없음')],lexicalEvidence:{lemma:row.lemma,page,total:row.senses.length,senses,recognitionIds:row.recognitionIds.slice(0,40),rankRows:row.ranks}};}
+return {lexicalPackPin, ExtendedLexicon, extendedDefinition};
+})();
+
+// lexicon/conversation.js
+__modules["lexicon/conversation.js"] = (() => {
+const {analyzeMorphology, morphologyToken, particleOK} = __modules["modules/korean-morphology.js"];
+// Conservative compositional fallback. No evaluation phrases or proof premises.
+const families=new Map([
+ ['먹다','event'],['마시다','event'],['만나다','event'],['사다','event'],['기다리다','event'],
+ ['읽다','activity'],['쓰다','activity'],['만들다','creation'],['보다','perception'],['듣다','perception'],
+ ['배우다','learning'],['공부하다','learning'],['연습하다','learning'],['시작하다','phase'],['끝내다','phase'],
+ ['준비하다','plan'],['계획하다','plan'],['좋아하다','preference'],['싫어하다','preference']
+]);
+const subject=/^(?:나는|난|저는|전|내가|제가)$/u;
+const time=/^(?:오늘|어제|아까|방금|지난주|아침|점심|저녁|주말)(?:에|에는|부터)?$/u;
+const noun=/^[가-힣]{1,40}$/u;
+const questionWords=/^(?:왜|뭐|무엇|어디|어떤|무슨|언제|어떻게|누가|얼마나|혹시|안|못)$/u;
+function response(text,act,frame,trace){return {text,module:'extended-dialogue',rule:'extended-dialogue.'+act,confidence:'rule',trace,languageConversation:{act,frame}};}
+function extendedDialogue(input,lexicon,prior=null){
+ if(!lexicon?.active)return null;
+ const source=String(input??'').normalize('NFC').trim(),s=source.replace(/[.。]$/u,'').trim();
+ if(prior&&/^(?:그거|그것|아까 말한 대상)(?:는|은)?\s*(?:뭐였지|무엇이었지|뭐였어)[?？]?$/u.test(source))
+  return response('앞서 말씀하신 대상은 ‘'+prior.theme+'’입니다. 이 대화의 진술만 참조했습니다.','recall',prior,['직전 대화 프레임의 대상 참조','사용자 보고 · 외부 사실 아님']);
+ if(!/^[가-힣 ]{3,180}$/u.test(s)||/[?？]/u.test(source))return null;
+ const parts=s.split(/ +/u);if(parts.length<2||parts.length>6||parts.some(x=>questionWords.test(x)))return null;
+ const verb=parts.at(-1),surface=verb.endsWith('었거든요')||verb.endsWith('았거든요')?verb.slice(0,-3)+'어요':verb;
+ const candidates=morphologyToken(surface).candidates.filter(x=>x.kind==='predicate'&&!x.features.mood&&!x.features.connection&&!x.features.modal&&!x.features.honorific&&families.has(x.lemma)&&(x.features.tense==='past'||families.get(x.lemma)==='preference'));
+ const distinct=[...new Map(candidates.map(x=>[x.lemma+'|'+(x.features.tense??'present'),x])).values()];if(distinct.length!==1)return null;
+ const p=distinct[0],themeToken=parts.at(-2),particle=themeToken.slice(-1),theme=themeToken.slice(0,-1);
+ if(!['을','를'].includes(particle)||!noun.test(theme)||!particleOK(theme,particle)||['그것','그거','이것','저것','무엇','뭐'].includes(theme))return null;
+ const prefix=parts.slice(0,-2),explicit=prefix.length&&subject.test(prefix[0]);
+ if(explicit)prefix.shift();
+ if(prefix.length>2||prefix.some(x=>!time.test(x)))return null;
+ const analysis=analyzeMorphology(s);if(analysis.truncated||analysis.groups.length)return null;
+ const family=families.get(p.lemma),row=lexicon.lookup(theme),known=row?.senses?.length?'definition-candidate':row?'registered-form':'literal';
+ const frame={source,actor:explicit?'user':'unspecified-speaker',theme,predicate:p.lemma,tense:p.features.tense??'present',polarity:'positive',modality:'asserted',epistemicStatus:'utterance-report',time:prefix.join(' ')||null,lexicalStatus:known};
+ const lead='‘'+theme+'’에 대한 '+(family==='preference'?'취향':frame.tense==='past'?'과거 행동':'행동')+' 이야기로 이해했어요.';
+ const question=known==='literal'?' ‘'+theme+'’은 어떤 대상인가요?':family==='preference'?' 어떤 점이 그렇게 느껴지세요?':family==='learning'?' 어떤 부분이 가장 기억에 남았나요?':family==='creation'?' 어떤 목적으로 만드셨나요?':' 어떤 경험이었나요?';
+ return response(lead+question,'report',frame,['형태소 활용 후보: '+p.lemma,'목적격 조사: '+particle,'어휘 근거: '+known,'주체: '+frame.actor,'시제: '+frame.tense,'사용자 발화만 반영 · 사전 의미 확정/공개 지식 승격 없음']);
+}
+return {extendedDialogue};
+})();
+
 // meta/audit.js
 __modules["meta/audit.js"] = (() => {
 const {unknownResponse} = __modules["core/text.js"];
@@ -6890,6 +6959,8 @@ const {makePlanFingerprint, outputType} = __modules["reasoning/plan-schema.js"];
 const {canonicalReasoning} = __modules["reasoning/schema.js"];
 const {dialogueRule} = __modules["modules/dialogue.js"];
 const {contextReferenceText, contextClarificationContract} = __modules["context/dialogue.js"];
+const {extendedDefinition} = __modules["lexicon/extended.js"];
+const {extendedDialogue} = __modules["lexicon/conversation.js"];
 const isUnknown=r=>r?.unknown===true||r?.confidence==='unknown';
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const canonicalSame=(a,b)=>canonicalReasoning(a)===canonicalReasoning(b);
@@ -6903,7 +6974,7 @@ function sameQuery(a,b){return !!a&&!!b&&canonicalSame(a,b);}
 // At most one candidate reconstruction per branch and one additional proof/DAG
 // replay. Existing bounded verifier budgets apply; no recursive engine calls.
 // Never treat a confidence string or a self-reported verification flag as proof.
-function auditResponse(raw,candidate,{episodes=null,previous=null,priorTopic=null,definitionAlternative=null,catalog=null,metadata={}}={}){
+function auditResponse(raw,candidate,{episodes=null,previous=null,priorTopic=null,definitionAlternative=null,catalog=null,metadata={},lexicon=null}={}){
  const checks=[],ids=new Set();let status=isUnknown(candidate)?'unknown':'partial',scope='dialogue-rule',action='preserve',replays=0;
  const check=(code,outcome='pass',diagnosis=null)=>{checks.push({code,outcome,diagnosis});if(outcome==='fail')action='withhold';};
  const fail=(code,diagnosis)=>check(code,'fail',diagnosis);
@@ -6929,6 +7000,8 @@ function auditResponse(raw,candidate,{episodes=null,previous=null,priorTopic=nul
   const liveClarification=contextClarificationContract(input,episodes?.state.conversation.view());
   if(liveClarification)match('context-clarification-route',r.rule===liveClarification.rule&&r.module===liveClarification.module,'scope-mismatch');
   if(['context','memory','episodes'].includes(r.module)&&(r.reasoning||r.packEvidence||r.queryPlan||r.generation)){fail('personal-provenance','scope-mismatch');}
+  else if(r.module==='extended-lexicon'){scope='dictionary-candidate';const expected=extendedDefinition(input,lexicon);match('dictionary-replay',stableResponse(r,expected)&&same(r.lexicalEvidence,expected?.lexicalEvidence),'source-invalid');status=isUnknown(r)?'unknown':'partial';limited('dictionary-not-proof','analysis-boundary');}
+  else if(r.module==='extended-dialogue'){scope='user-report';const prior=r.languageConversation?.act==='recall'?previous?.languageConversation?.frame??null:null;const expected=extendedDialogue(input,lexicon,prior);match('extended-dialogue-replay',stableResponse(r,expected)&&same(r.languageConversation,expected?.languageConversation),'claim-mismatch');status='partial';limited('utterance-not-fact','context-boundary');}
   else if(r.module==='composition'){
    scope='typed-plan';const p=r.queryPlan;
    if(!p){const expected=r.rule==='dialogue.explain'||r.rule==='composition.stale'||r.rule==='composition.replay-withheld'?null:episodes?compositionalRule(input,episodes,metadata):null;
@@ -7182,13 +7255,15 @@ const {EpisodicMemory, isEpisodeCommand} = __modules["modules/episodic-memory.js
 const {isPackCommand, knowledgePackRule, packDefinition, packRelated} = __modules["modules/knowledge-packs.js"];
 const {compositionalRule, compositionalFollowup, isCompositeFollowup} = __modules["modules/compositional-reasoning.js"];
 const {analyzeLanguage, languageResponse, languageWithholding, contextMeaning} = __modules["multilingual/semantic-interface.js"];
+const {ExtendedLexicon, extendedDefinition} = __modules["lexicon/extended.js"];
+const {extendedDialogue} = __modules["lexicon/conversation.js"];
 const defSuffix=/(?:이란무엇인가요|이란무엇인가|란무엇인가|은무엇인가|는무엇인가|이뭐야|가뭐야|은뭐야|는뭐야|이란|란|이란무엇|뜻이뭐야|뜻|의미|설명해줘|설명해|알려줘|알려주세요|무엇인가요|무엇인가|뭐야|이뭐지|뭐지|에대해설명해줘|에대해알려줘|에대해|정의|이란뭐야|란뭐야)$/;
 function matchKnowledge(input){const q=compact(input);const stripped=q.replace(defSuffix,'');const candidates=[];for(const e of entries){for(const alias of e.aliases){const a=compact(alias);if(q===a||stripped===a){candidates.push({e,score:q===a?100:95,alias});}}}candidates.sort((a,b)=>b.score-a.score||b.alias.length-a.alias.length||a.e.id.localeCompare(b.e.id));return candidates[0]||null;}
 function knowledgeResult(e,rule,trace){return result(`${e.title}\n\n${e.answer}`,rule,trace,{module:'knowledge',confidence:'curated',topic:e.id,related:e.related.map(id=>entries.find(x=>x.id===id)?.title).filter(Boolean)});}
 class Engine{
- constructor(memory={},options={}){this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;this.learning=new LearningSession({clock:options.clock});this.interaction=new InteractionSession(this.episodes.state,{run:(q,m)=>this.respondWithoutInteraction(q,m),replay:(q,m)=>new Engine({}, {clock:this.episodes.clock,timeZone:this.episodes.zone}).respondWithoutInteraction(q,m),invalidate:()=>this.episodes.invalidate(),clearPrior:()=>{this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.crossLingual=null;},audit:(q,r,m)=>applyAudit(r,auditResponse(q,r,{episodes:this.episodes,metadata:m}))});}
+ constructor(memory={},options={}){this.lexicon=options.lexicon??new ExtendedLexicon();this.ctx={memory:Object.assign(Object.create(null),memory),topic:null,lastResult:null};this.episodes=new EpisodicMemory(options);this.ctx.dialogueState=this.episodes.state;this.learning=new LearningSession({clock:options.clock});this.interaction=new InteractionSession(this.episodes.state,{run:(q,m)=>this.respondWithoutInteraction(q,m),replay:(q,m)=>new Engine({}, {clock:this.episodes.clock,timeZone:this.episodes.zone,lexicon:this.lexicon}).respondWithoutInteraction(q,m),invalidate:()=>this.episodes.invalidate(),clearPrior:()=>{this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.crossLingual=null;},audit:(q,r,m)=>applyAudit(r,auditResponse(q,r,{episodes:this.episodes,metadata:m,lexicon:this.lexicon}))});}
  contextView(){if(this.ctx.dialogueState.prune()){this.ctx.topic=null;this.ctx.lastResult=null;}return this.ctx.dialogueState.conversation.view();}
- audit(raw,r,previous,priorTopic,metadata){metadata.mark?.('audit-start');const report=auditResponse(raw,r,{episodes:this.episodes,previous,priorTopic,definitionAlternative:compact(raw).replace(defSuffix,''),metadata});const out=applyAudit(r,report);metadata.mark?.('audit-end');if(report.action==='withhold'){this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.dialogueState.conversation.clearThread('meta-withheld');}else if(this.ctx.lastResult===r)this.ctx.lastResult=out;let hint=null;try{hint=this.learning.observe(String(raw??''),out,{module:r.module,privatePlan:!!r.queryPlan?.plan?.context?.memory,privateContext:!!r.contextEvidence||r.semantics?.epistemicStatus==='user_report'});}catch{/* Optional learning diagnostics cannot block chat. */}return hint?{...out,learningHint:hint}:out;}
+ audit(raw,r,previous,priorTopic,metadata){metadata.mark?.('audit-start');const report=auditResponse(raw,r,{episodes:this.episodes,previous,priorTopic,definitionAlternative:compact(raw).replace(defSuffix,''),metadata,lexicon:this.lexicon});const out=applyAudit(r,report);metadata.mark?.('audit-end');if(report.action==='withhold'){this.ctx.lastResult=null;this.ctx.topic=null;this.ctx.dialogueState.conversation.clearThread('meta-withheld');}else if(this.ctx.lastResult===r)this.ctx.lastResult=out;let hint=null;try{hint=this.learning.observe(String(raw??''),out,{module:r.module,privatePlan:!!r.queryPlan?.plan?.context?.memory,privateContext:!!r.contextEvidence||r.semantics?.epistemicStatus==='user_report'});}catch{/* Optional learning diagnostics cannot block chat. */}return hint?{...out,learningHint:hint}:out;}
  async respondAsync(raw,metadata={}){const input=String(raw??'').trim(),m=input.match(/^기억\s*승인\s*[:：]\s*([a-zA-Z0-9_-]{1,100})$/u);if(!m)return this.respond(raw,metadata);this.interaction.revoke();this.ctx.crossLingual=null;const previous=this.ctx.lastResult,priorTopic=this.ctx.topic;this.ctx.dialogueState.conversation.clearThread('memory-command');const r=await this.episodes.approve(m[1]);this.ctx.lastResult=r;return this.audit(raw,r,previous,priorTopic,metadata);}
  respond(raw,metadata={}){return this.interaction.dispatch(raw,metadata);}
  respondWithoutInteraction(raw,metadata={}){
@@ -7246,12 +7321,13 @@ class Engine{
   metadata.mark?.('logic-start');r=logicRule(input);metadata.mark?.('logic-end');
  }
  if(/^학습\s*제안\s*[:：]/.test(input)){const question=input.replace(/^학습\s*제안\s*[:：]\s*/,'').trim();if(question)r=result('학습 제안을 작성할 수 있습니다. 제안을 저장해 GitHub 이슈 또는 PR 검토에 활용하세요. 이 요청만으로 코드나 공개 지식은 변경되지 않습니다.','learning.proposal',['학습 후보 생성 · 자동 실행 없음'],{module:'core',confidence:'rule',unknown:true,proposal:question});}
+ if(target===null&&!r&&!legacyMemoryCommand&&/^사전\s*[:：]/u.test(input))r=extendedDefinition(input,this.lexicon);
  if(target===null&&!r)for(const mod of modules){if(!mod.run)continue;try{r=mod.run(input,this.ctx);if(r)break;}catch{r=result('모듈 처리 중 오류가 발생했습니다. 현재 질문의 응답을 확정하지 않습니다.','core.module-error',[mod.id],{module:mod.id,confidence:'unknown'});break;}}
  if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic){const e=entries.find(x=>x.id===this.ctx.topic);if(e){const related=e.related.map(id=>entries.find(x=>x.id===id)).filter(Boolean);r=result(related.length?related.map(x=>`${x.title}: ${x.answer}`).join('\n\n'):'등록된 관련 개념이 아직 없습니다.','knowledge.related',[`이전 주제: ${e.id}`,...related.map(x=>`관계: ${e.id} → ${x.id}`)],{module:'knowledge',confidence:'curated',topic:e.id,related:related.map(x=>x.title)});}}
  if(target===null&&!r&&/^(관련\s*(지식|개념|주제)|더\s*알려\s*줘|좀\s*더\s*알려\s*줘)[?？]?$/.test(input)&&this.ctx.topic)r=packRelated(this.ctx.topic);
  if(target===null&&!r){const m=matchKnowledge(input);if(m)r=knowledgeResult(m.e,'knowledge.lookup',[`별칭 일치: ${m.alias}`,`지식 ID: ${m.e.id}`,`분야: ${m.e.category}`]);}
  if(target===null&&!r){const q=compact(input);metadata.mark?.('catalog-start');r=packDefinition(input.replace(/[?？.!！。]+$/u,'').trim(),q.replace(defSuffix,''));metadata.mark?.('catalog-end');}
- if(target===null&&!r)r=vocabularyRule(input);
+ if(target===null&&!r)r=extendedDefinition(input,this.lexicon)||vocabularyRule(input);
  const analysisInput=target??morphologyTarget(input)??nlgTarget(input)??input;
  const morphology=r?.morphology||analyzeMorphology(analysisInput);
  let semantics=null;
@@ -7267,6 +7343,7 @@ class Engine{
  if(!r&&semantics){
   metadata.mark?.('nlg-start');r=nlgDialogue(input,semantics,this.ctx);metadata.mark?.('nlg-end');
  }
+ if(!r&&target===null)r=extendedDialogue(input,this.lexicon,this.ctx.dialogueState.conversation.extendedFrame?.frame??null);
  if(!r)r=unknownResponse(input);
  r.morphology=morphology;
  r.semantics=semantics;
@@ -9553,6 +9630,7 @@ return {initResearchLab};
 // app.js
 __modules["app.js"] = (() => {
 const {Engine} = __modules["core/engine.js"];
+const {ExtendedLexicon, lexicalPackPin} = __modules["lexicon/extended.js"];
 const {entries, modules, relations, release} = __modules["modules/registry.js"];
 const {vocabularyCount, vocabularySearch, vocabularyDefinitionCount} = __modules["modules/korean-vocabulary.js"];
 const {morphologyLines, morphologyStats} = __modules["modules/korean-morphology.js"];
@@ -9588,7 +9666,8 @@ initTheme($('themeMode'),document.documentElement,read,save,window.matchMedia('(
 let legacyStamp=null,legacyValid=true,safe=Object.create(null);
 try{legacyStamp=localStorage.getItem(prefix+'memory');const raw=legacyStamp===null?{}:JSON.parse(legacyStamp);if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>50)throw Error('invalid-memory');for(const [k,v] of Object.entries(raw)){if(!k||k.length>40||typeof v!=='string'||v.length>300||['__proto__','constructor','prototype'].includes(k))throw Error('invalid-memory');safe[k]=v;}}catch{legacyValid=false;storageOK=false;}
 async function saveLegacy(value){try{if(!legacyValid)throw Error('legacy-storage-invalid');const write=()=>{if(localStorage.getItem(prefix+'memory')!==legacyStamp)throw Error('legacy-stale');const raw=JSON.stringify(value);localStorage.setItem(prefix+'memory',raw);legacyStamp=raw;};if(navigator.locks?.request)await navigator.locks.request(prefix+'memory',write);else write();return true;}catch{storageOK=false;return false;}}
-let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore}),chat=[],generation=0,chatTimer,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length+currentKnowledgeCatalog().list.length;$('relationCount').textContent=relations.length+currentKnowledgeCatalog().snapshot.propositions.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
+const languagePack=new ExtendedLexicon();
+let rp=read('proposals',[]),proposals=Array.isArray(rp)?rp.filter(p=>p&&typeof p.question==='string'&&p.question.length<=1200&&typeof p.id==='string').slice(0,100):[],engine=new Engine(safe,{store:episodeStore,lexicon:languagePack}),chat=[],generation=0,chatTimer,toastTimer,stateTimer;const welcome=$('welcome'),robot=(()=>{try{return initRobot($('robot'),$('fallback'));}catch{$('fallback').hidden=false;return {setState(){},reset(){},toggle(){return false;},motion:false};}})();$('motion').setAttribute('aria-pressed',String(!!robot.motion));$('motion').textContent=robot.motion?'Ⅱ':'▶';$('conceptCount').textContent=entries.length+currentKnowledgeCatalog().list.length;$('relationCount').textContent=relations.length+currentKnowledgeCatalog().snapshot.propositions.length;$('moduleCount').textContent=modules.length;$('vocabCount').textContent=vocabularyCount.toLocaleString('ko-KR');$('vocabSummary').textContent=`${vocabularyCount.toLocaleString('ko-KR')}개 표제어 · 뜻풀이 ${vocabularyDefinitionCount}개 · 최대 30개 표시`;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}function updateMemory(){$('memoryStatus').textContent=`${Object.keys(engine.ctx.memory).length}개 기억 · ${storageOK?'이 브라우저 전용':'저장소 사용 불가 · 세션 전용'}`;}function setState(s,t){clearTimeout(stateTimer);robot.setState(s);$('robotState').textContent=t;}
 function showTab(n){for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual','interaction','research']){$(x).hidden=x!==n;$('tab-'+x).setAttribute('aria-selected',String(x===n));}}for(const x of ['trace','modules','growth','memory','reasoning','plan','knowledgePack','context','meta','learning','governance','hypothesis','experiment','performance','multilingual','interaction','research'])$('tab-'+x).addEventListener('click',()=>{showTab(x);if(x==='memory')memoryUi?.render();if(x==='knowledgePack')knowledgeUi?.refresh();if(x==='context')contextUi?.render();if(x==='learning')learningUi?.render();if(x==='experiment')experimentUi?.refresh();if(x==='interaction')interactionUi?.render();if(x==='research')researchUi?.render();});
 function renderSemantics(frame) {
@@ -9614,7 +9693,10 @@ $('copySemantics').addEventListener('click',async()=>{
 });
 function trace(r){interactionUi?.render();multilingualUi?.render(r?.language??null);contextUi?.render();const stalePlan=queryPlanUi?.render(r)===false;metaUi?.render(r?.metaAudit,stalePlan);if(stalePlan)r={...r,queryPlan:null,confidence:'unknown',rule:'composition.stale',trace:['기록 또는 범위가 변경되었습니다. 이전 근거를 다시 조회하세요.']};reasoningUi?.render(r?.reasoning);knowledgeUi?.renderTrace(r);nlgUi?.render(r?.generation);renderSemantics(r?.semantics);const area=$('morphList');area.replaceChildren();const lines=r?.morphology?morphologyLines(r.morphology):[];for(const line of lines)area.append(el('li','',line));if(!lines.length)area.append(el('li','','분석 후보 없음')); const labels={derived:'DERIVED',curated:'CURATED',rule:'RULE MATCH',unknown:'UNKNOWN'};$('traceStatus').textContent=r?labels[r.confidence]||'RESULT':'READY';$('ruleId').textContent=r?.rule||'—';$('sourceId').textContent=r?(modules.find(m=>m.id===r.module)?.source||'src/core/engine.js'):'—';$('traceList').replaceChildren();for(const s of r?(r.trace.length?r.trace:['등록된 대화 규칙']):['입력을 기다리는 중'])$('traceList').append(el('li','',s));}
 function renderKnowledge(q=''){const root=$('knowledgeList');root.replaceChildren();for(const e of entries.filter(e=>[e.title,...e.aliases,e.category].some(v=>v.toLowerCase().includes(q.toLowerCase())))){const b=el('button','',e.title);b.addEventListener('click',()=>submit(e.aliases[0]));root.append(b);}if(!root.children.length)root.append(el('p','micro','검색 결과 없음'));}for(const m of modules){const e=el('div','module-card');e.append(el('strong','',m.name),el('small','',`${m.description} · v${m.version}`),el('code','',m.source));$('moduleList').append(e);}renderKnowledge();$('searchKnowledge').addEventListener('input',e=>renderKnowledge(e.target.value));
-function renderVocabulary(q=''){const root=$('vocabList');root.replaceChildren();if(!q.trim()){root.append(el('p','micro','단어를 입력하여 검색하세요.'));return;}const rows=vocabularySearch(q,30);for(const e of rows){const b=el('button','',`${e.word} · ${e.pos} · ${e.level}`);b.addEventListener('click',()=>submit('단어: '+e.word));root.append(b);}if(!rows.length)root.append(el('p','micro','일치하는 표제어 없음'));}renderVocabulary();$('searchVocab').addEventListener('input',e=>renderVocabulary(e.target.value));
+function renderVocabulary(q=''){const root=$('vocabList');root.replaceChildren();if(!q.trim()){root.append(el('p','micro','단어를 입력하여 검색하세요.'));return;}const rows=vocabularySearch(q,30);for(const e of rows){const b=el('button','',`${e.word} · ${e.pos} · ${e.level}`);b.addEventListener('click',()=>submit('단어: '+e.word));root.append(b);}const more=languagePack.prefix(q,20);for(const w of more){const b=el('button','','확장 · '+w);b.addEventListener('click',()=>submit('사전: '+w));root.append(b);}if(!rows.length&&!more.length)root.append(el('p','micro','일치하는 표제어 없음'));}renderVocabulary();let lexicalTimer; $('searchVocab').addEventListener('input',e=>{clearTimeout(lexicalTimer);const q=e.target.value;if(!languagePack.active)renderVocabulary(q);else lexicalTimer=setTimeout(()=>renderVocabulary(q),100);});
+let loadTicket=0;function packStatus(message){const s=languagePack.stats();$('lexicalStatus').textContent=message+' · 인식 표기 '+s.recognition.toLocaleString('ko-KR')+' · 뜻 연결 '+s.definitionHeadwords.toLocaleString('ko-KR')+' · 의미 '+s.senses.toLocaleString('ko-KR')+' · 학습 순위 '+s.rankHeadwords.toLocaleString('ko-KR')+(s.sha256?' · SHA-256 '+s.sha256:'');renderVocabulary($('searchVocab').value);}
+$('lexicalFile').addEventListener('change',async e=>{const file=e.target.files?.[0],ticket=++loadTicket;if(!file)return;try{if(file.size!==lexicalPackPin.bytes)throw Error('size');const bytes=await file.arrayBuffer();if(ticket!==loadTicket)return;await languagePack.install(bytes);if(ticket!==loadTicket)return;engine.ctx.dialogueState.conversation.clearThread('lexicon-change');packStatus('검증된 로컬 확장팩 활성');}catch{if(ticket===loadTicket)packStatus('팩 설치 실패 · 기존 활성팩 유지');}finally{if(ticket===loadTicket)e.target.value='';}});
+$('lexicalRemove').addEventListener('click',()=>{loadTicket++;languagePack.clear();engine.ctx.dialogueState.conversation.clearThread('lexicon-remove');$('lexicalFile').value='';packStatus('확장팩 비활성');});
 function updateProposals(){const root=$('proposalList');root.replaceChildren();$('proposalCount').textContent=proposals.length;if(!proposals.length)root.append(el('p','micro','아직 저장된 제안이 없습니다.'));for(const p of [...proposals].reverse()){const e=el('div','proposal');e.append(el('div','',p.question));const b=el('button','','삭제');b.addEventListener('click',()=>{proposals=proposals.filter(x=>x.id!==p.id);const ok=save('proposals',proposals);updateProposals();if(!ok)toast('저장소 오류 · 세션에서만 삭제');});e.append(b);root.append(e);}}
 const chatForm = $('chatForm');
 const question = $('question');
@@ -9789,7 +9871,7 @@ $('newChat').addEventListener('click', () => {
  generation++;
  clearTimeout(chatTimer);
  engine.episodes.reset();
- engine = new Engine(engine.ctx.memory, {store:episodeStore});
+ engine = new Engine(engine.ctx.memory, {store:episodeStore,lexicon:languagePack});
  learningUi?.reset();
  governanceUi?.reset();
  hypothesisUi?.reset();
@@ -9819,7 +9901,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 multilingualUi=initMultilingualLab($('multilingual'));
 interactionUi=initInteractionPanel($('interaction'),()=>engine.interaction.view());interactionUi.render();
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":451};
+const buildMetrics={"testCount":457};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));

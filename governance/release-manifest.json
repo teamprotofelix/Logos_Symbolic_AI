@@ -206,8 +206,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 890106,
-      "sha256": "2c3dd68927bfd3998209f1af4b7d46f8a416563cdc0e3d9c7fdf8e68188ee890"
+      "bytes": 903719,
+      "sha256": "3857ba2201afb0476569518ba5a0533b8529342fabcb7c9cb84f565e125a324d"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -263,6 +263,11 @@
       "path": "docs/KOREAN_CONVERSATION.md",
       "bytes": 3115,
       "sha256": "42812f4f6a0c115e7cb4444c6d3d276549de9a0a12873aada95210cfd0804dfe"
+    },
+    {
+      "path": "docs/KOREAN_LANGUAGE_CONVERSATION.md",
+      "bytes": 2852,
+      "sha256": "590f3c347b15701d4221538cea3dd1bffcfb397143df49c2351f3c39e4a86fe6"
     },
     {
       "path": "docs/KOREAN_MORPHOLOGY.md",
@@ -430,6 +435,11 @@
       "sha256": "375e73d12eac0b7bbe64b2255a9fd3fd8381b26f4a8f465f96afb615db1ca219"
     },
     {
+      "path": "docs/TEST_REPORT_KOREAN_LANGUAGE.md",
+      "bytes": 829,
+      "sha256": "26d4fba8e1d6425a3b3c7d1a802ab3afe9c562a4dd2df3abff23cd964b0e367e"
+    },
+    {
       "path": "docs/VERIFICATION.md",
       "bytes": 1382,
       "sha256": "a59a76b846040fac2ccea35e3bc2dd8800d6a7965dcf0ecc750fbd548cde35b8"
@@ -446,13 +456,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 966128,
-      "sha256": "425e08b966ab7a5fea57c603b36254342100fb58e8c9a63a43fa7a6c067ddf6d"
+      "bytes": 980338,
+      "sha256": "57b7f937556bf31eccba944f8e404357d30c95c940ca09ff2984835b504df264"
     },
     {
       "path": "index.template.html",
-      "bytes": 50149,
-      "sha256": "b5cdf3b66d22e2b960fb793138470d03b9ed19b828e79b9b9bda5be348e2e92e"
+      "bytes": 50746,
+      "sha256": "f0530eca19119da6f72a0ee4ef53b2051e9989185fdf7766039279aa12649971"
     },
     {
       "path": "package.json",
@@ -555,6 +565,11 @@
       "sha256": "821ef98352cd2888a1260d162e871e28139045aad93d0ab5cffccf9ac90f1b8f"
     },
     {
+      "path": "scripts/compact-language-kit.py",
+      "bytes": 1947,
+      "sha256": "0f555b065655a71610a6acbbb3cf0fd3213c00b815c9be666b6553811e0d15d7"
+    },
+    {
       "path": "scripts/compositional-oracle.mjs",
       "bytes": 6408,
       "sha256": "3d85c1272b5df834d15718d553b2de413f5eea6264ae0b131c788dc497f776a3"
@@ -571,18 +586,18 @@
     },
     {
       "path": "src/app.js",
-      "bytes": 23515,
-      "sha256": "7f2079856c238f7145bb796865e507c8d61dd278a07b543b2c6c8b4309d33bac"
+      "bytes": 25201,
+      "sha256": "87d2c93660680a7fafee5dd19770cfecdaea657ab047ee2082138faccbb10a9f"
     },
     {
       "path": "src/context/dialogue.js",
-      "bytes": 15395,
-      "sha256": "4eca7e67924dcd42aac31dfcbb2ef5b6250642eccd7bcc34312a3a2d93fe0671"
+      "bytes": 15818,
+      "sha256": "675e6b875f058be09d8d77a1544c980665a39f1f1f5c408a0f92dbf431e1c8e4"
     },
     {
       "path": "src/core/engine.js",
-      "bytes": 11784,
-      "sha256": "58c7a1cfb0b5c92b5bfec3db00fca1ab681a621e0108bf2452d685c1f79b6263"
+      "bytes": 12319,
+      "sha256": "13109855058f792676b67df7b2af46888cb062be74989012ad2bb6610c96b79c"
     },
     {
       "path": "src/core/text.js",
@@ -705,6 +720,16 @@
       "sha256": "ab4b5ce0b21a26efa143bea7b66e497e6331aef1defca9ed867e682d7f11d922"
     },
     {
+      "path": "src/lexicon/conversation.js",
+      "bytes": 4089,
+      "sha256": "25f1be62c379e564a26a609a82e72a9701af74b55ab28db7cb9f8477eadf0063"
+    },
+    {
+      "path": "src/lexicon/extended.js",
+      "bytes": 5366,
+      "sha256": "e28195ec8660ebdf910cd29b53a4a66a444135ff8755d28a8b422f946ae7463d"
+    },
+    {
       "path": "src/memory/adapter.js",
       "bytes": 770,
       "sha256": "9f8e73aced254d7546aa66a3705e41a857fc1f9adde21cb3c8984048ba12a989"
@@ -736,8 +761,8 @@
     },
     {
       "path": "src/meta/audit.js",
-      "bytes": 18924,
-      "sha256": "81778735cd4a08f80756361b54efbdb46fb3a2e2228e1cee8f316a2d1ef59863"
+      "bytes": 19814,
+      "sha256": "23a3dc05332277872792459a7747b4760bd8ee6247ae1b67bc255997ea957ca6"
     },
     {
       "path": "src/meta/diagnosis.js",
@@ -836,8 +861,8 @@
     },
     {
       "path": "src/modules/registry.js",
-      "bytes": 5280,
-      "sha256": "f069b7cb34a2bfd86488b9778633e017720e155f54939f4d1e8689cebff83e69"
+      "bytes": 5657,
+      "sha256": "fdd242a7e635528b9b45c0c58959ab2f64b7b3e6e7c4b783a1b22fd00a433fce"
     },
     {
       "path": "src/modules/smalltalk.js",
@@ -1125,6 +1150,11 @@
       "sha256": "ada00cd3bc7c97e1ebac0cf2bb93090ed100dc50263ba16b00d72d490d535da9"
     },
     {
+      "path": "tests/extended-language.test.js",
+      "bytes": 2821,
+      "sha256": "2d1b4fd900e638e87b99d2737b950ce6f465ef16cf362675a9ac347cf0a22917"
+    },
+    {
       "path": "tests/foundations.test.js",
       "bytes": 3049,
       "sha256": "43c7ada5a773982c4cb8e88132e3d97dd61f778eefb0e20680ed918d62272a46"
@@ -1255,5 +1285,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "1cbe9238e041821a8c1d2899e814816960af05f152c4c27a07da21e1858c9978"
+  "manifestSha256": "6177f83fb6c1cb170623ea55ec3570706daaa8c762fdd747da67c75d9f950ae5"
 }
