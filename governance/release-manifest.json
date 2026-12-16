@@ -211,8 +211,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 1637614,
-      "sha256": "a2b468536c8cca3ad1795a72b8fe9a6b736ccd6c561ac24e516ceea3375e7db8"
+      "bytes": 1637794,
+      "sha256": "c4a89f8bbb47225145682e0a513e46f74bec9524689c44507f15bf4e371cc26f"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -466,8 +466,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 1714453,
-      "sha256": "b7faef3d49d7272ba378167b30e62e97db1f70f22c44e89706a00b78ee8cb016"
+      "bytes": 1714633,
+      "sha256": "c582c41f756d00d06a1ce5256dc1806de48679bb7dcc5f28b77d0d4aad3e3db0"
     },
     {
       "path": "index.template.html",
@@ -826,8 +826,8 @@
     },
     {
       "path": "src/lexicon/conversation.js",
-      "bytes": 14291,
-      "sha256": "50cd028120bd20da25246ffac349914970b94a4e87f9247f72c7dd8360977162"
+      "bytes": 14471,
+      "sha256": "f2e5bc60fd0ee08cfeddc3f6f016dd200d8984414586a12993046eea891f6f2f"
     },
     {
       "path": "src/lexicon/extended.js",
@@ -1390,5 +1390,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "c4d408b25d61f4804d363378cb16d0217e41c87dbf0106018a7d929bf964790d"
+  "manifestSha256": "b8b0e28d31691bbeb41b91271b0b000617259b20c895cf87207cce50bb08cdcb"
 }

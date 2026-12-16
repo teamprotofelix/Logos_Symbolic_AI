@@ -6994,6 +6994,8 @@ function clause(tokens,lexicon,previous,linked=false){
  if(!roles.actor)roles.actor='unspecified-speaker';
  const required=family==='movement'?(roles.destination||roles.source||roles.location):stateFamilies.has(family)||p.lemma==='쉬다'?true:roles.theme||roles.companion;
  if(!required)return null;
+ // Unknown preference objects cannot establish a known preference slot. Preserve the legacy abstention boundary.
+ if(family==='preference'&&lexicalStatus==='literal')return null;
  if(!p.prefix.length&&!stateFamilies.has(family)&&p.lemma!=='쉬다')return null;
  return {predicate:p.lemma,family,...roles,explicitActor,time:times.join(' ')||null,tense:p.tense,polarity:p.polarity,modality:p.modality,connection:p.connection,epistemicStatus:linked&&p.connection==='conditional'?'conditional':'utterance-report',lexicalStatus};
 }
