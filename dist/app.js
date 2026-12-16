@@ -7035,8 +7035,8 @@ function dialogueLanguage(frame,act,quiet){
   const intro=act==='conditional'?'조건이 붙은 말씀입니다.':frame.epistemicStatus==='hypothetical'?'목적이 포함된 말씀입니다.':'말씀하신 내용을 절별로 나누었습니다.';
   return {text:intro+' '+parts.join(' / '),question:null};
  }
- const canRealize=frame.family!=='descriptive'&&frame.family!=='state'&&frame.family!=='evaluation'&&
-  frame.family!=='emotion'&&!frame.location&&!frame.sourceLocation;
+ const topicFamilies=['descriptive','state','evaluation','emotion','knowledge_state','need'];
+ const canRealize=!topicFamilies.includes(frame.family)&&!frame.location&&!frame.sourceLocation;
  const text=(canRealize?reportContent(frame):null)??('‘'+frame.sourceSpan+'’라고 하셨군요.');
  let question=null;
  if(!quiet&&frame.lexicalStatus==='literal'&&frame.theme)question='‘'+frame.theme+'’'+
@@ -7099,9 +7099,11 @@ const families=new Map([
  ['알다','knowledge_state'],['모르다','knowledge_state'],['고르다','choice'],['바꾸다','correction']
 ]);
 const user=/^(?:나는|난|저는|전|내가|제가)$/u;
-const time=/^(?:오늘|어제|내일|모레|아까|방금|지난주|이번주|다음주|아침|점심|저녁|주말|요즘)(?:에|에는|부터|은|는)?$/u;
+const time=/^(?:오늘|어제|그제|내일|모레|아까|방금|지난주|이번주|다음주|아침|점심|저녁|주말|요즘)(?:에|에는|부터|은|는)?$/u;
+const pastAnchor=/^(?:어제|그제|지난주|아까|방금)(?:에|에는|부터|은|는)?$/u;
+const futureAnchor=/^(?:내일|모레|다음주)(?:에|에는|부터|은|는)?$/u;
 const noun=/^[가-힣]{1,40}$/u;
-const interrogative=/^(?:왜|뭐|무엇|어디|어떤|무슨|언제|어떻게|누가|얼마나|혹시|아마|만약)$/u;
+const interrogative=/^(?:왜|뭐|뭘|무엇|어디|어디서|어디로|어딜|어떤|무슨|언제|언제쯤|어떻게|누가|누구|누굴|얼마나|혹시|아마|만약)$/u;
 const reference=/^(?:그거|그것|이것|저것|그곳|거기)$/u;
 const stateFamilies=new Set(['state','emotion','evaluation','need','knowledge_state']);
 const nominalPos=new Set(['명사','고유 명사','대명사','의존 명사','의존명사','수사']);
@@ -7189,7 +7191,9 @@ function predicate(tokens,lexicon,linked){
     prospectiveFits(g.lemma,tokens.slice(0,tokens.length-span.length+g.start),lexicon));
    const meanings=new Map(eligible.map(g=>[JSON.stringify([g.start,g.lemma,g.id,g.features]),g]));
    if(meanings.size!==1)return null;
-   const g=[...meanings.values()][0],token=analysis.tokens[g.start];
+   const g=[...meanings.values()][0];
+   const first=analysis.tokens[g.start];
+   const token=['안','못'].includes(first.surface)?analysis.tokens[g.start+1]:first;
    const base=token.candidates.find(c=>c.lemma===g.lemma);
    if(!base)return null;
    prefix.splice(prefix.length-(span.length-g.start-1));
@@ -7240,7 +7244,7 @@ function clause(tokens,lexicon,previous,linked=false){
   }
   const x=splitParticle(token);
   const raw=x?.word??token;
-  if(!noun.test(raw))return null;
+  if(!noun.test(raw)||interrogative.test(raw))return null;
   const ref=reference.test(raw);
   const isPlace=ref&&['거기','그곳'].includes(raw);
   const word=ref?(isPlace?uniquePlace(previous):uniqueReference(previous,'theme')):raw;
@@ -7255,7 +7259,7 @@ function clause(tokens,lexicon,previous,linked=false){
   else if(['에서','에서는','에서도'].includes(x.particle))role=family==='movement'&&['오다','출발하다'].includes(p.lemma)?'sourceLocation':'location';
   else if(['에','에는','에도','으로','로'].includes(x.particle)){
    if(['으로','로'].includes(x.particle)&&!['movement','transfer'].includes(family))return null;
-   role=family==='movement'?'destination':'location';
+   role=family==='movement'||p.lemma==='보내다'?'destination':'location';
   }else if(['에게서','한테서','으로부터'].includes(x.particle))role='sourceLocation';
   else if(['이랑','랑','하고','와','과'].includes(x.particle))role='companion';
   else if(['에게','한테','께'].includes(x.particle)){
@@ -7263,8 +7267,12 @@ function clause(tokens,lexicon,previous,linked=false){
    else if(family==='receipt')role='sourceLocation';
    else return null;
   }else if(['이','가','께서','은','는'].includes(x.particle)){
-   if(state&&x.particle!=='께서'&&family!=='descriptive')role='theme';
-   else if(!evidence.nominal&&['은','는'].includes(x.particle))return null;
+   const topic=x.particle==='은'||x.particle==='는';
+   if(topic&&!roles.actor&&['knowledge_state','need'].includes(family))return null;
+   if(family==='knowledge_state'&&x.particle!=='께서'&&!topic){
+    role='actor';explicitActor=true;
+   }else if(state&&x.particle!=='께서'&&family!=='descriptive')role='theme';
+   else if(!evidence.nominal&&topic)return null;
    else{role='actor';explicitActor=true;}
   }else return null;
   if(ref&&(isPlace?!['location','destination','sourceLocation'].includes(role):role!=='theme'))return null;
@@ -7272,16 +7280,22 @@ function clause(tokens,lexicon,previous,linked=false){
   if(!assign(role,word))return null;
   if(role==='theme')lexicalStatus=evidence.known;
  }
+ const pastTime=times.some(value=>pastAnchor.test(value));
+ const futureTime=times.some(value=>futureAnchor.test(value));
+ if(futureTime&&(pastTime||p.tense==='past')||pastTime&&p.tense==='prospective')return null;
+ const explicitFuture=futureTime&&p.modality==='asserted';
+ const tense=explicitFuture?'prospective':p.tense;
+ const modality=explicitFuture?'prospective':p.modality;
  if(!roles.actor)roles.actor='unspecified-speaker';
  const required=family==='movement'?(roles.destination||roles.sourceLocation||roles.location):
   family==='residence'?(roles.location||roles.theme):
   state||family==='motion'||p.lemma==='쉬다'?true:
-  family==='transfer'?roles.theme&&(roles.recipient||roles.location):roles.theme||roles.companion;
+  family==='transfer'?roles.theme&&(roles.recipient||roles.location||roles.destination):roles.theme||roles.companion;
  if(!required||family==='preference'&&lexicalStatus==='literal')return null;
  if(!p.prefix.length&&!state&&p.lemma!=='쉬다')return null;
  const lexicalSense=roles.theme?resolveLexicalSense(lexicon,roles.theme,p.lemma,roles):null;
- return {predicate:p.lemma,family,...roles,explicitActor,time:times.join(' ')||null,tense:p.tense,
-  polarity:p.polarity,modality:p.modality,aspect:p.aspect,connection:p.connection,
+ return {predicate:p.lemma,family,...roles,explicitActor,time:times.join(' ')||null,tense,
+  polarity:p.polarity,modality,aspect:p.aspect,connection:p.connection,
   epistemicStatus:p.connection==='conditional'?'conditional':'utterance-report',lexicalStatus,lexicalSense,
   sourceSpan:tokens.join(' ')};
 }
@@ -7817,8 +7831,12 @@ class Engine{
  const legacyReport=this.ctx.dialogueState.conversation.ownsLegacyReport(input,semantics);
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
- const extended=(!r&&target===null&&!legacyReport)?extendedDialogue(input,this.lexicon,languageContext):null;
- const extendedFrame=extended?.languageConversation?.frame;
+ let extended=(!r&&target===null&&!legacyReport)?extendedDialogue(input,this.lexicon,languageContext):null;
+ let extendedFrame=extended?.languageConversation?.frame;
+ if(extendedFrame&&!extendedFrame.clauses.length&&semantics?.temporalRelation==='conflict'){
+  extended=null;
+  extendedFrame=null;
+ }
  if(extendedFrame&&(extendedFrame.lexicalStatus==='literal'||extendedFrame.clauses.length>1))r=extended;
  if(!r&&semantics){
   metadata.mark?.('nlg-start');r=nlgDialogue(input,semantics,this.ctx);metadata.mark?.('nlg-end');
@@ -10382,7 +10400,7 @@ const ms=morphologyStats();$('morphStats').textContent=`${ms.lemmas.toLocaleStri
 multilingualUi=initMultilingualLab($('multilingual'));
 interactionUi=initInteractionPanel($('interaction'),()=>engine.interaction.view());interactionUi.render();
 const semanticMetrics=semanticStats();
-const buildMetrics={"testCount":467};
+const buildMetrics={"testCount":470};
 initEvaluationPanel($('evaluationPanel'),release);
 contextUi=initContextPanel($('context'),()=>engine.contextView(),submit);contextUi.render();
 metaUi=initMetaPanel($('meta'));

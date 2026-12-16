@@ -47,8 +47,8 @@ export function dialogueLanguage(frame,act,quiet){
   const intro=act==='conditional'?'조건이 붙은 말씀입니다.':frame.epistemicStatus==='hypothetical'?'목적이 포함된 말씀입니다.':'말씀하신 내용을 절별로 나누었습니다.';
   return {text:intro+' '+parts.join(' / '),question:null};
  }
- const canRealize=frame.family!=='descriptive'&&frame.family!=='state'&&frame.family!=='evaluation'&&
-  frame.family!=='emotion'&&!frame.location&&!frame.sourceLocation;
+ const topicFamilies=['descriptive','state','evaluation','emotion','knowledge_state','need'];
+ const canRealize=!topicFamilies.includes(frame.family)&&!frame.location&&!frame.sourceLocation;
  const text=(canRealize?reportContent(frame):null)??('‘'+frame.sourceSpan+'’라고 하셨군요.');
  let question=null;
  if(!quiet&&frame.lexicalStatus==='literal'&&frame.theme)question='‘'+frame.theme+'’'+

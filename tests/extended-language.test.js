@@ -47,6 +47,10 @@ test('inability, negative desire and prospective condition remain scoped',()=>{
  const run=q=>new Engine().respond(q).languageConversation;
  const ability=run('누리봉을 읽을 수 없어')?.frame;
  assert.deepEqual([ability?.predicate,ability?.polarity,ability?.modality],['읽다','negative','inability']);
+ const shortNegative=run('누리봉을 안 읽었어')?.frame;
+ const shortInability=run('누리봉을 못 읽었어')?.frame;
+ assert.deepEqual([shortNegative?.predicate,shortNegative?.polarity,shortNegative?.modality],['읽다','negative','asserted']);
+ assert.deepEqual([shortInability?.predicate,shortInability?.polarity,shortInability?.modality],['읽다','negative','inability']);
  const desire=run('누리봉을 읽고 싶지 않아')?.frame;
  assert.deepEqual([desire?.predicate,desire?.polarity,desire?.modality],['읽다','negative','desire']);
  const engine=new Engine();
@@ -75,6 +79,9 @@ test('recipient and origin roles, explicit natural amendment and session reset',
  const movement=extendedDialogue('친구가 공원에서 도서관으로 왔어',lexicon)?.languageConversation.frame;
  assert.equal(movement?.sourceLocation,'공원');
  assert.equal(movement?.destination,'도서관');
+ const transfer=extendedDialogue('서울로 선물을 보냈어',lexicon)?.languageConversation.frame;
+ assert.equal(transfer?.destination,'서울');
+ assert.equal(transfer?.location,null);
 });
 
 test('predicate cues suggest distinct attested senses with provenance',()=>{
@@ -96,4 +103,43 @@ test('ambiguous references retain valid content and do not authorize arbitrary c
  assert.equal(e.respond('그거 뭐였지?').rule,'extended-dialogue.clarify');
  assert.equal(e.respond('그거 뭐였지?').rule,'extended-dialogue.clarify');
  assert.notEqual(e.respond('정정: 대상 | 라모벤').rule,'extended-dialogue.correct');
+});
+
+test('unpunctuated wh-questions do not introduce referents',()=>{
+ for(const question of ['누구를 도왔어','뭘 샀어','어디에 도착했어','무엇을 받았어']){
+  const e=new Engine();
+  const answer=e.respond(question);
+  assert.equal(answer.languageConversation?.frame,undefined,question);
+  assert.equal(e.contextView().extendedFrame,undefined,question);
+  assert.notEqual(e.respond('그거 뭐였지?').rule,'extended-dialogue.recall',question);
+ }
+});
+
+test('knowledge and need do not convert a topical actor to a theme in the reply or recall',()=>{
+ for(const query of ['아버지는 알고 있었어','동생은 연필이 필요했어']){
+  const e=new Engine();
+  const answer=e.respond(query);
+  assert.notEqual(answer.languageConversation?.frame?.theme,query.split(' ')[0].slice(0,-1));
+  assert.doesNotMatch(answer.text,/아버지를 알고/);
+  assert.notEqual(e.respond('그거 뭐였지?').rule,'extended-dialogue.recall');
+ }
+ const frame=extendedDialogue('아버지가 누리봉을 알고 있었어',lexicon)?.languageConversation.frame;
+ assert.equal(frame?.actor,'아버지');
+ assert.equal(frame?.theme,'누리봉');
+});
+
+test('conflicting explicit time and tense do not enter a conversation report',()=>{
+ const e=new Engine();
+ for(const q of ['내일 공원에 도착했어','내일 누리봉을 찍었어','어제 누리봉을 찍을 거야',
+  '내일 누리봉을 찍었지만 동생이 오늘 라모벤을 만들었어',
+  '나는 누리봉을 읽었지만 방금 라모벤을 그릴 거야']){
+  assert.equal(e.respond(q).languageConversation?.frame,undefined,q);
+  assert.equal(e.contextView().extendedFrame,undefined,q);
+ }
+ const plan=e.respond('내일 공원에 도착한다').languageConversation;
+ assert.equal(plan?.act,'plan');
+ assert.equal(plan.frame.tense,'prospective');
+ const mixed=e.respond('형이 오늘 펜을 샀지만 동생이 내일 라모벤을 만든다').languageConversation?.frame;
+ assert.deepEqual(mixed?.clauses.map(c=>[c.tense,c.modality]),[['past','asserted'],['prospective','prospective']]);
+ assert.equal(e.respond('어제 누리봉을 읽었지만 내일 라모벤을 만들 거야').languageConversation?.frame.clauses.length,2);
 });

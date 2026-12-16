@@ -104,8 +104,12 @@ export class Engine{
  const legacyReport=this.ctx.dialogueState.conversation.ownsLegacyReport(input,semantics);
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
- const extended=(!r&&target===null&&!legacyReport)?extendedDialogue(input,this.lexicon,languageContext):null;
- const extendedFrame=extended?.languageConversation?.frame;
+ let extended=(!r&&target===null&&!legacyReport)?extendedDialogue(input,this.lexicon,languageContext):null;
+ let extendedFrame=extended?.languageConversation?.frame;
+ if(extendedFrame&&!extendedFrame.clauses.length&&semantics?.temporalRelation==='conflict'){
+  extended=null;
+  extendedFrame=null;
+ }
  if(extendedFrame&&(extendedFrame.lexicalStatus==='literal'||extendedFrame.clauses.length>1))r=extended;
  if(!r&&semantics){
   metadata.mark?.('nlg-start');r=nlgDialogue(input,semantics,this.ctx);metadata.mark?.('nlg-end');
