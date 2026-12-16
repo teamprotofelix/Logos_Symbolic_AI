@@ -51,8 +51,8 @@
     },
     {
       "path": ".github/workflows/evaluation.yml",
-      "bytes": 2662,
-      "sha256": "f7f949ca5a438ee343c36519d0f87a61bdc60b121228cf5ca5f53b2e1c20a6e3"
+      "bytes": 2881,
+      "sha256": "8cf54a0bc9449a360c56c5d8054d7b2e3a5d96bea0c3967a997ccc4703dd4657"
     },
     {
       "path": ".gitignore",
@@ -135,6 +135,11 @@
       "sha256": "deeedf15b84510a585c079373a283545d50035f7e0a83c1f6168d680b4a926c0"
     },
     {
+      "path": "benchmarks/fixtures/korean-language-holdout.json.gz",
+      "bytes": 5922,
+      "sha256": "6b2a934b00c9ac34864585dd24d7f9887964ca5f4d0eb6121cf2ddde92534a91"
+    },
+    {
       "path": "benchmarks/fixtures/learning-v025.json",
       "bytes": 17003,
       "sha256": "ebab2321caef735face8f99a9b59de9ae614c8e81da7bf551408e8e183904f95"
@@ -206,8 +211,8 @@
     },
     {
       "path": "dist/app.js",
-      "bytes": 1636968,
-      "sha256": "71115cf89027cacb6047a3e4eb3ea148cb518e77fef0c2c22adaabf931eb1e39"
+      "bytes": 1637614,
+      "sha256": "a2b468536c8cca3ad1795a72b8fe9a6b736ccd6c561ac24e516ceea3375e7db8"
     },
     {
       "path": "docs/BENCHMARK.md",
@@ -266,8 +271,8 @@
     },
     {
       "path": "docs/KOREAN_LANGUAGE_CONVERSATION.md",
-      "bytes": 3039,
-      "sha256": "df174d1adaee210d4a28deca844f07e49ffd036b622d086ea08d6b439614441b"
+      "bytes": 3170,
+      "sha256": "64bcbcb7248d270c310076aa6155e00e573fca733f224c478e22541e7f4513f8"
     },
     {
       "path": "docs/KOREAN_MORPHOLOGY.md",
@@ -461,8 +466,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 1713807,
-      "sha256": "670508025dc9e0ae36dad7a5ac49537ca2c04c35e98dc79bf8de55bd2e68c462"
+      "bytes": 1714453,
+      "sha256": "b7faef3d49d7272ba378167b30e62e97db1f70f22c44e89706a00b78ee8cb016"
     },
     {
       "path": "index.template.html",
@@ -513,6 +518,11 @@
       "path": "scripts/benchmark-knowledge.mjs",
       "bytes": 3979,
       "sha256": "41aca4822b68e6719d4557d5550d0f4a16055cfd08f5fef514e52d551d62a534"
+    },
+    {
+      "path": "scripts/benchmark-korean-holdout.mjs",
+      "bytes": 5035,
+      "sha256": "dd83dba3a1293c6c731d06fd4110f0f78c5248af831af80e222e4887c73948b7"
     },
     {
       "path": "scripts/benchmark-korean-language.mjs",
@@ -611,13 +621,13 @@
     },
     {
       "path": "src/context/dialogue.js",
-      "bytes": 16671,
-      "sha256": "98866578a76bb3fbd3a69e05e8857d1a7f90cba2a9fa0d12e96a8ac5f85f22fe"
+      "bytes": 16762,
+      "sha256": "342285abaed8492ded228aa12adbb17d0e8248d56cda54278d80309f5c28cb8b"
     },
     {
       "path": "src/core/engine.js",
-      "bytes": 13028,
-      "sha256": "16b545313be5188816f8c21141989b530a222b2a5bfd73693d9ec9f146922d66"
+      "bytes": 13251,
+      "sha256": "95c8eb2d4b59bfaaa51390d4f4d9219957888715dfb38c3f718bce1dee9f8dd2"
     },
     {
       "path": "src/core/text.js",
@@ -816,8 +826,8 @@
     },
     {
       "path": "src/lexicon/conversation.js",
-      "bytes": 13959,
-      "sha256": "3c16e55bbea57c4cbdcf84bcfc74153f71481f39e52a77c3e12d41fe2e13b192"
+      "bytes": 14291,
+      "sha256": "50cd028120bd20da25246ffac349914970b94a4e87f9247f72c7dd8360977162"
     },
     {
       "path": "src/lexicon/extended.js",
@@ -1380,5 +1390,5 @@
       "sha256": "a6039816b6c736844cceda7d49ee1b9c83f9e0e4d614366df56efb9df937103c"
     }
   ],
-  "manifestSha256": "165f2bab2496143ff4e1c6fa3d7bca7fb324790736b6370aa86701b750b05977"
+  "manifestSha256": "c4d408b25d61f4804d363378cb16d0217e41c87dbf0106018a7d929bf964790d"
 }

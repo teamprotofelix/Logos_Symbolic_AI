@@ -6788,6 +6788,7 @@ class ConversationContext{
  clearThread(action='topic-change'){this.lexicalFocus=null;this.extendedFrame=null;this.reports=[];this.pending=null;this.selected=null;this.phase='idle';this.lastAction=action;}
  beginReference(){this.pending=null;this.selected=null;this.phase='followup';}
  prune(){if(this.lexicalFocus&&+this.clock()>=this.lexicalFocus.expiresAt)this.lexicalFocus=null;if(this.extendedFrame&&+this.clock()>=this.extendedFrame.expiresAt)this.extendedFrame=null;if(this.pending&&+this.clock()>=this.pending.expiresAt){this.beginReference();this.lastAction='clarification-expired';}}
+ ownsLegacyReport(input,semantics){return !!reportFrame(input,{module:'core',semantics});}
  languageView(){this.prune();return clone({report:this.extendedFrame,lexical:this.lexicalFocus,quiet:this.quiet});}
  view(){this.prune();return clone({schemaVersion:'1.0',phase:this.phase,lastAction:this.lastAction,goal:this.goal,pendingQuestion:this.pending,selectedReferent:this.selected,reports:this.reports,...(this.extendedFrame?{extendedFrame:this.extendedFrame}: {}),...(this.lexicalFocus?{lexicalFocus:this.lexicalFocus}: {}),...(this.quiet?{quiet:true}: {})});}
  answer(text,action,extra={}){if(!resolutionActions.has(action))this.selected=null;this.lastAction=action;return result(text,'context.'+action,[contextTrace,...extra.trace??[]],{module:'context',confidence:extra.unknown?'unknown':'rule',...(extra.unknown?{unknown:true}:{}),contextEvidence:this.view()});}
@@ -6971,13 +6972,15 @@ function clause(tokens,lexicon,previous,linked=false){
  const p=predicate(tokens,linked);if(!p)return null;const family=families.get(p.lemma),roles={actor:null,theme:null,location:null,destination:null,companion:null,source:null},times=[];let lexicalStatus=null,explicitActor=false;
  const assign=(k,v)=>{if(roles[k]!==null)return false;roles[k]=v;return true;};
  for(const token of p.prefix){
+  // No assertion about the AI's or the addressee's preferences/actions.
+  if(/^(?:넌|네가|너는|너가|너도|당신은|당신이|로고스는|로고스가|그대는|그대가)$/u.test(token))return null;
   if(user.test(token)){if(!assign('actor','user'))return null;explicitActor=true;continue;}
   if(time.test(token)){if(times.length>=2)return null;times.push(token);continue;}
   if(interrogative.test(token)||['안','못','아직','아닌','아니'].includes(token))return null;
   if(token==='거기서'||token==='그곳에서'){const v=previous?.location??previous?.destination;if(!v||!assign('location',v))return null;continue;}
   const x=splitParticle(token);
   if(!x){const v=info(token,lexicon);if(p.prefix.length!==1||!v.nominal||!['event','activity','learning','perception','creation','preference'].includes(family)||!assign('theme',token))return null;lexicalStatus=v.known;continue;}
-  let w=x.word;if(reference.test(w)){if(!previous?.theme||!['을','를','은','는'].includes(x.particle))return null;w=previous.theme;}
+  let w=x.word;if(['너','당신','로고스','그대'].includes(w)&&['이','가','께서','은','는'].includes(x.particle))return null;if(reference.test(w)){if(!previous?.theme||!['을','를','은','는'].includes(x.particle))return null;w=previous.theme;}
   const v=info(w,lexicon);let role;
   if(['을','를'].includes(x.particle))role='theme';
   else if(['에서','에서는','에서도'].includes(x.particle))role=family==='movement'&&p.lemma==='오다'?'source':'location';
@@ -7441,13 +7444,15 @@ class Engine{
   if(target!==null)r=result('이 문장의 의미 분석을 완료하지 못했습니다.','semantics.unavailable',
    ['의미 분석 결과 유보'],{module:'semantics',confidence:'unknown'});
  }
+ // Preserve the original conversation owner's report path (even if its surface response is unknown).
+ const legacyReport=this.ctx.dialogueState.conversation.ownsLegacyReport(input,semantics);
  if(!r)r=morphologyDialogue(input,morphology);
  if(!r&&semantics)r=semanticDialogue(input,semantics);
- if(!r&&target===null){const candidate=extendedDialogue(input,this.lexicon,languageContext);if(candidate?.languageConversation?.frame?.lexicalStatus==='literal')r=candidate;}
+ if(!r&&target===null&&!legacyReport){const candidate=extendedDialogue(input,this.lexicon,languageContext);if(candidate?.languageConversation?.frame?.lexicalStatus==='literal')r=candidate;}
  if(!r&&semantics){
   metadata.mark?.('nlg-start');r=nlgDialogue(input,semantics,this.ctx);metadata.mark?.('nlg-end');
  }
- if(!r&&target===null)r=extendedDialogue(input,this.lexicon,languageContext);
+ if(!r&&target===null&&!legacyReport)r=extendedDialogue(input,this.lexicon,languageContext);
  if(!r)r=unknownResponse(input);
  r.morphology=morphology;
  r.semantics=semantics;
